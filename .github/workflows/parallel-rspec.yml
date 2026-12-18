@@ -37,6 +37,7 @@ jobs:
         uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
+          ruby-version: 3.1
       - name: Set up databases
         run: bundle exec rake parallel:drop && bundle exec rake parallel:create && bundle exec rake parallel:migrate
       - name: Run tests
