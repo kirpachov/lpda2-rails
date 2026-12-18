@@ -110,11 +110,9 @@ module Menu
     end
 
     def do_copy_images
-      return true if old.images.empty? || copy_images.to_s == "none"
+      return true if copy_images.to_s == "none"
 
-      old.images.filter { |img| img.attached_image.attached? }.each do |old_image|
-        GC.start
-
+      images_to_copy.each do |old_image|
         if copy_images == "full"
           @new.images << old_image.copy!(current_user:)
         elsif copy_images == "link"
@@ -129,11 +127,9 @@ module Menu
     end
 
     def do_copy_dishes
-      return true if old.dishes.empty? || copy_dishes.to_s == "none"
+      return true if copy_dishes.to_s == "none"
 
-      old.dishes.each do |old_dish|
-        GC.start
-
+      dishes_to_copy.each do |old_dish|
         if copy_dishes == "full"
           @new.dishes << old_dish.copy!(
             current_user:,
@@ -154,11 +150,9 @@ module Menu
     end
 
     def do_copy_children
-      return true if old.children.empty? || copy_children.to_s == "none"
+      return true if copy_children.to_s == "none"
 
-      old.children.each do |old_child|
-        GC.start
-
+      children_to_copy.each do |old_child|
         @new.children << old_child.copy!(
           current_user:,
           copy_images: params[:copy_images],
@@ -171,6 +165,22 @@ module Menu
     rescue ActiveRecord::RecordInvalid, ActiveInteraction::InvalidInteractionError => e
       errors.add(:base, "Cannot copy child category: #{e.message}", details: e)
       false
+    end
+
+    # Only images that are not deleted and that actually have a file.
+    def images_to_copy
+      old.images.visible.with_attached_image.includes(attached_image_attachment: :blob)
+    end
+
+    # Deleted dishes are kept in the DB (soft delete) but must not end up in the copy.
+    # Keeping the same order the dishes have in the original category.
+    def dishes_to_copy
+      old.visible_menu_dishes.includes(:text_translations, :menu_ingredients, :menu_tags, :menu_allergens).order("menu_dishes_in_categories.index ASC, menu_dishes_in_categories.id ASC")
+    end
+
+    # Deleted sub-categories are kept in the DB (soft delete) but must not end up in the copy.
+    def children_to_copy
+      old.visible_children.includes(:text_translations).order(:index, :id)
     end
 
     ##################
