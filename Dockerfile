@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM ruby:3.1.3 AS lpda2-rails
+FROM ruby:3.1.7 AS lpda2-rails
 RUN apt update -qq && apt install -y postgresql-client ruby-vips
 WORKDIR /lpda2
 COPY Gemfile /lpda2/Gemfile
