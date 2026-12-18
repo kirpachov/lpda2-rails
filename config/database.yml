@@ -1,7 +1,9 @@
 default: &default
   adapter: postgresql
   encoding: unicode
-  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # Must be >= Puma's thread count (config/puma.rb defaults to 16) and >= Sidekiq's concurrency,
+  # otherwise threads wait for a free connection and raise ActiveRecord::ConnectionTimeoutError.
+  pool: <%= ENV.fetch("DB_POOL") { ENV.fetch("RAILS_MAX_THREADS", 16) } %>
   host: <%= ENV.fetch("LPDA2_DATABASE_HOST", nil) %>
   password: <%= ENV.fetch("LPDA2_DATABASE_PASSWORD", nil) %>
   user: <%= ENV.fetch("LPDA2_DATABASE_USERNAME", nil) %>

@@ -13,6 +13,8 @@ module V1
       if auth.invalid?
         # Always add a delay when user fails to login.
         # https://devblogs.microsoft.com/oldnewthing/20100323-00/?p=14513
+        # Give the DB connection back to the pool first, so the sleeping thread doesn't hold it.
+        ActiveRecord::Base.connection_pool.release_connection
         sleep 5 unless Rails.env.test?
 
         return render_error status: 401, details: auth.errors, message: auth.errors.full_messages.join("; ")
@@ -39,6 +41,8 @@ module V1
       unless current_user.authenticate(params[:password])
         # Always add a delay when user fails to login.
         # https://devblogs.microsoft.com/oldnewthing/20100323-00/?p=14513
+        # Give the DB connection back to the pool first, so the sleeping thread doesn't hold it.
+        ActiveRecord::Base.connection_pool.release_connection
         sleep 5 unless Rails.env.test?
 
         return render_error status: 401, message: I18n.t("errors.messages.invalid_password"), details: {
