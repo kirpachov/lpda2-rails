@@ -240,7 +240,12 @@ Rails.application.routes.draw do
 
   health_check_routes
 
-  match "*unmatched", to: "application#render_endpoint_not_found", via: :all
+  # Active Storage draws its routes after this file, so without this constraint the catch-all hides them and
+  # every Image#url returns 404. Only signed file downloads are let through: everything else, including
+  # POST /rails/active_storage/direct_uploads (anonymous uploads), must keep returning "Endpoint not found".
+  match "*unmatched", to: "application#render_endpoint_not_found", via: :all, constraints: lambda { |request|
+    !((request.get? || request.head?) && request.path.start_with?("/rails/active_storage/blobs/", "/rails/active_storage/disk/"))
+  }
 
   # Defines the root path route ("/")
   root "application#welcome"
