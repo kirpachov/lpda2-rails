@@ -147,6 +147,22 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
       end
     end
 
+    context "when there are many reservations with a payment" do
+      before do
+        authenticate_request(user:)
+        create_list(:reservation, 3).each { |reservation| create(:reservation_payment, reservation:) }
+      end
+
+      it "loads all the payments with a single query" do
+        queries = []
+        callback = ->(*, payload) { queries << payload[:sql] if payload[:sql].include?('FROM "reservation_payments"') }
+        ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { req }
+
+        expect(response).to have_http_status(:ok)
+        expect(queries.size).to eq 1
+      end
+    end
+
     context "when filtering by query" do
       let(:secret) { SecureRandom.hex(30) }
       let(:query) { "#{secret[1..15]}" }

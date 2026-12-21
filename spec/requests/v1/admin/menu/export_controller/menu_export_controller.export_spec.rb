@@ -23,13 +23,13 @@ RSpec.describe "GET /v1/admin/menu/export" do
         category.assign_translation(:name, { it: "it: #{Faker::Lorem.word}", en: "en: #{Faker::Lorem.word}" })
         category.save!
 
-        Random.rand(0..5).times do
+        Random.rand(1..5).times do
           category.dishes << create(:menu_dish).tap do |dish|
             dish.assign_translation(:name, { it: "it: #{Faker::Lorem.word}", en: "en: #{Faker::Lorem.word}" })
             dish.save!
 
             ingredients.sample(rand(0..3)).each { |ing| dish.ingredients << ing }
-            tags.sample(rand(0..3)).each { |tag| dish.tags << tag }
+            tags.sample(rand(1..3)).each { |tag| dish.tags << tag }
             allergens.sample(rand(0..3)).each { |allergen| dish.allergens << allergen }
           end
         end
@@ -132,6 +132,21 @@ RSpec.describe "GET /v1/admin/menu/export" do
             .to contain_exactly(col, *records.map { |t| t.send(col).strftime("%Y-%m-%d %H:%M") })
         end
       end
+    end
+
+    it "All sheet should list every category, dish, tag, allergen and ingredient without skipping any" do
+      expected = Menu::Category.visible.flat_map do |category|
+        [["Category", category.id]] + category.visible_menu_dishes.flat_map do |dish|
+          [["Dish", dish.id]] +
+            dish.visible_menu_tags.map { |tag| ["Tag", tag.id] } +
+            dish.visible_menu_allergens.map { |allergen| ["Allergen", allergen.id] } +
+            dish.visible_menu_ingredients.map { |ingredient| ["Ingredient", ingredient.id] }
+        end
+      end
+
+      sheet = file.sheet("All")
+      rows = (2..sheet.last_row).map { |index| sheet.row(index).first(2) }
+      expect(rows).to match_array(expected)
     end
 
     context "when checking dishes" do

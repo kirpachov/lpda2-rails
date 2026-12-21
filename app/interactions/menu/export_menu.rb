@@ -1,206 +1,132 @@
 # frozen_string_literal: true
 
-require "rubyXL"
-require "rubyXL/convenience_methods" # requires all convenience methods
-# require "rubyXL/convenience_methods/workbook"
-# require "rubyXL/convenience_methods/worksheet"
-
 module Menu
-  # Export menu in xlsx file.
+  # Export menu in xlsx format. Returns the content of the file.
   class ExportMenu < ActiveInteraction::Base
-    OUTPUT_FILE = Rails.root.join("tmp/menu-#{Time.now.to_i}.xlsx").to_s
+    TEXT_HEADERS = %w[name.it name.en description.it description.en status].freeze
+
+    IMAGE_INCLUDES = { image: { attached_image_attachment: :blob } }.freeze
+    IMAGES_INCLUDES = { images: { attached_image_attachment: :blob } }.freeze
 
     def execute
-      load_cached_image_urls
-
-      @default_sheet_name = workbook.worksheets.map(&:sheet_name).first
-      write_all(foc_sheet("All"))
-      write_allergens(foc_sheet("Allergens"))
-      write_ingredients(foc_sheet("Ingredients"))
-      write_tags(foc_sheet("Tags"))
-      write_dishes(foc_sheet("Dishes"))
-      write_menu(foc_sheet("Menu"))
-
-      workbook.worksheets.filter! { |s| s.sheet_name != @default_sheet_name }
-      workbook.worksheets.sort_by!(&:sheet_name)
-
-      workbook.write(OUTPUT_FILE)
-
-      OUTPUT_FILE
+      XlsxFile.generate do |xlsx|
+        xlsx.add_sheet("All") { |sheet| write_all(sheet) }
+        xlsx.add_sheet("Allergens") { |sheet| write_allergens(sheet) }
+        xlsx.add_sheet("Dishes") { |sheet| write_dishes(sheet) }
+        xlsx.add_sheet("Ingredients") { |sheet| write_ingredients(sheet) }
+        xlsx.add_sheet("Menu") { |sheet| write_menu(sheet) }
+        xlsx.add_sheet("Tags") { |sheet| write_tags(sheet) }
+      end
     end
 
+    private
+
+    # Each category is followed by its dishes, and each dish by its tags, allergens and ingredients.
     def write_all(sheet)
-      write_row(sheet, 0, %w[element_type element_id name.it name.en description.it description.en status images])
-      Menu::Category.visible.includes(categories_includes).each_with_index do |cat, cat_index|
-        write_row(sheet, cat_index + 1,
-                  ["Category", cat.id, cat.name_it, cat.name_en, cat.description_it, cat.description_en, cat.status, record_images_url(cat)].flatten)
-        cat.visible_menu_dishes.each_with_index do |dish, index_dish|
-          write_row(sheet, cat_index + index_dish + 2,
-                    ["Dish", dish.id, dish.name_it, dish.name_en, dish.description_it, dish.description_en, dish.status, record_images_url(dish)].flatten)
+      sheet << ["element_type", "element_id", *TEXT_HEADERS, "images"]
 
-          dish_tags_count = 0
-          dish.visible_menu_tags.each_with_index do |tag, index_tag|
-            dish_tags_count += 1
-            write_row(sheet, cat_index + index_dish + index_tag + 3,
-                      ["Tag", tag.id, tag.name_it, tag.name_en, tag.description_it, tag.description_en, tag.status, record_image_url(tag)])
-          end
+      Menu::Category.visible.includes(categories_includes).each do |category|
+        sheet << ["Category", category.id, *texts(category), *images_url(category)]
 
-          dish_allergens_count = 0
-          dish.visible_menu_allergens.each_with_index do |allergen, index_allergen|
-            dish_allergens_count += 1
-            write_row(sheet, cat_index + index_dish + index_allergen + dish_tags_count + 3,
-                      ["Allergen", allergen.id, allergen.name_it, allergen.name_en, allergen.description_it, allergen.description_en, allergen.status, record_image_url(allergen)])
-          end
+        category.visible_menu_dishes.each { |dish| write_dish_with_details(sheet, dish) }
+      end
+    end
 
-          dish.visible_menu_ingredients.each_with_index do |ingredient, index_ingredient|
-            write_row(sheet, cat_index + index_dish + index_ingredient + dish_tags_count + dish_allergens_count + 3,
-                      ["Ingredient", ingredient.id, ingredient.name_it, ingredient.name_en, ingredient.description_it, ingredient.description_en, ingredient.status, record_image_url(ingredient)])
-          end
-        end
+    def write_dish_with_details(sheet, dish)
+      sheet << ["Dish", dish.id, *texts(dish), *images_url(dish)]
+
+      {
+        "Tag" => dish.visible_menu_tags,
+        "Allergen" => dish.visible_menu_allergens,
+        "Ingredient" => dish.visible_menu_ingredients
+      }.each do |type, records|
+        records.each { |record| sheet << [type, record.id, *texts(record), image_url(record.image)] }
       end
     end
 
     def write_menu(sheet)
-      write_row(sheet, 0,
-                %w[id name.it name.en description.it description.en status price updated_at created_at images])
-      Menu::Category.visible.includes(categories_includes).where(parent_id: nil).limit(1000).each_with_index do |cat, index|
-        write_row(sheet, index + 1,
-                  [cat.id, cat.name_it, cat.name_en, cat.description_it, cat.description_en, cat.status, cat.price, cat.updated_at, cat.created_at, record_images_url(cat)].flatten)
-      end
+      write_priced_records(sheet, Menu::Category.visible.without_parent)
     end
 
     def write_dishes(sheet)
-      write_row(sheet, 0,
-                %w[id name.it name.en description.it description.en status price updated_at created_at images])
-      Menu::Dish.visible.includes(dishes_includes).limit(1000).each_with_index do |dish, index|
-        write_row(sheet, index + 1,
-                  [dish.id, dish.name_it, dish.name_en, dish.description_it, dish.description_en, dish.status, dish.price, dish.updated_at, dish.created_at, record_images_url(dish)].flatten)
+      write_priced_records(sheet, Menu::Dish.visible)
+    end
+
+    def write_priced_records(sheet, records)
+      sheet << ["id", *TEXT_HEADERS, "price", "updated_at", "created_at", "images"]
+
+      records.includes(:text_translations, IMAGES_INCLUDES).limit(1000).each do |record|
+        sheet << [record.id, *texts(record), record.price, *timestamps(record), *images_url(record)]
       end
     end
 
     def write_allergens(sheet)
-      write_row(sheet, 0, %w[id name.it name.en description.it description.en status imageUrl updated_at created_at])
-      Menu::Allergen.visible.includes(allergen_includes).limit(1000).each_with_index do |allergen, index|
-        write_row(sheet, index + 1,
-                  [allergen.id, allergen.name_it, allergen.name_en, allergen.description_it, allergen.description_en, allergen.status, record_image_url(allergen), allergen.updated_at, allergen.created_at])
-      end
-    end
+      sheet << ["id", *TEXT_HEADERS, "imageUrl", "updated_at", "created_at"]
 
-    def write_tags(sheet)
-      write_row(sheet, 0,
-                %w[id name.it name.en description.it description.en status color imageUrl updated_at created_at])
-      Menu::Tag.visible.includes(tags_includes).limit(1000).each_with_index do |tag, index|
-        write_row(sheet, index + 1,
-                  [tag.id, tag.name_it, tag.name_en, tag.description_it, tag.description_en, tag.status, tag.color, record_image_url(tag), tag.updated_at, tag.created_at])
+      Menu::Allergen.visible.includes(details_includes).limit(1000).each do |allergen|
+        sheet << [allergen.id, *texts(allergen), image_url(allergen.image), *timestamps(allergen)]
       end
     end
 
     def write_ingredients(sheet)
-      write_row(sheet, 0, %w[id name.it name.en description.it description.en status imageUrl updated_at created_at])
-      Menu::Ingredient.visible.includes(ingredient_includes).limit(1000).each_with_index do |ingredient, index|
-        write_row(sheet, index + 1,
-                  [ingredient.id, ingredient.name_it, ingredient.name_en, ingredient.description_it, ingredient.description_en, ingredient.status, record_image_url(ingredient), ingredient.updated_at, ingredient.created_at])
+      sheet << ["id", *TEXT_HEADERS, "imageUrl", "updated_at", "created_at"]
+
+      Menu::Ingredient.visible.includes(details_includes).limit(1000).each do |ingredient|
+        sheet << [ingredient.id, *texts(ingredient), image_url(ingredient.image), *timestamps(ingredient)]
       end
     end
 
-    # private
+    def write_tags(sheet)
+      sheet << ["id", *TEXT_HEADERS, "color", "imageUrl", "updated_at", "created_at"]
 
-    def record_image_url(record)
-      image_url(record.image)
+      Menu::Tag.visible.includes(details_includes).limit(1000).each do |tag|
+        sheet << [tag.id, *texts(tag), tag.color, image_url(tag.image), *timestamps(tag)]
+      end
     end
 
-    def record_images_url(record)
-      images_url(record.images)
+    # Values for the TEXT_HEADERS columns.
+    # Memoized since the same dish, tag, allergen or ingredient is usually written many times.
+    def texts(record)
+      @texts ||= {}
+      @texts[[record.class, record.id]] ||= [
+        record.name_it, record.name_en, record.description_it, record.description_en, record.status
+      ]
     end
 
-    # @Input Image record
+    def timestamps(record)
+      [record.updated_at, record.created_at].map { |time| time.strftime("%Y-%m-%d %H:%M") }
+    end
+
+    def images_url(record)
+      record.images.map { |image| image_url(image) }
+    end
+
+    # Memoized since generating a signed URL is slow, and the same images are written in many rows.
     def image_url(image)
-      return nil if image.blank?
+      return if image.nil?
 
-      # @cached_image_urls[image.id] ||= image.url
-      return @cached_image_urls[image.id] if @cached_image_urls.key?(image.id)
-
-      # debugger
-
-      image.url
+      @image_urls ||= {}
+      @image_urls.fetch(image.id) { @image_urls[image.id] = image.url }
     end
 
-    def images_url(images)
-      images.map { |j| image_url(j) }
-    end
-
-    def load_cached_image_urls
-      @cached_image_urls = {}
-
-      # , Menu::Ingredient, Menu::Dish, Menu::Tag, Menu::Category].map(&:name)
-
-      images = Image.all.where(
-        id: ImageToRecord.all.where(
-          record: Menu::Allergen.visible
-        ).or(
-          ImageToRecord.all.where(record: Menu::Ingredient.visible)
-        ).or(
-          ImageToRecord.all.where(record: Menu::Dish.visible)
-        ).or(
-          ImageToRecord.all.where(record: Menu::Tag.visible)
-        ).or(
-          ImageToRecord.all.where(record: Menu::Category.visible)
-        ).select(:image_id)
-      )
-
-      # debugger
-
-      images.includes(:attached_image_blob).each do |image|
-        @cached_image_urls[image.id] = image.url
-      end
-
-      GC.start
-    end
-
-    def workbook
-      @workbook ||= RubyXL::Workbook.new
-    end
-
-    def foc_sheet(name)
-      workbook.add_worksheet(name) if workbook[name].nil?
-
-      workbook[name]
-    end
-
-    def write(sheet, x_start, y_start, data)
-      data.each_with_index do |d, index|
-        sheet.insert_cell(x_start, y_start + index, d)
-      end
-    end
-
-    def write_row(sheet, x_start, data)
-      data = data.map { |d| d.is_a?(Time) ? d.strftime("%Y-%m-%d %H:%M") : d }
-      write(sheet, x_start, 0, data)
-    end
-
-    def tags_includes
-      %i[text_translations image]
-    end
-
-    def allergen_includes
-      %i[text_translations image]
-    end
-
-    def ingredient_includes
-      %i[text_translations image]
+    def details_includes
+      [:text_translations, IMAGE_INCLUDES]
     end
 
     def dishes_includes
       [
-        :text_translations, :images,
-        { visible_menu_tags: tags_includes, visible_menu_allergens: allergen_includes, visible_menu_ingredients: ingredient_includes }
+        :text_translations,
+        IMAGES_INCLUDES,
+        {
+          visible_menu_tags: details_includes,
+          visible_menu_allergens: details_includes,
+          visible_menu_ingredients: details_includes
+        }
       ]
     end
 
     def categories_includes
-      [:text_translations,
-       :images,
-       { visible_menu_dishes: dishes_includes }]
+      [:text_translations, IMAGES_INCLUDES, { visible_menu_dishes: dishes_includes }]
     end
   end
 end

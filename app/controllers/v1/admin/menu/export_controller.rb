@@ -5,9 +5,7 @@ module V1::Admin::Menu
   class ExportController < ApplicationController
     # GET /v1/admin/menu/export
     def export
-      @file = ::Menu::ExportMenu.run!
-
-      send_file @file, filename: "menu.xlsx", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      send_data ::Menu::ExportMenu.run!, filename: "menu.xlsx", type: XlsxFile::CONTENT_TYPE
     end
   end
 end
