@@ -27,8 +27,3 @@ clear_cache_job:
   cron: "0 0 * * *"
   class: ClearCacheJob
   queue: default
-
-delete_duplicated_menu_items_job:
-  cron: "0 3 * * *"
-  class: DeleteDuplicatedMenuItemsJob
-  queue: default
