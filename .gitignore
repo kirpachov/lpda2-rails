@@ -49,3 +49,6 @@ migration/records
 migration/images
 
 backup.sql
+
+*.sql
+*.sql.zip
