@@ -66,6 +66,12 @@ RSpec.describe "GET /v1/admin/stats" do
   context "when checking reservations-creation key" do
     let(:keys) { %w[reservations-creation] }
 
+    # Fixed to a Wednesday in the middle of the month, so that today, the beginning of the week, the beginning of the
+    # month and the previous month are always different days, in the same year.
+    around do |example|
+      travel_to(Time.zone.parse("2025-03-12 12:00:00")) { example.run }
+    end
+
     before do
       [0, 1, 2, 3, 4, 5, 6].each do |i|
         create(:reservation_turn, starts_at: "1:00", ends_at: "23:00", weekday: i)
@@ -106,7 +112,6 @@ RSpec.describe "GET /v1/admin/stats" do
       Reservation.order(created_at: :asc).last.update!(created_at: Date.current.beginning_of_month + 1.day)
       Reservation.order(created_at: :asc).last.update!(created_at: Date.current.beginning_of_month - 1.day)
 
-      # NOTE: this is not working when it's monday
       Reservation.order(created_at: :asc).last.update!(created_at: Date.current.beginning_of_week)
       req
 

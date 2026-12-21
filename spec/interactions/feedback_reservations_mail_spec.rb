@@ -7,6 +7,10 @@ RSpec.describe FeedbackReservationsMail do
 
   before { CreateMissingImages.run! }
 
+  around do |example|
+    travel_to(Time.zone.parse("2025-03-12 12:00:00")) { example.run }
+  end
+
   context "basic scenario" do
     let!(:reservations) do
       [
