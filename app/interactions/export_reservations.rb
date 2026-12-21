@@ -9,33 +9,42 @@ class ExportReservations < ActiveInteraction::Base
     payment_hpp_url payment_value payment_status
   ].freeze
 
+  COLUMNS = %i[
+    id fullname datetime children adults
+    email phone table notes status secret
+    created_at updated_at
+  ].freeze
+
   interface :reservations, methods: %i[to_sql each], default: -> { Reservation.all }
 
+  # Reads plain values with `pluck` since instantiating thousands of records is slow,
+  # especially in development where Bullet keeps track of each one of them.
   def execute
     XlsxFile.generate do |xlsx|
       xlsx.add_sheet("Prenotazioni") do |sheet|
         sheet << HEADERS
-        reservations.includes(:payment).find_each { |reservation| sheet << row(reservation) }
+
+        reservations.reorder(:id).pluck(*COLUMNS).each do |id, *values|
+          sheet << [id, *values.map { |value| format_value(value) }, *payments[id]]
+        end
       end
     end
   end
 
   private
 
-  def row(reservation)
-    payment = reservation.payment
-
-    [
-      reservation.id, reservation.fullname, format_time(reservation.datetime),
-      reservation.children, reservation.adults,
-      reservation.email, reservation.phone, reservation.table, reservation.notes, reservation.status, reservation.secret,
-      format_time(reservation.created_at), format_time(reservation.updated_at),
-      payment&.hpp_url, payment&.value, payment&.status
-    ]
+  # @return [Hash] reservation id => values for the payment_* columns.
+  def payments
+    @payments ||= ReservationPayment
+                  .where(reservation_id: reservations.reorder(nil).select(:id))
+                  .pluck(:reservation_id, :hpp_url, :value, :status)
+                  .to_h { |reservation_id, *values| [reservation_id, values] }
   end
 
-  def format_time(time)
-    I18n.l(time.in_time_zone(time_zone), format: "%e/%m/%Y %k:%M").strip
+  def format_value(value)
+    return value unless value.is_a?(Time)
+
+    I18n.l(value.in_time_zone(time_zone), format: "%e/%m/%Y %k:%M").strip
   end
 
   def time_zone

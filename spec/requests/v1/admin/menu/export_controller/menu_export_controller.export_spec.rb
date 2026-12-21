@@ -149,6 +149,22 @@ RSpec.describe "GET /v1/admin/menu/export" do
       expect(rows).to match_array(expected)
     end
 
+    context "when a dish has many images" do
+      let(:dish) { create(:menu_dish) }
+      let(:images) { create_list(:image, 2, :with_attached_image) }
+
+      before do
+        images.each { |image| dish.images << image }
+        req
+      end
+
+      it "exports the url of each image" do
+        row = file.sheet("Dishes").each_row_streaming.map { |cells| cells.map(&:value) }.find { |cells| cells[0] == dish.id }
+
+        expect(row.last(2)).to eq images.map(&:url)
+      end
+    end
+
     context "when checking dishes" do
       it do
         expect(file.sheet("Dishes").column(col_index("Dishes", "id")))
