@@ -33,6 +33,15 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
     context "when user is authenticated" do
       before { authenticate_request(user:) }
 
+      context "when invalid params are provided" do
+        before { req({ time_from: "gugu gaga" }) }
+
+        it do
+          expect(json).to include(message: String)
+          expect(response).to have_http_status(:bad_request)
+        end
+      end
+
       context "when param :date is missing" do
         subject { response }
 

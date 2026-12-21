@@ -64,6 +64,32 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
     context "basic" do
       before { authenticate_request(user:) }
 
+      context "when something goes wrong" do
+        before do
+          allow_any_instance_of(ExportReservations).to receive(:valid?).and_return(false)
+          allow_any_instance_of(ExportReservations).to receive(:validate).and_return(false)
+          # allow_any_instance_of(ExportReservations).to receive(:errors).and_return(true)
+          errors = ActiveModel::Errors.new(ExportReservations.new)
+          errors.add(:base, "some error...")
+          allow_any_instance_of(ExportReservations).to receive(:errors).and_return(errors)
+          req
+        end
+
+        it do
+          expect(json).to include(message: /some error/)
+        end
+      end
+
+      context "when invalid params are provided" do
+        before { req({ time_from: "gugu gaga" }) }
+
+        it do
+          expect(json).to include(message: String)
+          expect(response).to have_http_status(:bad_request)
+        end
+      end
+
+
       let!(:reservations) do
         create_list(:reservation, 3).tap do |rs|
           create(:reservation_payment, reservation: rs[0], status: :paid)

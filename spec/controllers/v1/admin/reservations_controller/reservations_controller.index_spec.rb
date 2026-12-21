@@ -42,6 +42,13 @@ RSpec.shared_context "V1::Admin::ReservationsController#index successful respons
   end
 end
 
+RSpec.shared_context "V1::Admin::ReservationsController#index failure" do |status: nil|
+  it do
+    expect(json).to include(message: String)
+    expect(response).to have_http_status(status) if status.present?
+  end
+end
+
 RSpec.describe V1::Admin::ReservationsController, type: :controller do
   include_context CONTROLLER_UTILS_CONTEXT
   include_context CONTROLLER_AUTHENTICATION_CONTEXT
@@ -68,6 +75,12 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
     context "when user is authenticated" do
       before { authenticate_request(user:) }
+
+      context "when invalid params are provided" do
+        before { req({ time_from: "gugu gaga" }) }
+
+        it_behaves_like "V1::Admin::ReservationsController#index failure", status: :bad_request
+      end
 
       context "basic" do
         subject { response }
