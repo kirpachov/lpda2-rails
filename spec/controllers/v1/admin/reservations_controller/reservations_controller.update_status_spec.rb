@@ -16,7 +16,7 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
     let(:status) { "arrived" }
     let(:reservation) { create(:reservation) }
 
-    it { expect(instance).to respond_to(:update) }
+    it { expect(instance).to respond_to(:update_status) }
 
     it {
       expect(described_class).to route(:patch, "/v1/admin/reservations/2/status/arrived").to(status: "arrived",
@@ -95,6 +95,70 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           expect(parsed_response_body).to include(message: String, details: Hash)
           expect(response).to have_http_status(:bad_request)
           expect(parsed_response_body[:message].to_s.downcase).to include("status")
+        end
+      end
+
+      context "when updating status back to active" do
+        let(:reservation) { create(:reservation, status: :cancelled) }
+        let(:status) { "active" }
+
+        it do
+          expect { req }.to change { reservation.reload.status }.from("cancelled").to("active")
+          expect(response).to have_http_status(:ok)
+          expect(parsed_response_body[:item]).to include(id: reservation.id, status: "active")
+        end
+      end
+
+      context "when status has uppercase letters and spaces" do
+        let(:status) { " No Show " }
+
+        it "normalizes it" do
+          expect { req }.to change { reservation.reload.status }.from("active").to("noshow")
+          expect(response).to have_http_status(:ok)
+        end
+      end
+
+      context "when providing other params" do
+        it "updates only the status" do
+          expect do
+            patch :update_status, params: { id: reservation.id, status:, fullname: "Anne Marie" }
+          end.not_to(change { reservation.reload.fullname })
+          expect(reservation.status).to eq("arrived")
+          expect(response).to have_http_status(:ok)
+        end
+      end
+
+      context "when status does not exist" do
+        let(:status) { "whatever" }
+
+        it "returns 400 and does not update the reservation" do
+          expect { req }.not_to(change { reservation.reload.attributes })
+          expect(response).to have_http_status(:bad_request)
+          expect(parsed_response_body).to include(message: I18n.t("invalid_status"), details: {})
+        end
+      end
+
+      context "when the reservation is deleted" do
+        subject { response }
+
+        let(:reservation) { create(:reservation, status: :deleted) }
+
+        before { req }
+
+        it_behaves_like NOT_FOUND
+
+        it { expect(reservation.reload.status).to eq("deleted") }
+      end
+
+      # E.g. records saved before a validation was added.
+      context "when the stored reservation is not valid" do
+        let(:reservation) { build(:reservation, email: "not-an-email").tap { |r| r.save!(validate: false) } }
+
+        it "returns 422 and does not update the status" do
+          expect { req }.not_to(change { reservation.reload.status })
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(parsed_response_body).to include(message: String, details: Hash)
+          expect(parsed_response_body[:details].keys).to contain_exactly("email")
         end
       end
     end

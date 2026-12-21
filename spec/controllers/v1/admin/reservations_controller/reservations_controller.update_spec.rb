@@ -110,6 +110,69 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
         end
       end
 
+      context "when params are invalid" do
+        let!(:reservation) { create(:reservation) }
+
+        {
+          "fullname is blank" => [{ fullname: "" }, :fullname],
+          "datetime is blank" => [{ datetime: "" }, :datetime],
+          "datetime is not a date" => [{ datetime: "not-a-date" }, :datetime],
+          "adults is blank" => [{ adults: "", children: 1 }, :adults],
+          "adults is negative" => [{ adults: -1, children: 3 }, :adults],
+          "adults is not an integer" => [{ adults: "1.5" }, :adults],
+          "adults is not a number" => [{ adults: "two", children: 1 }, :adults],
+          "children is blank" => [{ children: "" }, :children],
+          "children is negative" => [{ children: -1 }, :children],
+          "children is not an integer" => [{ children: "1.5" }, :children],
+          "email is not an email" => [{ email: "not-an-email" }, :email]
+        }.each do |description, (invalid_params, field)|
+          context "when #{description}" do
+            let(:params) { invalid_params }
+
+            it "returns 422 and does not update the reservation" do
+              expect { req }.not_to(change { reservation.reload.attributes })
+              expect(response).to have_http_status(:unprocessable_entity)
+              expect(parsed_response_body).to include(message: String, details: Hash)
+              expect(parsed_response_body[:message]).to be_present
+              expect(parsed_response_body[:details].keys).to contain_exactly(field.to_s)
+            end
+          end
+        end
+
+        context "when there are no people" do
+          let(:params) { { adults: 0, children: 0 } }
+
+          it "returns 422 and does not update the reservation" do
+            expect { req }.not_to(change { reservation.reload.attributes })
+            expect(response).to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body[:details].keys).to match_array(%w[people adults children])
+          end
+        end
+
+        context "when only some of the params are invalid" do
+          let(:params) { { fullname: "Anne Marie", email: "not-an-email" } }
+
+          it "does not update the valid ones either" do
+            expect { req }.not_to(change { reservation.reload.attributes })
+            expect(response).to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body[:details].keys).to contain_exactly("email")
+          end
+        end
+      end
+
+      context "when the reservation is deleted" do
+        subject { response }
+
+        let(:reservation) { create(:reservation, status: :deleted) }
+        let(:params) { { fullname: "Anne Marie" } }
+
+        before { req }
+
+        it_behaves_like NOT_FOUND
+
+        it { expect(reservation.reload.fullname).not_to eq("Anne Marie") }
+      end
+
       context "when updating status: does nothing" do
         let(:params) { { status: :cancelled } }
 

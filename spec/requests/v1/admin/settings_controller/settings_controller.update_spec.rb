@@ -141,5 +141,84 @@ RSpec.describe "PATCH /v1/admin/settings/:key" do
         expect(json).to include(message: String)
       end
     end
+
+    # Every key in Setting::DEFAULTS, except default_language and feedback_url which are tested above.
+    {
+      available_locales: {
+        valid: ["it", "en", "it,en", "en,it"],
+        invalid: [] # See the pending example below.
+      },
+      max_people_per_reservation: {
+        valid: %w[1 25],
+        invalid: ["0", "-1", "many", ""]
+      },
+      reservation_max_days_in_advance: {
+        valid: %w[0 60],
+        invalid: %w[-1 -0.5]
+      },
+      reservation_min_hours_in_advance: {
+        valid: %w[0 1.5 24],
+        invalid: %w[-1 -0.5]
+      },
+      reservation_min_hours_advance_cancel: {
+        valid: %w[0 1.5 24],
+        invalid: %w[-1 -0.5]
+      },
+      nexi_auto_refund_cancelled_reservations: {
+        valid: %w[true false],
+        invalid: ["yes", "1", "TRUE", ""]
+      },
+      cover_price: {
+        valid: %w[0 2.5 10],
+        invalid: %w[-1 -0.5]
+      },
+      instagram_landing_page_url: {
+        valid: ["https://www.instagram.com/p/some-post/", ""],
+        invalid: ["not-a-url", "https://example.com/some-post", "www.instagram.com/p/some-post/",
+                  "ftp://www.instagram.com/p/some-post/"]
+      }
+    }.each do |setting_key, values|
+      values[:valid].each do |valid_value|
+        context "when setting #{setting_key} to #{valid_value.inspect} (valid)" do
+          let(:key) { setting_key.to_s }
+          let(:value) { valid_value }
+
+          # Skips validations and makes sure the value is always different from the one being set.
+          before { Setting.where(key:).update_all(value: "previous") }
+
+          it do
+            expect { req }.to change { Setting.find_by(key:).value }.from("previous").to(valid_value)
+              .and(not_change { Setting.where.not(key:).order(:id).pluck(:value, :updated_at) })
+            expect(response).to have_http_status(:ok)
+            expect(json).to include(key:, value: valid_value)
+          end
+        end
+      end
+
+      values[:invalid].each do |invalid_value|
+        context "when setting #{setting_key} to #{invalid_value.inspect} (invalid)" do
+          let(:key) { setting_key.to_s }
+          let(:value) { invalid_value }
+
+          it do
+            expect { req }.not_to(change { Setting.order(:id).pluck(:key, :value, :updated_at) })
+            expect(response).to have_http_status(:unprocessable_entity)
+            expect(json).to include(message: String)
+            expect(json.dig(:details, :value)).to be_present
+          end
+        end
+      end
+    end
+
+    context "when setting available_locales to an unknown language" do
+      let(:key) { "available_locales" }
+      let(:value) { "it,xx" }
+
+      it do
+        pending "KeyValueValidator only checks Arrays, but the value is always read back as a String"
+        req
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+    end
   end
 end

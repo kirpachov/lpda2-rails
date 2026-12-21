@@ -66,6 +66,77 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
         end
       end
 
+      context "when params are invalid" do
+        {
+          "fullname is blank" => [{ fullname: "" }, :fullname],
+          "datetime is blank" => [{ datetime: "" }, :datetime],
+          "datetime is not a date" => [{ datetime: "not-a-date" }, :datetime],
+          "adults is blank" => [{ adults: "", children: 1 }, :adults],
+          "adults is negative" => [{ adults: -1, children: 3 }, :adults],
+          "adults is not an integer" => [{ adults: "1.5" }, :adults],
+          "adults is not a number" => [{ adults: "two", children: 1 }, :adults],
+          "children is blank" => [{ children: "" }, :children],
+          "children is negative" => [{ children: -1 }, :children],
+          "children is not an integer" => [{ children: "1.5" }, :children],
+          "email is not an email" => [{ email: "not-an-email" }, :email]
+        }.each do |description, (invalid_params, field)|
+          context "when #{description}" do
+            let(:params) { attributes_for(:reservation).merge(invalid_params) }
+
+            it "returns 422 and does not create the reservation" do
+              expect { req }.not_to change(Reservation, :count)
+              expect(response).to have_http_status(:unprocessable_entity)
+              expect(parsed_response_body).to include(message: String, details: Hash)
+              expect(parsed_response_body[:message]).to be_present
+              expect(parsed_response_body[:details].keys).to contain_exactly(field.to_s)
+            end
+          end
+        end
+
+        %i[fullname datetime].each do |field|
+          context "when #{field} is missing" do
+            let(:params) { attributes_for(:reservation).except(field) }
+
+            it "returns 422 and does not create the reservation" do
+              expect { req }.not_to change(Reservation, :count)
+              expect(response).to have_http_status(:unprocessable_entity)
+              expect(parsed_response_body[:details].keys).to contain_exactly(field.to_s)
+            end
+          end
+        end
+
+        context "when there are no people" do
+          let(:params) { attributes_for(:reservation).merge(adults: 0, children: 0) }
+
+          it "returns 422 and does not create the reservation" do
+            expect { req }.not_to change(Reservation, :count)
+            expect(response).to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body[:details].keys).to match_array(%w[people adults children])
+          end
+        end
+
+        context "when no param is provided" do
+          let(:params) { {} }
+
+          it "returns all the errors and does not create the reservation" do
+            expect { req }.not_to change(Reservation, :count)
+            expect(response).to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body[:details].keys).to match_array(%w[fullname datetime people adults children])
+          end
+        end
+      end
+
+      context "when providing params that are not permitted" do
+        let(:params) { attributes_for(:reservation).merge(status: "cancelled", secret: "my-own-secret") }
+
+        it "ignores them" do
+          expect { req }.to change(Reservation, :count).by(1)
+          expect(response).to have_http_status(:ok)
+          expect(Reservation.last).to have_attributes(status: "active")
+          expect(Reservation.last.secret).not_to eq("my-own-secret")
+        end
+      end
+
       # MINIMUM REQUIRED INFO: fullname, datetime, adults.
       ["Anne Marie", "Luigi"].each do |fullname|
         ["2024-10-12 19:00", "2024-12-25 21:00"].each do |datetime|
