@@ -15,8 +15,10 @@ RSpec.context "POST /v1/reservations/:secret/resend_confirmation_email", type: :
   context "basic request" do
     before { req }
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(json).to include(success: true) }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(json).to include(success: true)
+    end
 
     it "does enqueue email to reservation email" do
       expect(ActionMailer::MailDeliveryJob).to have_been_enqueued.with("ReservationMailer", "confirmation",
@@ -39,8 +41,10 @@ RSpec.context "POST /v1/reservations/:secret/resend_confirmation_email", type: :
 
     before { req }
 
-    it { expect(response).to have_http_status(:not_found) }
-    it { expect(json).to include(message: /Unable to find/) }
+    it do
+      expect(response).to have_http_status(:not_found)
+      expect(json).to include(message: /Unable to find/)
+    end
   end
 
   context "when reservation is in the past" do
@@ -49,8 +53,10 @@ RSpec.context "POST /v1/reservations/:secret/resend_confirmation_email", type: :
       req
     end
 
-    it { expect(response).to have_http_status(:not_found) }
-    it { expect(json).to include(message: /Unable to find/) }
+    it do
+      expect(response).to have_http_status(:not_found)
+      expect(json).to include(message: /Unable to find/)
+    end
   end
 
   %w[cancelled deleted noshow].each do |status|
@@ -60,8 +66,10 @@ RSpec.context "POST /v1/reservations/:secret/resend_confirmation_email", type: :
         req
       end
 
-      it { expect(response).to have_http_status(:not_found) }
-      it { expect(json).to include(message: /Unable to find/) }
+      it do
+        expect(response).to have_http_status(:not_found)
+        expect(json).to include(message: /Unable to find/)
+      end
     end
   end
 end

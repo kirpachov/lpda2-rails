@@ -41,8 +41,10 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           req({ date: nil })
         end
 
-        it { is_expected.to have_http_status(:bad_request) }
-        it { expect(parsed_response_body).to include(message: /date/) }
+        it do
+          is_expected.to have_http_status(:bad_request)
+          expect(parsed_response_body).to include(message: /date/)
+        end
       end
 
       context "when param :date is invalid" do
@@ -53,8 +55,10 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           req(date: "today")
         end
 
-        it { is_expected.to have_http_status(:bad_request) }
-        it { expect(parsed_response_body).to include(message: /date/) }
+        it do
+          is_expected.to have_http_status(:bad_request)
+          expect(parsed_response_body).to include(message: /date/)
+        end
       end
 
       context "when searching by date" do
@@ -137,11 +141,13 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
             before { req(date: Time.zone.yesterday.to_date.to_s, time: "10:00") }
 
-            it { is_expected.to have_http_status(:ok) }
-            it { expect(parsed_response_body).not_to include(message: String) }
-            it { expect(parsed_response_body).to all(include("summary" => Hash, "turn" => Hash)) }
-            it { expect(parsed_response_body.count).to eq 1 }
-            it { expect(parsed_response_body[0]["summary"]).to eq("1" => 1, "2" => 1) }
+            it do
+              is_expected.to have_http_status(:ok)
+              expect(parsed_response_body).not_to include(message: String)
+              expect(parsed_response_body).to all(include("summary" => Hash, "turn" => Hash))
+              expect(parsed_response_body.count).to eq 1
+              expect(parsed_response_body[0]["summary"]).to eq("1" => 1, "2" => 1)
+            end
           end
 
           context "when filtering by today for dinner time" do
@@ -149,11 +155,13 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
             before { req(date: Time.zone.yesterday.to_date.to_s, time: "21:00") }
 
-            it { is_expected.to have_http_status(:ok) }
-            it { expect(parsed_response_body).not_to include(message: String) }
-            it { expect(parsed_response_body).to all(include("summary" => Hash, "turn" => Hash)) }
-            it { expect(parsed_response_body.count).to eq 1 }
-            it { expect(parsed_response_body[0]["summary"]).to eq("3" => 1, "4" => 2) }
+            it do
+              is_expected.to have_http_status(:ok)
+              expect(parsed_response_body).not_to include(message: String)
+              expect(parsed_response_body).to all(include("summary" => Hash, "turn" => Hash))
+              expect(parsed_response_body.count).to eq 1
+              expect(parsed_response_body[0]["summary"]).to eq("3" => 1, "4" => 2)
+            end
           end
 
           context "when filtering for today but when there are no turns" do
@@ -161,9 +169,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
             before { req(date: Time.zone.yesterday.to_date.to_s, time: "1:00") }
 
-            it { is_expected.to have_http_status(:ok) }
-            it { expect(parsed_response_body).not_to include(message: String) }
-            it { expect(parsed_response_body.count).to eq 0 }
+            it do
+              is_expected.to have_http_status(:ok)
+              expect(parsed_response_body).not_to include(message: String)
+              expect(parsed_response_body.count).to eq 0
+            end
           end
         end
 
@@ -172,10 +182,12 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           before { req(date: Date.today.to_date) }
 
-          it { is_expected.to have_http_status(:ok) }
-          it { expect(parsed_response_body).not_to include(message: String) }
-          it { expect(parsed_response_body).to all(include("summary" => Hash, "turn" => Hash)) }
-          it { expect(parsed_response_body[0]["summary"]).to eq("2" => 1) }
+          it do
+            is_expected.to have_http_status(:ok)
+            expect(parsed_response_body).not_to include(message: String)
+            expect(parsed_response_body).to all(include("summary" => Hash, "turn" => Hash))
+            expect(parsed_response_body[0]["summary"]).to eq("2" => 1)
+          end
         end
 
         context "when filtering by today with {date: Date.yesterday.to_date}" do
@@ -183,9 +195,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           before { req(date: Date.yesterday.to_date) }
 
-          it { is_expected.to have_http_status(:ok) }
-          it { expect(parsed_response_body).not_to include(message: String) }
-          it { expect(parsed_response_body[0]["summary"]).to eq("3" => 1) }
+          it do
+            is_expected.to have_http_status(:ok)
+            expect(parsed_response_body).not_to include(message: String)
+            expect(parsed_response_body[0]["summary"]).to eq("3" => 1)
+          end
         end
       end
     end

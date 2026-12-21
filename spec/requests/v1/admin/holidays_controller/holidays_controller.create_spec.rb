@@ -31,15 +31,9 @@ RSpec.describe "POST /v1/admin/holidays" do
   context "when not authenticated" do
     let(:default_headers) { {} }
 
-    it { expect { req }.not_to change(Holiday, :count) }
-
     it do
-      req
+      expect { req }.to not_change(Holiday, :count)
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end
@@ -59,10 +53,8 @@ RSpec.describe "POST /v1/admin/holidays" do
       }
     end
 
-    it { expect { req }.not_to(change { Holiday.count }) }
-
     it do
-      req
+      expect { req }.to(not_change { Holiday.count })
       expect(response).to have_http_status(:unprocessable_entity)
     end
   end
@@ -81,15 +73,19 @@ RSpec.describe "POST /v1/admin/holidays" do
     it { expect { req }.to change(Holiday, :count).by(1) }
     it { expect { req }.not_to(change { Holiday.active_at(Time.zone.now).count }.from(0)) }
 
-    it { expect { req }.to(change { Holiday.active_at(1.day.from_now).count }.from(0).to(1)) }
-    it { expect { req }.to(change { Holiday.active_at(2.days.from_now).count }.from(0).to(1)) }
-    it { expect { req }.to(change { Holiday.active_at(9.days.from_now).count }.from(0).to(1)) }
+    it do
+      expect { req }.to change { Holiday.active_at(1.day.from_now).count }.from(0).to(1)
+        .and(change { Holiday.active_at(2.days.from_now).count }.from(0).to(1))
+        .and(change { Holiday.active_at(9.days.from_now).count }.from(0).to(1))
+    end
 
     context "response" do
       before { req }
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).to include(item: Hash) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).to include(item: Hash)
+      end
 
       it do
         expect(json[:item].symbolize_keys).to include(
@@ -124,8 +120,10 @@ RSpec.describe "POST /v1/admin/holidays" do
     context "response" do
       before { req }
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).to include(item: Hash) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).to include(item: Hash)
+      end
 
       it do
         expect(json[:item].symbolize_keys).to include(
@@ -156,15 +154,9 @@ RSpec.describe "POST /v1/admin/holidays" do
     context "when 'weekly_from' is missing" do
       let(:weekly_from) { nil }
 
-      it { expect { req }.not_to change(Holiday, :count) }
-
       it do
-        req
+        expect { req }.to not_change(Holiday, :count)
         expect(response).to have_http_status(:unprocessable_entity)
-      end
-
-      it do
-        req
         expect(json).to include(:message)
         expect(json[:message].downcase).to include("weekly")
       end
@@ -173,15 +165,9 @@ RSpec.describe "POST /v1/admin/holidays" do
     context "when 'weekly_to' is missing" do
       let(:weekly_to) { nil }
 
-      it { expect { req }.not_to change(Holiday, :count) }
-
       it do
-        req
+        expect { req }.to not_change(Holiday, :count)
         expect(response).to have_http_status(:unprocessable_entity)
-      end
-
-      it do
-        req
         expect(json).to include(:message)
         expect(json[:message].downcase).to include("weekly")
       end
@@ -193,15 +179,9 @@ RSpec.describe "POST /v1/admin/holidays" do
     let(:weekly_from) { nil }
     let(:weekly_to) { nil }
 
-    it { expect { req }.not_to change(Holiday, :count) }
-
     it do
-      req
+      expect { req }.to not_change(Holiday, :count)
       expect(response).to have_http_status(:unprocessable_entity)
-    end
-
-    it do
-      req
       expect(json).to include(:message)
       expect(json[:message].downcase).to include("timestamp")
     end

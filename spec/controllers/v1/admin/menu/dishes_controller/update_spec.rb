@@ -51,10 +51,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id, name: new_name, description: "desc") }
 
-        it { is_expected.to include(id: menu_dish.id) }
-        it { is_expected.to include(name: new_name) }
-        it { is_expected.to include(description: "desc") }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(id: menu_dish.id)
+          is_expected.to include(name: new_name)
+          is_expected.to include(description: "desc")
+          expect(response).to be_successful
+        end
       end
 
       context "when updating description {description: <string>}" do
@@ -64,10 +66,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id, description: new_description, name: "wassa") }
 
-        it { is_expected.to include(id: menu_dish.id) }
-        it { is_expected.to include(description: new_description) }
-        it { is_expected.to include(name: "wassa") }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(id: menu_dish.id)
+          is_expected.to include(description: new_description)
+          is_expected.to include(name: "wassa")
+          expect(response).to be_successful
+        end
       end
 
       context "when setting name to nil {name: nil}" do
@@ -75,9 +79,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id, name: nil) }
 
-        it { is_expected.to include(id: menu_dish.id) }
-        it { is_expected.to include(name: nil) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(id: menu_dish.id)
+          is_expected.to include(name: nil)
+          expect(response).to be_successful
+        end
       end
 
       context "when setting description to nil {description: nil}" do
@@ -85,9 +91,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id, description: nil) }
 
-        it { is_expected.to include(id: menu_dish.id) }
-        it { is_expected.to include(description: nil) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(id: menu_dish.id)
+          is_expected.to include(description: nil)
+          expect(response).to be_successful
+        end
       end
 
       context "when setting name with hash {name: {<locale>: <string>}}" do
@@ -97,9 +105,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id, name: { en: new_name }) }
 
-        it { is_expected.to include(id: menu_dish.id) }
-        it { is_expected.to include(name: new_name) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(id: menu_dish.id)
+          is_expected.to include(name: new_name)
+          expect(response).to be_successful
+        end
       end
 
       context "when setting description with hash {description: {<locale>: <string>}}" do
@@ -109,9 +119,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id, description: { en: new_description }) }
 
-        it { is_expected.to include(id: menu_dish.id) }
-        it { is_expected.to include(description: new_description) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(id: menu_dish.id)
+          is_expected.to include(description: new_description)
+          expect(response).to be_successful
+        end
       end
 
       context "when setting name to nil with hash {name: {<locale>: nil}}" do
@@ -121,9 +133,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id, name: { en: nil }) }
 
-        it { is_expected.to include(id: menu_dish.id) }
-        it { is_expected.to include(name: nil) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(id: menu_dish.id)
+          is_expected.to include(name: nil)
+          expect(response).to be_successful
+        end
       end
 
       context "when setting name to nil with {name: nil}" do
@@ -133,9 +147,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id, name: nil) }
 
-        it { is_expected.to include(id: menu_dish.id) }
-        it { is_expected.to include(name: nil) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(id: menu_dish.id)
+          is_expected.to include(name: nil)
+          expect(response).to be_successful
+        end
       end
 
       context "when setting price from nil to 15" do
@@ -148,11 +164,13 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id, price:) }
 
-        it { is_expected.to include(id: menu_dish.id) }
-        it { is_expected.to include(name:) }
-        it { is_expected.to include(description:) }
-        it { is_expected.to include(price: 15.0) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(id: menu_dish.id)
+          is_expected.to include(name:)
+          is_expected.to include(description:)
+          is_expected.to include(price: 15.0)
+          expect(response).to be_successful
+        end
       end
 
       context "when setting price from nil to 15.9" do
@@ -165,11 +183,13 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id, price:) }
 
-        it { is_expected.to include(id: menu_dish.id) }
-        it { is_expected.to include(name:) }
-        it { is_expected.to include(description:) }
-        it { is_expected.to include(price:) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(id: menu_dish.id)
+          is_expected.to include(name:)
+          is_expected.to include(description:)
+          is_expected.to include(price:)
+          expect(response).to be_successful
+        end
       end
 
       context "when setting price from 15.9 to nil" do
@@ -182,11 +202,13 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id, price: nil) }
 
-        it { is_expected.to include(id: menu_dish.id) }
-        it { is_expected.to include(name:) }
-        it { is_expected.to include(description:) }
-        it { is_expected.to include(price: nil) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(id: menu_dish.id)
+          is_expected.to include(name:)
+          is_expected.to include(description:)
+          is_expected.to include(price: nil)
+          expect(response).to be_successful
+        end
       end
 
       context "when setting price from 15 to nil" do
@@ -199,11 +221,13 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id, price: nil) }
 
-        it { is_expected.to include(id: menu_dish.id) }
-        it { is_expected.to include(name:) }
-        it { is_expected.to include(description:) }
-        it { is_expected.to include(price: nil) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(id: menu_dish.id)
+          is_expected.to include(name:)
+          is_expected.to include(description:)
+          is_expected.to include(price: nil)
+          expect(response).to be_successful
+        end
       end
 
       context "when setting price from 15.9 to 0" do
@@ -216,11 +240,13 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id, price: 0) }
 
-        it { is_expected.to include(id: menu_dish.id) }
-        it { is_expected.to include(name:) }
-        it { is_expected.to include(description:) }
-        it { is_expected.to include(price: 0) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(id: menu_dish.id)
+          is_expected.to include(name:)
+          is_expected.to include(description:)
+          is_expected.to include(price: 0)
+          expect(response).to be_successful
+        end
       end
 
       context "when setting price from 15 to 0" do
@@ -233,11 +259,13 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id, price: 0) }
 
-        it { is_expected.to include(id: menu_dish.id) }
-        it { is_expected.to include(name:) }
-        it { is_expected.to include(description:) }
-        it { is_expected.to include(price: 0) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(id: menu_dish.id)
+          is_expected.to include(name:)
+          is_expected.to include(description:)
+          is_expected.to include(price: 0)
+          expect(response).to be_successful
+        end
       end
     end
   end

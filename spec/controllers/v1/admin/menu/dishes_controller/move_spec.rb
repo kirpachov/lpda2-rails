@@ -171,8 +171,10 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { params }
 
-        it { expect { req }.to(change { Menu::DishesInCategory.order(:id).pluck(:index) }) }
-        it { expect { req }.to(change { Menu::DishesInCategory.order(:id).pluck(:updated_at) }) }
+        it do
+          expect { req }.to change { Menu::DishesInCategory.order(:id).pluck(:index) }
+            .and(change { Menu::DishesInCategory.order(:id).pluck(:updated_at) })
+        end
 
         it do
           expect(list_items.pluck(:id)).to match_array [first.id, second.id, last.id]
@@ -195,8 +197,10 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { params }
 
-        it { expect { req }.to(change { Menu::DishesInCategory.order(:id).pluck(:index) }) }
-        it { expect { req }.to(change { Menu::DishesInCategory.order(:id).pluck(:updated_at) }) }
+        it do
+          expect { req }.to change { Menu::DishesInCategory.order(:id).pluck(:index) }
+            .and(change { Menu::DishesInCategory.order(:id).pluck(:updated_at) })
+        end
 
         it do
           expect(list_items.pluck(:id)).to match_array [first.id, second.id, last.id]
@@ -219,8 +223,10 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { params }
 
-        it { expect { req }.to(change { Menu::DishesInCategory.order(:id).pluck(:index) }) }
-        it { expect { req }.to(change { Menu::DishesInCategory.order(:id).pluck(:updated_at) }) }
+        it do
+          expect { req }.to change { Menu::DishesInCategory.order(:id).pluck(:index) }
+            .and(change { Menu::DishesInCategory.order(:id).pluck(:updated_at) })
+        end
 
         it do
           expect(list_items.pluck(:id)).to match_array [first.id, second.id, last.id]
@@ -244,8 +250,10 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { params }
 
-        it { expect { req }.to(change { Menu::DishesInCategory.order(:id).pluck(:index) }) }
-        it { expect { req }.to(change { Menu::DishesInCategory.order(:id).pluck(:updated_at) }) }
+        it do
+          expect { req }.to change { Menu::DishesInCategory.order(:id).pluck(:index) }
+            .and(change { Menu::DishesInCategory.order(:id).pluck(:updated_at) })
+        end
 
         it do
           expect(list_items.pluck(:id)).to match_array [first.id, second.id, last.id]
@@ -269,8 +277,10 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { params }
 
-        it { expect { req }.to(change { Menu::DishesInCategory.order(:id).pluck(:index) }) }
-        it { expect { req }.to(change { Menu::DishesInCategory.order(:id).pluck(:updated_at) }) }
+        it do
+          expect { req }.to change { Menu::DishesInCategory.order(:id).pluck(:index) }
+            .and(change { Menu::DishesInCategory.order(:id).pluck(:updated_at) })
+        end
 
         it do
           expect(list_items.pluck(:id)).to match_array [first.id, second.id, last.id]
@@ -294,8 +304,10 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { params }
 
-        it { expect { req }.to(change { Menu::DishesInCategory.order(:id).pluck(:index) }) }
-        it { expect { req }.to(change { Menu::DishesInCategory.order(:id).pluck(:updated_at) }) }
+        it do
+          expect { req }.to change { Menu::DishesInCategory.order(:id).pluck(:index) }
+            .and(change { Menu::DishesInCategory.order(:id).pluck(:updated_at) })
+        end
 
         it do
           expect(list_items.pluck(:id)).to match_array [first.id, second.id, last.id]
@@ -319,8 +331,10 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { params }
 
-        it { expect { req }.to(change { Menu::DishesInCategory.order(:id).pluck(:index) }) }
-        it { expect { req }.to(change { Menu::DishesInCategory.order(:id).pluck(:updated_at) }) }
+        it do
+          expect { req }.to change { Menu::DishesInCategory.order(:id).pluck(:index) }
+            .and(change { Menu::DishesInCategory.order(:id).pluck(:updated_at) })
+        end
 
         it do
           expect(list_items.pluck(:id)).to match_array [first.id, second.id, last.id]

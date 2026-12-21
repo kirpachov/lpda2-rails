@@ -19,19 +19,21 @@ RSpec.describe "GET /v1/admin/public_messages/:key" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:unauthorized) }
-
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:unauthorized)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when making basic request" do
     before { req }
 
-    it { expect(response).to be_successful }
-    it { expect(json).not_to include(message: String) }
-
-    it { expect(json).to be_a(Hash) }
-    it { expect(json[:item]).to include(key: String, text: String, translations: Hash) }
+    it do
+      expect(response).to be_successful
+      expect(json).not_to include(message: String)
+      expect(json).to be_a(Hash)
+      expect(json[:item]).to include(key: String, text: String, translations: Hash)
+    end
   end
 
   context "when key is not found" do
@@ -39,7 +41,9 @@ RSpec.describe "GET /v1/admin/public_messages/:key" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:not_found) }
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:not_found)
+      expect(json).to include(message: String)
+    end
   end
 end

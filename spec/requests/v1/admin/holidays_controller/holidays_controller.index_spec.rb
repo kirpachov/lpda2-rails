@@ -19,9 +19,10 @@ RSpec.describe "GET /v1/admin/holidays" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:unauthorized) }
-
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:unauthorized)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when making basic request" do
@@ -30,9 +31,11 @@ RSpec.describe "GET /v1/admin/holidays" do
       req
     end
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(json).to include(items: Array) }
-    it { expect(json[:items].size).to eq(holidays.size) }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(json).to include(items: Array)
+      expect(json[:items].size).to eq(holidays.size)
+    end
 
     it {
       expect(json[:items]).to all(include(id: Integer, from_timestamp: String, to_timestamp: String, weekly_from: nil,
@@ -46,9 +49,11 @@ RSpec.describe "GET /v1/admin/holidays" do
       req
     end
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(json).to include(items: Array) }
-    it { expect(json[:items]).to be_empty }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(json).to include(items: Array)
+      expect(json[:items]).to be_empty
+    end
   end
 
   context "when filtering by active_at timestamp" do
@@ -69,9 +74,11 @@ RSpec.describe "GET /v1/admin/holidays" do
         req(params: { active_at: Time.zone.now.strftime("%Y-%m-%d %H:%M") })
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).to include(items: Array) }
-      it { expect(json[:items].pluck(:id)).to contain_exactly(holidays.first.id) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).to include(items: Array)
+        expect(json[:items].pluck(:id)).to contain_exactly(holidays.first.id)
+      end
     end
 
     [
@@ -84,9 +91,11 @@ RSpec.describe "GET /v1/admin/holidays" do
           req(params: { active_at: "#{2.days.from_now.strftime("%Y-%m-%d")} #{time}" })
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(json).to include(items: Array) }
-        it { expect(json[:items].pluck(:id)).to contain_exactly(holidays.second.id) }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(json).to include(items: Array)
+          expect(json[:items].pluck(:id)).to contain_exactly(holidays.second.id)
+        end
       end
     end
 
@@ -101,9 +110,11 @@ RSpec.describe "GET /v1/admin/holidays" do
           req(params: { active_at: "#{2.days.from_now.strftime("%Y-%m-%d")} #{time}" })
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(json).to include(items: Array) }
-        it { expect(json[:items]).to be_empty }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(json).to include(items: Array)
+          expect(json[:items]).to be_empty
+        end
       end
     end
 
@@ -117,9 +128,11 @@ RSpec.describe "GET /v1/admin/holidays" do
           req(params: { active_at: "#{5.days.from_now.strftime("%Y-%m-%d")} #{time}" })
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(json).to include(items: Array) }
-        it { expect(json[:items]).to be_empty }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(json).to include(items: Array)
+          expect(json[:items]).to be_empty
+        end
       end
     end
   end

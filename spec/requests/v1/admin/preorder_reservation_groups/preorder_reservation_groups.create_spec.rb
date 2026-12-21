@@ -45,9 +45,10 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:unauthorized) }
-
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:unauthorized)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when current user is not root" do
@@ -55,23 +56,27 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:forbidden) }
-
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:forbidden)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when making basic request" do
-    it { expect { req }.to(change(PreorderReservationGroup, :count).by(1)) }
-
-    it { expect { req }.to(change(PreorderReservationDate, :count).by(1)) }
-    it { expect { req }.to(change { PreorderReservationDate.where(date: dates.dig(0, :date)).count }.by(1)) }
+    it do
+      expect { req }.to change(PreorderReservationGroup, :count).by(1)
+        .and(change(PreorderReservationDate, :count).by(1))
+        .and(change { PreorderReservationDate.where(date: dates.dig(0, :date)).count }.by(1))
+    end
 
     context "when checking response" do
       before { req }
 
-      it { expect(response).to be_successful }
-      it { expect(json).not_to include(message: String) }
-      it { expect(json).to be_a(Hash) }
+      it do
+        expect(response).to be_successful
+        expect(json).not_to include(message: String)
+        expect(json).to be_a(Hash)
+      end
 
       it do
         item = PreorderReservationGroup.last
@@ -93,15 +98,19 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
   context "when providing min_people" do
     let(:min_people) { Random.rand(1..10) }
 
-    it { expect { req }.to(change(PreorderReservationGroup, :count).by(1)) }
-    it { expect { req }.to(change { PreorderReservationGroup.where(min_people:).count }.by(1)) }
+    it do
+      expect { req }.to change(PreorderReservationGroup, :count).by(1)
+        .and(change { PreorderReservationGroup.where(min_people:).count }.by(1))
+    end
 
     context "when checking response" do
       before { req }
 
-      it { expect(response).to be_successful }
-      it { expect(json).not_to include(message: String) }
-      it { expect(json).to be_a(Hash) }
+      it do
+        expect(response).to be_successful
+        expect(json).not_to include(message: String)
+        expect(json).to be_a(Hash)
+      end
 
       it do
         item = PreorderReservationGroup.last
@@ -160,12 +169,10 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
 
       let(:params) { super().merge(turns:, dates: nil) }
 
-      it { expect { req }.to(change { PreorderReservationGroup.count }.by(1)) }
-      it { expect { req }.to(change { PreorderReservationGroupsToTurn.count }.by(1)) }
-      it { expect { req }.not_to(change { PreorderReservationDate.count }) }
-
       it do
-        req
+        expect { req }.to change { PreorderReservationGroup.count }.by(1)
+          .and(change { PreorderReservationGroupsToTurn.count }.by(1))
+          .and(not_change { PreorderReservationDate.count })
         expect(response).to have_http_status(:ok)
         expect(json).not_to include(message: String)
       end
@@ -181,12 +188,10 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
 
       let(:params) { super().merge(turns: nil, dates: [{ date: Date.current.next_occurring(turn.weekday_name.to_sym).to_s, turn_id: turn.id }]) }
 
-      it { expect { req }.to(change(PreorderReservationGroup, :count).by(1)) }
-      it { expect { req }.not_to(change(PreorderReservationGroupsToTurn, :count)) }
-      it { expect { req }.to(change(PreorderReservationDate, :count).by(1)) }
-
       it do
-        req
+        expect { req }.to change(PreorderReservationGroup, :count).by(1)
+          .and(not_change(PreorderReservationGroupsToTurn, :count))
+          .and(change(PreorderReservationDate, :count).by(1))
         expect(json).not_to include(message: String)
         expect(response).to have_http_status(:ok)
       end
@@ -225,12 +230,10 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
 
       let(:params) { super().merge(turns: [other_turn1.id], dates: [{ date: Date.current.next_occurring(other_turn2.weekday_name.to_sym).to_s, turn_id: other_turn2.id }]) }
 
-      it { expect { req }.to(change(PreorderReservationGroup, :count).by(1)) }
-      it { expect { req }.to(change(PreorderReservationGroupsToTurn, :count).by(1)) }
-      it { expect { req }.to(change(PreorderReservationDate, :count).by(1)) }
-
       it do
-        req
+        expect { req }.to change(PreorderReservationGroup, :count).by(1)
+          .and(change(PreorderReservationGroupsToTurn, :count).by(1))
+          .and(change(PreorderReservationDate, :count).by(1))
         expect(json).not_to include(message: String)
         expect(response).to have_http_status(:ok)
       end
@@ -252,12 +255,10 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
 
       let(:params) { super().merge(status: :inactive, turns: [other_turn1.id], dates: [{ date: Date.current.next_occurring(other_turn2.weekday_name.to_sym).to_s, turn_id: other_turn2.id }]) }
 
-      it { expect { req }.to(change(PreorderReservationGroup, :count).by(1)) }
-      it { expect { req }.to(change(PreorderReservationGroupsToTurn, :count).by(1)) }
-      it { expect { req }.to(change(PreorderReservationDate, :count).by(1)) }
-
       it do
-        req
+        expect { req }.to change(PreorderReservationGroup, :count).by(1)
+          .and(change(PreorderReservationGroupsToTurn, :count).by(1))
+          .and(change(PreorderReservationDate, :count).by(1))
         expect(json).not_to include(message: String)
         expect(response).to have_http_status(:ok)
       end
@@ -279,12 +280,10 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
 
       let(:params) { super().merge(turns: [other_turn2.id], dates: [{ date: Date.current.next_occurring(other_turn1.weekday_name.to_sym).to_s, turn_id: other_turn1.id }]) }
 
-      it { expect { req }.to(change(PreorderReservationGroup, :count).by(1)) }
-      it { expect { req }.to(change(PreorderReservationGroupsToTurn, :count).by(1)) }
-      it { expect { req }.to(change(PreorderReservationDate, :count).by(1)) }
-
       it do
-        req
+        expect { req }.to change(PreorderReservationGroup, :count).by(1)
+          .and(change(PreorderReservationGroupsToTurn, :count).by(1))
+          .and(change(PreorderReservationDate, :count).by(1))
         expect(json).not_to include(message: String)
         expect(response).to have_http_status(:ok)
       end
@@ -306,12 +305,10 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
 
       let(:params) { super().merge(status: :inactive, turns: [other_turn2.id], dates: [{ date: Date.current.next_occurring(other_turn1.weekday_name.to_sym).to_s, turn_id: other_turn1.id }]) }
 
-      it { expect { req }.to(change(PreorderReservationGroup, :count).by(1)) }
-      it { expect { req }.to(change(PreorderReservationGroupsToTurn, :count).by(1)) }
-      it { expect { req }.to(change(PreorderReservationDate, :count).by(1)) }
-
       it do
-        req
+        expect { req }.to change(PreorderReservationGroup, :count).by(1)
+          .and(change(PreorderReservationGroupsToTurn, :count).by(1))
+          .and(change(PreorderReservationDate, :count).by(1))
         expect(json).not_to include(message: String)
         expect(response).to have_http_status(:ok)
       end
@@ -324,11 +321,9 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
 
       let(:params) { super().merge(turns:, dates: nil) }
 
-      it { expect { req }.to(change { PreorderReservationGroup.count }.by(1)) }
-      it { expect { req }.to(change { PreorderReservationGroupsToTurn.count }.by(1)) }
-
       it do
-        req
+        expect { req }.to change { PreorderReservationGroup.count }.by(1)
+          .and(change { PreorderReservationGroupsToTurn.count }.by(1))
         expect(response).to have_http_status(:ok)
         expect(json).not_to include(message: String)
       end
@@ -341,11 +336,9 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
 
       let(:params) { super().merge(turns:, dates: nil, status: :inactive) }
 
-      it { expect { req }.to(change { PreorderReservationGroup.count }.by(1)) }
-      it { expect { req }.to(change { PreorderReservationGroupsToTurn.count }.by(1)) }
-
       it do
-        req
+        expect { req }.to change { PreorderReservationGroup.count }.by(1)
+          .and(change { PreorderReservationGroupsToTurn.count }.by(1))
         expect(response).to have_http_status(:ok)
         expect(json).not_to include(message: String)
       end
@@ -355,34 +348,22 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
       let(:params) { super().merge(turns:, dates: nil) }
 
       it do
-        req
+        expect { req }.to not_change { PreorderReservationGroup.count }
+          .and(not_change { PreorderReservationGroupsToTurn.count })
         expect(response).to have_http_status(:unprocessable_entity)
-      end
-
-      it do
-        req
         expect(json).to include(message: /turn has already been taken/)
       end
-
-      it { expect { req }.not_to(change { PreorderReservationGroup.count }) }
-      it { expect { req }.not_to(change { PreorderReservationGroupsToTurn.count }) }
     end
 
     context "when adding only dates to turn" do
       let(:params) { super().merge(turns: nil, dates:) }
 
       it do
-        req
+        expect { req }.to not_change { PreorderReservationGroup.count }
+          .and(not_change { PreorderReservationGroupsToTurn.count })
         expect(response).to have_http_status(:unprocessable_entity)
-      end
-
-      it do
-        req
         expect(json).to include(message: String)
       end
-
-      it { expect { req }.not_to(change { PreorderReservationGroup.count }) }
-      it { expect { req }.not_to(change { PreorderReservationGroupsToTurn.count }) }
     end
   end
 
@@ -396,44 +377,34 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
       req
     end
 
-    it { expect(PreorderReservationGroup.count).to eq 1 }
-    it { expect(PreorderReservationDate.count).to eq 1 }
-    it { expect(PreorderReservationGroupsToTurn.count).to eq 0 }
-    it { expect(PreorderReservationGroup.all.last.dates.count).to eq 1 }
-    it { expect(PreorderReservationGroup.all.last.dates.first.reservation_turn).to eq(turn) }
+    it do
+      expect(PreorderReservationGroup.count).to eq 1
+      expect(PreorderReservationDate.count).to eq 1
+      expect(PreorderReservationGroupsToTurn.count).to eq 0
+      expect(PreorderReservationGroup.all.last.dates.count).to eq 1
+      expect(PreorderReservationGroup.all.last.dates.first.reservation_turn).to eq(turn)
+    end
 
     context "when trying to add same turn to a new group but no dates" do
       let(:params) { super().merge(turns:, dates: nil) }
 
       it do
-        req
+        expect { req }.to not_change { PreorderReservationGroup.count }
+          .and(not_change { PreorderReservationGroupsToTurn.count })
         expect(response).to have_http_status(:unprocessable_entity)
-      end
-
-      it do
-        req
         expect(json).to include(message: /turn has already been taken/)
       end
-
-      it { expect { req }.not_to(change { PreorderReservationGroup.count }) }
-      it { expect { req }.not_to(change { PreorderReservationGroupsToTurn.count }) }
     end
 
     context "when trying to add same turn to a new group" do
       let(:params) { super().merge(turns: nil, dates:) }
 
       it do
-        req
+        expect { req }.to not_change { PreorderReservationGroup.count }
+          .and(not_change { PreorderReservationGroupsToTurn.count })
         expect(response).to have_http_status(:unprocessable_entity)
-      end
-
-      it do
-        req
         expect(json).to include(message: String)
       end
-
-      it { expect { req }.not_to(change { PreorderReservationGroup.count }) }
-      it { expect { req }.not_to(change { PreorderReservationGroupsToTurn.count }) }
     end
   end
 
@@ -447,22 +418,12 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
       ]
     end
 
-    it { expect { req }.to(change { PreorderReservationGroup.count }.by(1)) }
-    it { expect { req }.to(change { PreorderReservationDate.count }.by(4)) }
-    it { expect { req }.not_to(change { PreorderReservationGroupsToTurn.count }) }
-
     it do
-      req
+      expect { req }.to change { PreorderReservationGroup.count }.by(1)
+        .and(change { PreorderReservationDate.count }.by(4))
+        .and(not_change { PreorderReservationGroupsToTurn.count })
       expect(json).not_to include(message: String)
-    end
-
-    it do
-      req
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json.dig(:item, :dates).length).to eq 4
       expect(json.dig(:item, :dates).pluck(:reservation_turn_id)).to all(eq(turn.id))
     end
@@ -486,22 +447,12 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
 
     let(:params) { super().merge(dates:, turns: [turn4.id]) }
 
-    it { expect { req }.to(change { PreorderReservationGroup.count }.by(1)) }
-    it { expect { req }.to(change { PreorderReservationDate.count }.by(5)) }
-    it { expect { req }.to(change { PreorderReservationGroupsToTurn.count }.by(1)) }
-
     it do
-      req
+      expect { req }.to change { PreorderReservationGroup.count }.by(1)
+        .and(change { PreorderReservationDate.count }.by(5))
+        .and(change { PreorderReservationGroupsToTurn.count }.by(1))
       expect(json).not_to include(message: String)
-    end
-
-    it do
-      req
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json.dig(:item, :dates).length).to eq 5
       expect(json.dig(:item, :dates).pluck(:reservation_turn_id).uniq).to contain_exactly(turn.id, turn2.id, turn3.id)
       expect(json.dig(:item, :turns).pluck(:id)).to eq([turn4.id])
@@ -531,18 +482,12 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
       let(:params) { super().merge(turns: [some_turn.id], dates: []) }
 
       it do
-        req
+        expect { req }.to not_change { PreorderReservationGroup.count }
+          .and(not_change { PreorderReservationDate.count })
+          .and(not_change { PreorderReservationGroupsToTurn.count })
         expect(response).to have_http_status(:unprocessable_entity)
-      end
-
-      it do
-        req
         expect(json).to include(message: String)
       end
-
-      it { expect { req }.not_to(change { PreorderReservationGroup.count }) }
-      it { expect { req }.not_to(change { PreorderReservationDate.count }) }
-      it { expect { req }.not_to(change { PreorderReservationGroupsToTurn.count }) }
     end
 
     context "when adding some turn to the new group, should receive 422" do
@@ -552,18 +497,12 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
       end
 
       it do
-        req
+        expect { req }.to not_change { PreorderReservationGroup.count }
+          .and(not_change { PreorderReservationDate.count })
+          .and(not_change { PreorderReservationGroupsToTurn.count })
         expect(response).to have_http_status(:unprocessable_entity)
-      end
-
-      it do
-        req
         expect(json).to include(message: String)
       end
-
-      it { expect { req }.not_to(change { PreorderReservationGroup.count }) }
-      it { expect { req }.not_to(change { PreorderReservationDate.count }) }
-      it { expect { req }.not_to(change { PreorderReservationGroupsToTurn.count }) }
     end
   end
 
@@ -571,50 +510,51 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
     let(:active_from) { "2024-09-23 12:00" }
     let(:active_to) { "2025-09-23 12:00" }
 
-    it { expect { req }.to change { PreorderReservationGroup.where.not(active_from: nil).count }.by(1) }
-    it { expect { req }.to change { PreorderReservationGroup.where.not(active_to: nil).count }.by(1) }
+    it do
+      expect { req }.to change { PreorderReservationGroup.where.not(active_from: nil).count }.by(1)
+        .and(change { PreorderReservationGroup.where.not(active_to: nil).count }.by(1))
+    end
 
     context "when checking response" do
       before { req }
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json.dig("item", "active_from")).to be_present }
-      it { expect(json.dig("item", "active_to")).to be_present }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json.dig("item", "active_from")).to be_present
+        expect(json.dig("item", "active_to")).to be_present
+      end
     end
   end
 
   context "when preorder_type is nexi_authorization" do
     let(:preorder_type) { "nexi_authorization" }
 
-    it { expect { req }.to change { PreorderReservationGroup.where(preorder_type:).count }.by(1) }
-    it { expect { req }.to change { PreorderReservationGroup.deferred.count }.by(1) }
+    it do
+      expect { req }.to change { PreorderReservationGroup.where(preorder_type:).count }.by(1)
+        .and(change { PreorderReservationGroup.deferred.count }.by(1))
+    end
 
     context "when checking response" do
       before { req }
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json.dig("item", "preorder_type")).to eq "nexi_authorization" }
-      it { expect(PreorderReservationGroup.last.deferred?).to be_truthy }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json.dig("item", "preorder_type")).to eq "nexi_authorization"
+        expect(PreorderReservationGroup.last.deferred?).to be_truthy
+      end
     end
   end
 
   context "when preorder_type is missing" do
     let(:params) { super().except(:preorder_type) }
 
-    it { expect { req }.not_to(change { PreorderReservationGroup.count }) }
-
     it do
-      req
+      expect { req }.to not_change { PreorderReservationGroup.count }
+        .and(not_change { PreorderReservationGroup.count })
+        .and(not_change { PreorderReservationGroupsToTurn.count })
       expect(response).to have_http_status(:unprocessable_entity)
-    end
-
-    it do
-      req
       expect(json).to include(message: /Preorder type/)
     end
-
-    it { expect { req }.not_to(change { PreorderReservationGroup.count }) }
-    it { expect { req }.not_to(change { PreorderReservationGroupsToTurn.count }) }
   end
 
   context "when providing table types" do
@@ -640,12 +580,16 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
       context "when checking response" do
         before { req }
 
-        it { expect(response).not_to have_http_status(:ok) }
-        it { expect(json).to include(message: String) }
+        it do
+          expect(response).not_to have_http_status(:ok)
+          expect(json).to include(message: String)
+        end
       end
 
-      it { expect { req }.not_to(change(PreorderReservationGroup, :count)) }
-      it { expect { req }.not_to(change { TableTypeToPreorderReservationGroup.count }) }
+      it do
+        expect { req }.to not_change(PreorderReservationGroup, :count)
+          .and(not_change { TableTypeToPreorderReservationGroup.count })
+      end
     end
 
     context "when table_type with that id is not active" do
@@ -654,21 +598,27 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
       context "when checking response" do
         before { req }
 
-        it { expect(response).not_to have_http_status(:ok) }
-        it { expect(json).to include(message: String) }
+        it do
+          expect(response).not_to have_http_status(:ok)
+          expect(json).to include(message: String)
+        end
       end
 
-      it { expect { req }.not_to(change(PreorderReservationGroup, :count)) }
-      it { expect { req }.not_to(change { TableTypeToPreorderReservationGroup.count }) }
+      it do
+        expect { req }.to not_change(PreorderReservationGroup, :count)
+          .and(not_change { TableTypeToPreorderReservationGroup.count })
+      end
     end
 
     context "should associate table types to preorder group" do
       context "when checking response" do
         before { req }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(json).not_to include(:message) }
-        it { expect(json[:item]).to include(table_type_to_preorder_reservation_groups: Array) }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(json).not_to include(:message)
+          expect(json[:item]).to include(table_type_to_preorder_reservation_groups: Array)
+        end
 
         it {
           expect(json[:item][:table_type_to_preorder_reservation_groups].pluck(:table_type_id)).to eq([table_type.id])
@@ -679,8 +629,10 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
         }
       end
 
-      it { expect { req }.to(change(PreorderReservationGroup, :count).by(1)) }
-      it { expect { req }.to(change { TableTypeToPreorderReservationGroup.count }.by(1)) }
+      it do
+        expect { req }.to change(PreorderReservationGroup, :count).by(1)
+          .and(change { TableTypeToPreorderReservationGroup.count }.by(1))
+      end
 
       it {
         expect { req }.to(change do
@@ -708,17 +660,11 @@ RSpec.describe "POST /v1/admin/preorder_reservation_groups" do
       end
 
       it do
-        req
+        expect { req }.to not_change(PreorderReservationGroup, :count)
+          .and(not_change(TableTypeToPreorderReservationGroup, :count))
         expect(response).to have_http_status(:unprocessable_entity)
-      end
-
-      it do
-        req
         expect(json).to include(message: String)
       end
-
-      it { expect { req }.not_to(change(PreorderReservationGroup, :count)) }
-      it { expect { req }.not_to(change(TableTypeToPreorderReservationGroup, :count)) }
     end
   end
 end

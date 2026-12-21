@@ -32,10 +32,8 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
       before { authenticate_request }
 
       context "basic" do
-        it { expect { req }.to change(Reservation, :count).by(1) }
-
         it "returns reservation info" do
-          req
+          expect { req }.to change(Reservation, :count).by(1)
           expect(parsed_response_body).to include(item: Hash)
 
           expect(parsed_response_body[:item]).to include(
@@ -75,10 +73,8 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
             context "when providing {fullname: #{fullname.inspect}, datetime: #{datetime.inspect}, adults: #{adults}}" do
               let(:params) { { fullname:, datetime:, adults: } }
 
-              it { expect { req }.to change(Reservation, :count).by(1) }
-
               it "returns provided info" do
-                req
+                expect { req }.to change(Reservation, :count).by(1)
                 expect(parsed_response_body).to include(item: Hash)
                 expect(parsed_response_body[:item]).to include(fullname:, adults:)
                 expect(parsed_response_body.dig(:item, :datetime)).to include(datetime.split(" ").first)

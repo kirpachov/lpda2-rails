@@ -32,8 +32,10 @@ RSpec.describe V1::Admin::PreferencesController, type: :controller do
 
         let(:json) { parsed_response_body }
 
-        it { is_expected.to be_a(Hash) }
-        it { is_expected.not_to be_empty }
+        it do
+          is_expected.to be_a(Hash)
+          is_expected.not_to be_empty
+        end
 
         it "includes all user's preferences" do
           keys = json[:items].map { |item| item[:key].to_s }
@@ -65,14 +67,19 @@ RSpec.describe V1::Admin::PreferencesController, type: :controller do
 
       let(:json) { parsed_response_body }
 
-      it { is_expected.to be_a(Hash) }
-      it { is_expected.not_to be_empty }
-      it { is_expected.to include(:updated_at) }
-      it { is_expected.to include(:key) }
-      it { is_expected.to include(:value) }
-      it { is_expected.not_to include(:id) }
+      it do
+        is_expected.to be_a(Hash)
+        is_expected.not_to be_empty
+      end
 
-      it { is_expected.to include(value: user.preference_value(key).to_s) }
+      it { is_expected.to include(:updated_at) }
+
+      it do
+        is_expected.to include(:key)
+        is_expected.to include(:value)
+        is_expected.not_to include(:id)
+        is_expected.to include(value: user.preference_value(key).to_s)
+      end
     end
   end
 

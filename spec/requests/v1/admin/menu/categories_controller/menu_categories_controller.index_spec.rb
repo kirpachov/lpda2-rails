@@ -8,10 +8,6 @@ RSpec.shared_examples "successul request" do |_additions|
   it do
     req
     expect(response).to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(json).not_to include(message: String)
   end
 end
@@ -31,9 +27,10 @@ RSpec.describe "GET /v1/admin/menu/categories" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:unauthorized) }
-
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:unauthorized)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when there are no categories" do
@@ -68,10 +65,6 @@ RSpec.describe "GET /v1/admin/menu/categories" do
     it do
       req
       expect(json[:items].count).to eq(1)
-    end
-
-    it do
-      req
       expect(json.dig(:items, 0, :stats)).to eq(
         "dishes" => { "active" => 1, "inactive" => 2 },
         "children" => { "active" => 1 }

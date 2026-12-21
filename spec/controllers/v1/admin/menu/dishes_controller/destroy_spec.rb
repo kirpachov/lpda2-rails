@@ -69,8 +69,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
         end
 
         it { expect { subject }.not_to(change { Menu::Dish.visible.count }) }
-        it { is_expected.to have_http_status(:unprocessable_entity) }
-        it { is_expected.not_to be_successful }
+
+        it do
+          is_expected.to have_http_status(:unprocessable_entity)
+          is_expected.not_to be_successful
+        end
       end
 
       context "when record deletion raises error" do
@@ -85,8 +88,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
         end
 
         it { expect { subject }.not_to(change { Menu::Dish.visible.count }) }
-        it { is_expected.to have_http_status(:unprocessable_entity) }
-        it { is_expected.not_to be_successful }
+
+        it do
+          is_expected.to have_http_status(:unprocessable_entity)
+          is_expected.not_to be_successful
+        end
       end
 
       context "when item exists" do
@@ -94,8 +100,10 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(menu_dish.id) }
 
-        it { expect(response).to be_successful }
-        it { is_expected.to eq({}) }
+        it do
+          expect(response).to be_successful
+          is_expected.to eq({})
+        end
       end
 
       context "when deleted, will be removed from categories" do

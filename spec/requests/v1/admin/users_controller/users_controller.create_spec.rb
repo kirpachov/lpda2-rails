@@ -25,8 +25,10 @@ RSpec.describe "POST /v1/admin/users" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:forbidden) }
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:forbidden)
+      expect(json).to include(message: String)
+    end
   end
 
   describe "when making a basic request" do
@@ -63,9 +65,10 @@ RSpec.describe "POST /v1/admin/users" do
 
     before { req }
 
-    it { is_expected.to have_http_status(:ok) }
-
-    it { expect(json[:item]).to include(id: Integer, can_root: true) }
+    it do
+      is_expected.to have_http_status(:ok)
+      expect(json[:item]).to include(id: Integer, can_root: true)
+    end
   end
 
   context "when can_root is false" do
@@ -76,9 +79,10 @@ RSpec.describe "POST /v1/admin/users" do
 
     before { req }
 
-    it { is_expected.to have_http_status(:ok) }
-
-    it { expect(json[:item]).to include(id: Integer, can_root: false) }
+    it do
+      is_expected.to have_http_status(:ok)
+      expect(json[:item]).to include(id: Integer, can_root: false)
+    end
   end
 
   context "when can_root is blank" do
@@ -89,9 +93,10 @@ RSpec.describe "POST /v1/admin/users" do
 
     before { req }
 
-    it { is_expected.to have_http_status(:ok) }
-
-    it { expect(json[:item]).to include(id: Integer, can_root: false) }
+    it do
+      is_expected.to have_http_status(:ok)
+      expect(json[:item]).to include(id: Integer, can_root: false)
+    end
   end
 
   context "when not authenticated" do

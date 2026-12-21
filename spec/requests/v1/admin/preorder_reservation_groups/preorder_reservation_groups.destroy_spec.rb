@@ -29,9 +29,10 @@ RSpec.describe "DELETE /v1/admin/preorder_reservation_groups/:id" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:unauthorized) }
-
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:unauthorized)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when current user is not root" do
@@ -39,9 +40,10 @@ RSpec.describe "DELETE /v1/admin/preorder_reservation_groups/:id" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:forbidden) }
-
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:forbidden)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when deleting, will delete associated dates but won't touch turns" do
@@ -51,12 +53,13 @@ RSpec.describe "DELETE /v1/admin/preorder_reservation_groups/:id" do
       create(:reservation_payment, reservation: create(:reservation))
     end
 
-    it { expect { req }.to(change(PreorderReservationGroup, :count).by(-1)) }
-    it { expect { req }.to(change(PreorderReservationDate, :count).by(-1)) }
-    it { expect { req }.to(change(PreorderReservationGroupsToTurn, :count).by(-1)) }
-
-    it { expect { req }.not_to(change(ReservationPayment, :count)) }
-    it { expect { req }.not_to(change(ReservationTurn, :count)) }
-    it { expect { req }.not_to(change(Reservation, :count)) }
+    it do
+      expect { req }.to change(PreorderReservationGroup, :count).by(-1)
+        .and(change(PreorderReservationDate, :count).by(-1))
+        .and(change(PreorderReservationGroupsToTurn, :count).by(-1))
+        .and(not_change(ReservationPayment, :count))
+        .and(not_change(ReservationTurn, :count))
+        .and(not_change(Reservation, :count))
+    end
   end
 end

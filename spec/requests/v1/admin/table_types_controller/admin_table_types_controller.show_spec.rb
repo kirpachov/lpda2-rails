@@ -6,15 +6,7 @@ RSpec.shared_examples "failed request GET /v1/admin/table_types/<id>" do
   it do
     req
     expect(response).not_to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(response).not_to have_http_status(:internal_server_error)
-  end
-
-  it do
-    req
     expect(json).to include(message: String)
   end
 end
@@ -23,10 +15,6 @@ RSpec.shared_examples "successful request GET /v1/admin/table_types/<id>" do
   it do
     req
     expect(response).to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(json).not_to include(message: String)
   end
 end

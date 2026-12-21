@@ -25,8 +25,10 @@ RSpec.describe V1::Menu::IngredientsController, type: :controller do
     context "when there are no ingredients" do
       before { req }
 
-      it { expect(parsed_response_body).to include(items: []) }
-      it { expect(parsed_response_body).to include(metadata: Hash) }
+      it do
+        expect(parsed_response_body).to include(items: [])
+        expect(parsed_response_body).to include(metadata: Hash)
+      end
     end
 
     context "when there are some ingredients" do
@@ -35,16 +37,20 @@ RSpec.describe V1::Menu::IngredientsController, type: :controller do
         req
       end
 
-      it { expect(parsed_response_body).to include(items: Array) }
-      it { expect(parsed_response_body).to include(metadata: Hash) }
-      it { expect(parsed_response_body[:items].size).to eq(5) }
+      it do
+        expect(parsed_response_body).to include(items: Array)
+        expect(parsed_response_body).to include(metadata: Hash)
+        expect(parsed_response_body[:items].size).to eq(5)
+      end
 
       context "checking items structure" do
         subject { parsed_response_body[:items].sample }
 
-        it { is_expected.to include(id: Integer) }
-        it { is_expected.to include(name: String) }
-        it { is_expected.to include(description: String) }
+        it do
+          is_expected.to include(id: Integer)
+          is_expected.to include(name: String)
+          is_expected.to include(description: String)
+        end
       end
     end
 
@@ -57,9 +63,11 @@ RSpec.describe V1::Menu::IngredientsController, type: :controller do
       context "checking image structure" do
         subject { parsed_response_body[:items].sample[:image] }
 
-        it { is_expected.to include(id: Integer) }
-        it { is_expected.to include(url: String) }
-        it { is_expected.to include(filename: String) }
+        it do
+          is_expected.to include(id: Integer)
+          is_expected.to include(url: String)
+          is_expected.to include(filename: String)
+        end
       end
     end
 
@@ -72,8 +80,10 @@ RSpec.describe V1::Menu::IngredientsController, type: :controller do
       end
 
       context "checking mock data" do
-        it { expect(Menu::Ingredient.count).to eq(2) }
-        it { expect(Menu::Ingredient.where_name(name).count).to eq(1) }
+        it do
+          expect(Menu::Ingredient.count).to eq(2)
+          expect(Menu::Ingredient.where_name(name).count).to eq(1)
+        end
       end
 
       context "when filtering by name {query: <name>}" do
@@ -81,9 +91,11 @@ RSpec.describe V1::Menu::IngredientsController, type: :controller do
 
         before { req(query: name) }
 
-        it { is_expected.to be_an(Array) }
-        it { is_expected.to include(include(id: menu_ingredient.id)) }
-        it { expect(subject.size).to eq 1 }
+        it do
+          is_expected.to be_an(Array)
+          is_expected.to include(include(id: menu_ingredient.id))
+          expect(subject.size).to eq 1
+        end
       end
     end
 
@@ -96,8 +108,10 @@ RSpec.describe V1::Menu::IngredientsController, type: :controller do
       end
 
       context "checking mock data" do
-        it { expect(Menu::Ingredient.count).to eq(2) }
-        it { expect(Menu::Ingredient.where_description(description).count).to eq(1) }
+        it do
+          expect(Menu::Ingredient.count).to eq(2)
+          expect(Menu::Ingredient.where_description(description).count).to eq(1)
+        end
       end
 
       context "when filtering by description {query: <description>}" do
@@ -105,9 +119,11 @@ RSpec.describe V1::Menu::IngredientsController, type: :controller do
 
         before { req(query: description) }
 
-        it { is_expected.to be_an(Array) }
-        it { is_expected.to include(include(id: menu_ingredient.id)) }
-        it { expect(subject.size).to eq 1 }
+        it do
+          is_expected.to be_an(Array)
+          is_expected.to include(include(id: menu_ingredient.id))
+          expect(subject.size).to eq 1
+        end
       end
     end
 
@@ -123,11 +139,13 @@ RSpec.describe V1::Menu::IngredientsController, type: :controller do
         create(:menu_ingredient, status: :deleted)
       end
 
-      it { expect(Menu::Ingredient.count).to eq 2 }
-      it { expect(Menu::Ingredient.visible.count).to eq 1 }
-      it { expect(subject.size).to eq 1 }
-      it { expect(subject).to all(include(status: "active")) }
-      it { expect(response).to be_successful }
+      it do
+        expect(Menu::Ingredient.count).to eq 2
+        expect(Menu::Ingredient.visible.count).to eq 1
+        expect(subject.size).to eq 1
+        expect(subject).to all(include(status: "active"))
+        expect(response).to be_successful
+      end
     end
 
     context "when filtering by status {status: :active}" do
@@ -142,10 +160,12 @@ RSpec.describe V1::Menu::IngredientsController, type: :controller do
         create(:menu_ingredient, status: :deleted)
       end
 
-      it { expect(Menu::Ingredient.count).to eq 2 }
-      it { expect(Menu::Ingredient.visible.count).to eq 1 }
-      it { expect(subject.size).to eq 1 }
-      it { expect(subject.first[:status]).to eq "active" }
+      it do
+        expect(Menu::Ingredient.count).to eq 2
+        expect(Menu::Ingredient.visible.count).to eq 1
+        expect(subject.size).to eq 1
+        expect(subject.first[:status]).to eq "active"
+      end
     end
 
     context "when filtering by status {status: :deleted}" do
@@ -160,9 +180,11 @@ RSpec.describe V1::Menu::IngredientsController, type: :controller do
         create(:menu_ingredient, status: :deleted)
       end
 
-      it { expect(Menu::Ingredient.count).to eq 2 }
-      it { expect(Menu::Ingredient.visible.count).to eq 1 }
-      it { is_expected.to be_empty }
+      it do
+        expect(Menu::Ingredient.count).to eq 2
+        expect(Menu::Ingredient.visible.count).to eq 1
+        is_expected.to be_empty
+      end
     end
 
     context "when providing {avoid_associated_dish_id: <DishId>}" do
@@ -175,9 +197,11 @@ RSpec.describe V1::Menu::IngredientsController, type: :controller do
         create(:menu_dish).ingredients = Menu::Ingredient.all
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(parsed_response_body).not_to include(message: String) }
-      it { expect(parsed_response_body[:items].count).to eq 2 }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(parsed_response_body).not_to include(message: String)
+        expect(parsed_response_body[:items].count).to eq 2
+      end
     end
 
     context "when providing {associated_dish_id: <DishId>}" do
@@ -190,10 +214,12 @@ RSpec.describe V1::Menu::IngredientsController, type: :controller do
         create(:menu_dish).ingredients = Menu::Ingredient.all
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(parsed_response_body).not_to include(message: String) }
-      it { expect(parsed_response_body[:items].count).to eq 1 }
-      it { expect(parsed_response_body.dig(:items, 0, :id)).to eq dish.ingredients.first.id }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(parsed_response_body).not_to include(message: String)
+        expect(parsed_response_body[:items].count).to eq 1
+        expect(parsed_response_body.dig(:items, 0, :id)).to eq dish.ingredients.first.id
+      end
     end
   end
 
@@ -226,9 +252,11 @@ RSpec.describe V1::Menu::IngredientsController, type: :controller do
 
       before { req(menu_ingredient.id) }
 
-      it { is_expected.to include(id: menu_ingredient.id) }
-      it { is_expected.to include(name: menu_ingredient.name) }
-      it { is_expected.to include(description: menu_ingredient.description) }
+      it do
+        is_expected.to include(id: menu_ingredient.id)
+        is_expected.to include(name: menu_ingredient.name)
+        is_expected.to include(description: menu_ingredient.description)
+      end
     end
   end
 end

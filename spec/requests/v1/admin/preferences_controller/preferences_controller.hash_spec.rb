@@ -18,10 +18,6 @@ RSpec.describe "GET /v1/admin/preferences/hash" do
     it do
       req
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end
@@ -36,8 +32,10 @@ RSpec.describe "GET /v1/admin/preferences/hash" do
         expect(response).to be_successful
       end
 
-      it { is_expected.to be_a(Hash) }
-      it { is_expected.not_to be_empty }
+      it do
+        is_expected.to be_a(Hash)
+        is_expected.not_to be_empty
+      end
 
       %w[language known_languages].each do |preference|
         it { expect(json.keys.map(&:to_s)).to include(preference) }

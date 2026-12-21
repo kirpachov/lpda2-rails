@@ -34,8 +34,10 @@ RSpec.describe RoutesBasicAuth do
       context "when correct credentials are provided" do
         subject(:response) { Rack::MockRequest.new(app).get("/", basic_auth_header("user", "pass")) }
 
-        it { expect(response.status).to eq(200) }
-        it { expect(response.body).to eq("Hello!") }
+        it do
+          expect(response.status).to eq(200)
+          expect(response.body).to eq("Hello!")
+        end
       end
 
       context "when incorrect credentials are provided" do
@@ -57,8 +59,10 @@ RSpec.describe RoutesBasicAuth do
       context "when a request is made" do
         subject(:response) { Rack::MockRequest.new(app).get("/") }
 
-        it { expect(response.status).to eq(200) }
-        it { expect(response.body).to eq("Hello!") }
+        it do
+          expect(response.status).to eq(200)
+          expect(response.body).to eq("Hello!")
+        end
       end
 
       it "logs a warning" do
@@ -73,8 +77,10 @@ RSpec.describe RoutesBasicAuth do
 
       let(:app) { described_class.call(dummy_app, username: "user", password: nil) }
 
-      it { expect(response.status).to eq(200) }
-      it { expect(response.body).to eq("Hello!") }
+      it do
+        expect(response.status).to eq(200)
+        expect(response.body).to eq("Hello!")
+      end
     end
 
     context "when both username and password are blank" do
@@ -82,8 +88,10 @@ RSpec.describe RoutesBasicAuth do
 
       let(:app) { described_class.call(dummy_app, username: nil, password: nil) }
 
-      it { expect(response.status).to eq(200) }
-      it { expect(response.body).to eq("Hello!") }
+      it do
+        expect(response.status).to eq(200)
+        expect(response.body).to eq("Hello!")
+      end
     end
   end
 end

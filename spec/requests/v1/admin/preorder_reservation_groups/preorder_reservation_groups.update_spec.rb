@@ -55,9 +55,10 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:unauthorized) }
-
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:unauthorized)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when current user is not root" do
@@ -65,9 +66,10 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:forbidden) }
-
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:forbidden)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when updating min_people" do
@@ -78,16 +80,10 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
       group
     end
 
-    it { expect { req }.to(change { group.reload.min_people }.from(nil).to(min_people)) }
-
     it do
-      req
+      expect { req }.to change { group.reload.min_people }.from(nil).to(min_people)
       expect(json.dig(:item)).to include(:min_people)
       expect(json.dig(:item, :min_people)).to eq(min_people)
-    end
-
-    it do
-      req
       expect(json).not_to include(:message)
       expect(response).to have_http_status(:ok)
     end
@@ -96,10 +92,8 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
   context "when updating title" do
     let(:params) { { title: } }
 
-    it { expect { req }.to(change { group.reload.title }.to(title)) }
-
     it do
-      req
+      expect { req }.to change { group.reload.title }.to(title)
       expect(json).not_to include(:message)
       expect(response).to have_http_status(:ok)
     end
@@ -109,16 +103,10 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
     let(:active_from) { "2024-09-10" }
     let(:params) { { active_from: } }
 
-    it { expect { req }.to(change { group.reload.active_from }.from(nil)) }
-
     it do
-      req
+      expect { req }.to change { group.reload.active_from }.from(nil)
       expect(json.dig(:item)).to include(:active_from)
       expect(json.dig(:item, :active_from)).to include(active_from)
-    end
-
-    it do
-      req
       expect(json).not_to include(:message)
       expect(response).to have_http_status(:ok)
     end
@@ -132,17 +120,11 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
       group.turns = [create(:reservation_turn)]
     end
 
-    it { expect { req }.to(change { group.reload.active_to }.from(nil)) }
-    it { expect { req }.not_to(change { group.reload.turns.count }) }
-    it { expect { req }.not_to(change { group.reload.dates.count }) }
-
     it do
-      req
+      expect { req }.to change { group.reload.active_to }.from(nil)
+        .and(not_change { group.reload.turns.count })
+        .and(not_change { group.reload.dates.count })
       expect(json.dig(:item, :active_to)).to include(active_to)
-    end
-
-    it do
-      req
       expect(json).not_to include(:message)
       expect(response).to have_http_status(:ok)
     end
@@ -175,10 +157,8 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
 
       before { group }
 
-      it { expect { req }.to(change { group.reload.dates.count }.from(1).to(0)) }
-
       it do
-        req
+        expect { req }.to change { group.reload.dates.count }.from(1).to(0)
         expect(json).not_to include(:message)
         expect(response).to have_http_status(:ok)
       end
@@ -190,10 +170,8 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
 
     before { group }
 
-    it { expect { req }.not_to(change { group.reload.turns.count }) }
-
     it do
-      req
+      expect { req }.to(not_change { group.reload.turns.count })
       expect(json).not_to include(:message)
       expect(response).to have_http_status(:ok)
     end
@@ -210,10 +188,8 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
         group.turns = [create(:reservation_turn)]
       end
 
-      it { expect { req }.to(change { group.reload.turns.count }.from(1).to(0)) }
-
       it do
-        req
+        expect { req }.to change { group.reload.turns.count }.from(1).to(0)
         expect(json).not_to include(:message)
         expect(response).to have_http_status(:ok)
       end
@@ -229,15 +205,9 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
 
         let(:params) { { status: ending_status } }
 
-        it { expect { req }.to(change { group.reload.status }.from(starting_status).to(ending_status)) }
-
         it do
-          req
+          expect { req }.to change { group.reload.status }.from(starting_status).to(ending_status)
           expect(json.dig(:item, :status)).to eq(ending_status)
-        end
-
-        it do
-          req
           expect(json).not_to include(:message)
           expect(response).to have_http_status(:ok)
         end
@@ -270,12 +240,16 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
       context "when checking response" do
         before { req }
 
-        it { expect(response).not_to have_http_status(:ok) }
-        it { expect(json).to include(message: String) }
+        it do
+          expect(response).not_to have_http_status(:ok)
+          expect(json).to include(message: String)
+        end
       end
 
-      it { expect { req }.not_to(change(PreorderReservationGroup, :count)) }
-      it { expect { req }.not_to(change { TableTypeToPreorderReservationGroup.count }) }
+      it do
+        expect { req }.to not_change(PreorderReservationGroup, :count)
+          .and(not_change { TableTypeToPreorderReservationGroup.count })
+      end
     end
 
     context "when table_type with that id is not active" do
@@ -284,20 +258,26 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
       context "when checking response" do
         before { req }
 
-        it { expect(response).not_to have_http_status(:ok) }
-        it { expect(json).to include(message: String) }
+        it do
+          expect(response).not_to have_http_status(:ok)
+          expect(json).to include(message: String)
+        end
       end
 
-      it { expect { req }.not_to(change(PreorderReservationGroup, :count)) }
-      it { expect { req }.not_to(change { TableTypeToPreorderReservationGroup.count }) }
+      it do
+        expect { req }.to not_change(PreorderReservationGroup, :count)
+          .and(not_change { TableTypeToPreorderReservationGroup.count })
+      end
     end
 
     context "should associate table types to preorder group" do
       context "when checking response" do
         before { req }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(json).not_to include(:message) }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(json).not_to include(:message)
+        end
       end
 
       it { expect { req }.to(change { TableTypeToPreorderReservationGroup.count }.by(1)) }
@@ -320,12 +300,16 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
         let(:table_types) { [] }
 
         # CHECKING MOCK DATA
-        it { expect(group.table_type_to_preorder_reservation_groups.count).to eq(1) }
-        it { expect(group.table_types.count).to eq(1) }
+        it do
+          expect(group.table_type_to_preorder_reservation_groups.count).to eq(1)
+          expect(group.table_types.count).to eq(1)
+        end
 
-        it { expect { req }.to(change { TableTypeToPreorderReservationGroup.count }.by(-1)) }
-        it { expect { req }.not_to(change(TableType, :count)) }
-        it { expect { req }.not_to(change(PreorderReservationGroup, :count)) }
+        it do
+          expect { req }.to change { TableTypeToPreorderReservationGroup.count }.by(-1)
+            .and(not_change(TableType, :count))
+            .and(not_change(PreorderReservationGroup, :count))
+        end
       end
 
       context "when adding another table type and removing the previous one" do
@@ -342,56 +326,52 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
         let(:new_table_type) { create(:table_type) }
 
         # CHECKING MOCK DATA
-        it { expect(group.table_type_to_preorder_reservation_groups.count).to eq(1) }
-        it { expect(group.table_types.count).to eq(1) }
-        it { expect(new_table_type.preorder_reservation_groups).to be_empty }
+        it do
+          expect(group.table_type_to_preorder_reservation_groups.count).to eq(1)
+          expect(group.table_types.count).to eq(1)
+          expect(new_table_type.preorder_reservation_groups).to be_empty
+        end
 
-        it { expect { req }.not_to(change { TableTypeToPreorderReservationGroup.count }) }
-        it { expect { req }.to(change { TableTypeToPreorderReservationGroup.where(price: 87).count }.by(1)) }
-        it { expect { req }.to(change { new_table_type.reload.preorder_reservation_groups }.from([]).to([group])) }
-        it { expect { req }.to(change { table_type.reload.preorder_reservation_groups }.from([group]).to([])) }
+        it do
+          expect { req }.to not_change { TableTypeToPreorderReservationGroup.count }
+            .and(change { TableTypeToPreorderReservationGroup.where(price: 87).count }.by(1))
+            .and(change { new_table_type.reload.preorder_reservation_groups }.from([]).to([group]))
+            .and(change { table_type.reload.preorder_reservation_groups }.from([group]).to([]))
+        end
       end
 
       context "when trying to update table type price" do
         let(:price) { 999 }
 
         # CHECKING MOCK DATA
-        it { expect(group.table_type_to_preorder_reservation_groups.count).to eq(1) }
-        it { expect(group.table_types.count).to eq(1) }
-
         it do
-          req
-          expect(response).to have_http_status(:ok)
+          expect(group.table_type_to_preorder_reservation_groups.count).to eq(1)
+          expect(group.table_types.count).to eq(1)
         end
 
         it do
-          req
+          expect { req }.to change { TableTypeToPreorderReservationGroup.where(price:).count }.by(1)
+            .and(not_change { TableTypeToPreorderReservationGroup.count })
+          expect(response).to have_http_status(:ok)
           expect(json).not_to include(:message)
         end
-
-        it { expect { req }.to(change { TableTypeToPreorderReservationGroup.where(price:).count }.by(1)) }
-        it { expect { req }.not_to(change { TableTypeToPreorderReservationGroup.count }) }
       end
 
       context "when updating people_per_turn" do
         let(:people_per_turn) { 8 }
 
         # CHECKING MOCK DATA
-        it { expect(group.table_type_to_preorder_reservation_groups.count).to eq(1) }
-        it { expect(group.table_types.count).to eq(1) }
-
         it do
-          req
-          expect(response).to have_http_status(:ok)
+          expect(group.table_type_to_preorder_reservation_groups.count).to eq(1)
+          expect(group.table_types.count).to eq(1)
         end
 
         it do
-          req
+          expect { req }.to change { TableTypeToPreorderReservationGroup.where(price:).count }.by(1)
+            .and(not_change { TableTypeToPreorderReservationGroup.count })
+          expect(response).to have_http_status(:ok)
           expect(json).not_to include(:message)
         end
-
-        it { expect { req }.to(change { TableTypeToPreorderReservationGroup.where(price:).count }.by(1)) }
-        it { expect { req }.not_to(change { TableTypeToPreorderReservationGroup.count }) }
       end
     end
   end
@@ -404,17 +384,11 @@ RSpec.describe "PATCH /v1/admin/preorder_reservation_groups/:id" do
     end
 
     it do
-      req
+      expect { req }.to change { group.reload.turns.count }.from(1).to(0)
+        .and(change { group.reload.dates.count }.from(0).to(1))
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json).not_to include(:message)
     end
-
-    it { expect { req }.to(change { group.reload.turns.count }.from(1).to(0)) }
-    it { expect { req }.to(change { group.reload.dates.count }.from(0).to(1)) }
   end
 
   context "when a two groups overlapping exist, should not be able to activate one of them" do

@@ -22,16 +22,10 @@ RSpec.describe "DELETE /v1/admin/holidays/<id>" do
   context "when not authenticated" do
     let(:default_headers) { {} }
 
-    it { expect { req }.not_to(change { Holiday.count }) }
-    it { expect { req }.not_to(change { Holiday.all.as_json }) }
-
     it do
-      req
+      expect { req }.to not_change { Holiday.count }
+        .and(not_change { Holiday.all.as_json })
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end

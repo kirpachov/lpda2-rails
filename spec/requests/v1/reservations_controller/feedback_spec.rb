@@ -39,9 +39,11 @@ RSpec.describe "GET /v1/reservations/:secret/feedback", type: :request do
   end
 
   context "when opening the feedback link, an event should be created" do
-    it { expect { req }.to change { reservation.events.count }.from(0).to(1) }
-    it { expect { req }.to change { Log::ReservationEvent.count }.from(0).to(1) }
-    it { expect { req }.to change { reservation.events.where(event_type: "open_feedback_url").count }.from(0).to(1) }
+    it do
+      expect { req }.to change { reservation.events.count }.from(0).to(1)
+        .and(change { Log::ReservationEvent.count }.from(0).to(1))
+        .and(change { reservation.events.where(event_type: "open_feedback_url").count }.from(0).to(1))
+    end
 
     it do
       expect { req }.to change {
@@ -85,7 +87,9 @@ RSpec.describe "GET /v1/reservations/:secret/feedback", type: :request do
       req
     end
 
-    it { expect(response).to have_http_status(:found) }
-    it { expect(response.headers["Location"]).to eq(Setting[:feedback_url]) }
+    it do
+      expect(response).to have_http_status(:found)
+      expect(response.headers["Location"]).to eq(Setting[:feedback_url])
+    end
   end
 end

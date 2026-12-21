@@ -34,8 +34,10 @@ RSpec.describe ReservationMailer do
         create(:reservation_payment, reservation:, status: :paid)
       end
 
-      it { expect(reservation.reload.payment).to be_paid }
-      it { expect(mail.text_part.body.encoded).to include(I18n.t("reservation_mailer.confirmation.payment_completed")) }
+      it do
+        expect(reservation.reload.payment).to be_paid
+        expect(mail.text_part.body.encoded).to include(I18n.t("reservation_mailer.confirmation.payment_completed"))
+      end
 
       it {
         expect(mail.html_part.body.encoded).to include(CGI.escapeHTML(I18n.t("reservation_mailer.confirmation.payment_completed")))
@@ -47,8 +49,10 @@ RSpec.describe ReservationMailer do
         create(:reservation_payment, reservation:, status: :todo)
       end
 
-      it { expect(reservation.reload.payment).to be_todo }
-      it { expect(mail.text_part.body.encoded).to include(I18n.t("reservation_mailer.confirmation.remember_payment")) }
+      it do
+        expect(reservation.reload.payment).to be_todo
+        expect(mail.text_part.body.encoded).to include(I18n.t("reservation_mailer.confirmation.remember_payment"))
+      end
 
       it {
         expect(mail.html_part.body.encoded).to include(CGI.escapeHTML(I18n.t("reservation_mailer.confirmation.remember_payment")))
@@ -65,8 +69,10 @@ RSpec.describe ReservationMailer do
         create(:reservation_payment, :stripe_payment, reservation:, status: :todo)
       end
 
-      it { expect(reservation.reload.payment).to be_todo }
-      it { expect(mail.text_part.body.encoded).to include(I18n.t("reservation_mailer.confirmation.remember_payment")) }
+      it do
+        expect(reservation.reload.payment).to be_todo
+        expect(mail.text_part.body.encoded).to include(I18n.t("reservation_mailer.confirmation.remember_payment"))
+      end
 
       it {
         expect(mail.html_part.body.encoded).to include(CGI.escapeHTML(I18n.t("reservation_mailer.confirmation.remember_payment")))
@@ -146,8 +152,11 @@ RSpec.describe ReservationMailer do
           before { Contact.create!(key: contact_key, value: blank_value) }
 
           it { expect { mail }.not_to raise_error }
-          it { expect(mail.text_part.body.encoded).not_to include(Contact::DEFAULTS[contact_key][:value]) }
-          it { expect(mail.html_part.body.encoded).not_to include(Contact::DEFAULTS[contact_key][:value]) }
+
+          it do
+            expect(mail.text_part.body.encoded).not_to include(Contact::DEFAULTS[contact_key][:value])
+            expect(mail.html_part.body.encoded).not_to include(Contact::DEFAULTS[contact_key][:value])
+          end
         end
       end
     end

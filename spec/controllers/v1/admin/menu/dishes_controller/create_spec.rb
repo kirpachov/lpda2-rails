@@ -58,8 +58,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
         end
 
         it { expect { req }.not_to raise_error }
-        it { expect { req }.to change(Menu::Dish, :count).by(1) }
-        it { expect { req }.to change(Menu::DishesInCategory, :count).by(1) }
+
+        it do
+          expect { req }.to change(Menu::Dish, :count).by(1)
+            .and(change(Menu::DishesInCategory, :count).by(1))
+        end
       end
 
       context "when category_id is provided but blank, should create dish without category (root dish)." do
@@ -68,8 +71,10 @@ RSpec.describe V1::Admin::Menu::DishesController do
           parsed_response_body[:item]
         end
 
-        it { is_expected.to include(name: nil) }
-        it { is_expected.to include(description: "desc") }
+        it do
+          is_expected.to include(name: nil)
+          is_expected.to include(description: "desc")
+        end
 
         it {
           subject
@@ -89,9 +94,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         let(:category) { create(:menu_category) }
 
-        it { is_expected.to include(name: nil) }
-        it { is_expected.to include(description: "desc") }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(name: nil)
+          is_expected.to include(description: "desc")
+          expect(response).to be_successful
+        end
+
         it { expect { subject }.to change { Menu::Dish.count }.by(1) }
         it { expect { subject }.to change { Menu::DishesInCategory.count }.by(1) }
         it { expect { subject }.to change { Menu::DishesInCategory.where(menu_category_id: category.id).count }.by(1) }
@@ -102,9 +110,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(description: "desc") }
 
-        it { is_expected.to include(name: nil) }
-        it { is_expected.to include(description: "desc") }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(name: nil)
+          is_expected.to include(description: "desc")
+          expect(response).to be_successful
+        end
       end
 
       it { expect { req(price: 15) }.to change(Menu::Dish, :count).by(1) }
@@ -114,10 +124,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(price: 15) }
 
-        it { is_expected.to include(name: nil) }
-        it { is_expected.to include(description: nil) }
-        it { is_expected.to include(price: 15.0) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(name: nil)
+          is_expected.to include(description: nil)
+          is_expected.to include(price: 15.0)
+          expect(response).to be_successful
+        end
       end
 
       it { expect { req(price: 15.7) }.to change(Menu::Dish, :count).by(1) }
@@ -127,10 +139,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(price: 15.7) }
 
-        it { is_expected.to include(name: nil) }
-        it { is_expected.to include(description: nil) }
-        it { is_expected.to include(price: 15.7) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(name: nil)
+          is_expected.to include(description: nil)
+          is_expected.to include(price: 15.7)
+          expect(response).to be_successful
+        end
       end
 
       it { expect { req(price: "15.7") }.to change(Menu::Dish, :count).by(1) }
@@ -140,10 +154,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(price: "15.7") }
 
-        it { is_expected.to include(name: nil) }
-        it { is_expected.to include(description: nil) }
-        it { is_expected.to include(price: 15.7) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(name: nil)
+          is_expected.to include(description: nil)
+          is_expected.to include(price: 15.7)
+          expect(response).to be_successful
+        end
       end
 
       it { expect { req(name: "wassa") }.to change(Menu::Dish, :count).by(1) }
@@ -153,9 +169,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(name: "wassa") }
 
-        it { is_expected.to include(description: nil) }
-        it { is_expected.to include(name: "wassa") }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(description: nil)
+          is_expected.to include(name: "wassa")
+          expect(response).to be_successful
+        end
       end
 
       it { expect { req }.to change(Menu::Dish, :count).by(1) }
@@ -165,9 +183,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req }
 
-        it { is_expected.to include(name: nil) }
-        it { is_expected.to include(description: nil) }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(name: nil)
+          is_expected.to include(description: nil)
+          expect(response).to be_successful
+        end
       end
 
       it { expect { req(name: "wassa", description: "bratan") }.to change(Menu::Dish, :count).by(1) }
@@ -177,9 +197,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(name: "wassa", description: "bratan") }
 
-        it { is_expected.to include(name: "wassa") }
-        it { is_expected.to include(description: "bratan") }
-        it { expect(response).to be_successful }
+        it do
+          is_expected.to include(name: "wassa")
+          is_expected.to include(description: "bratan")
+          expect(response).to be_successful
+        end
       end
 
       context %(when creating new dish with {name: {it: "wassa-it", en: "wassa-en"}) do
@@ -189,12 +211,14 @@ RSpec.describe V1::Admin::Menu::DishesController do
           req(name: { it: "wassa-it", en: "wassa-en" }, description: { it: "bratan-it", en: "bratan-en" })
         end
 
-        it { expect(subject).to include(translations: Hash) }
-        it { expect(subject[:translations]).to include(name: Hash) }
-        it { expect(subject.dig(:translations, :name)).to include(en: "wassa-en") }
-        it { expect(subject.dig(:translations, :name)).to include(it: "wassa-it") }
-        it { expect(subject.dig(:translations, :description)).to include(it: "bratan-it") }
-        it { expect(subject.dig(:translations, :description)).to include(en: "bratan-en") }
+        it do
+          expect(subject).to include(translations: Hash)
+          expect(subject[:translations]).to include(name: Hash)
+          expect(subject.dig(:translations, :name)).to include(en: "wassa-en")
+          expect(subject.dig(:translations, :name)).to include(it: "wassa-it")
+          expect(subject.dig(:translations, :description)).to include(it: "bratan-it")
+          expect(subject.dig(:translations, :description)).to include(en: "bratan-en")
+        end
       end
     end
   end

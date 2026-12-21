@@ -46,14 +46,18 @@ RSpec.describe V1::Admin::Menu::DishesController do
       context "when adding twice same image" do
         before { req }
 
-        it { expect { req }.not_to(change { dish.reload.images.count }) }
-        it { expect { req }.not_to(change { ImageToRecord.count }) }
+        it do
+          expect { req }.to not_change { dish.reload.images.count }
+            .and(not_change { ImageToRecord.count })
+        end
 
         context "[after second request]" do
           before { req }
 
-          it { is_expected.to have_http_status(:unprocessable_entity) }
-          it { expect(parsed_response_body).to include(message: String) }
+          it do
+            is_expected.to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body).to include(message: String)
+          end
         end
       end
 
@@ -98,10 +102,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
         context "[after request]" do
           before { subject }
 
-          it { expect(parsed_response_body).not_to include(message: String) }
-          it { expect(parsed_response_body).to include(item: Hash) }
-          it { expect(dish.reload.images.count).to eq 1 }
-          it { expect(dish.reload.images.first.id).not_to eq image.id }
+          it do
+            expect(parsed_response_body).not_to include(message: String)
+            expect(parsed_response_body).to include(item: Hash)
+            expect(dish.reload.images.count).to eq 1
+            expect(dish.reload.images.first.id).not_to eq image.id
+          end
         end
 
         context "when addition fails, should return 422 and not create any new record" do
@@ -110,8 +116,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
             req(dish.id, image.id, copy: true)
           end
 
-          it { is_expected.to have_http_status(:unprocessable_entity) }
-          it { expect(parsed_response_body).to include(message: String) }
+          it do
+            is_expected.to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body).to include(message: String)
+          end
+
           it { expect { subject }.not_to(change { dish.reload.images.count }) }
           it { expect { subject }.not_to(change { ImageToRecord.count }) }
           it { expect { subject }.not_to(change { Image.count }) }

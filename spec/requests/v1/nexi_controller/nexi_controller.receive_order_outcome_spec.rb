@@ -85,28 +85,20 @@ RSpec.context "POST /v1/nexi/receive_order_outcome", type: :request do
   end
 
   it do
-    req
+    expect { req }.to change { payment.reload.status }.from("todo").to("paid")
+      .and(change { reservation.events.count }.by(1))
+      .and(change { Nexi::OrderOutcomeRequest.count }.by(1))
+      .and(change { Log::ReservationEvent.count }.by(1))
     expect(response).to have_http_status(:ok)
   end
 
-  it { expect { req }.to change { payment.reload.status }.from("todo").to("paid") }
-  it { expect { req }.to change { reservation.events.count }.by(1) }
-  it { expect { req }.to(change { Nexi::OrderOutcomeRequest.count }.by(1)) }
-  it { expect { req }.to(change { Log::ReservationEvent.count }.by(1)) }
-
   context "should send email to confirm the payment", :perform_enqueued_jobs do
-    it { expect { req }.to change { ActionMailer::Base.deliveries.count }.by(1) }
-    it { expect { req }.to change { Log::DeliveredEmail.count }.by(1) }
-
     it do
-      req
+      expect { req }.to change { ActionMailer::Base.deliveries.count }.by(1)
+        .and(change { Log::DeliveredEmail.count }.by(1))
       mail = Log::DeliveredEmail.last
       expect(mail.record).to be_a(Reservation)
       expect(mail.record).to eq(Reservation.last)
-    end
-
-    it do
-      req
       email = ActionMailer::Base.deliveries.last
       expect(email.to).to include(reservation.email)
       expect(ActionMailer::Base.deliveries.last.html_part.decoded).to include("We have received the payment")
@@ -114,10 +106,6 @@ RSpec.context "POST /v1/nexi/receive_order_outcome", type: :request do
       # expect(email.html_part.encoded).to include(I18n.t("reservation_mailer.payment_received.body"))
       # expect(email.text_part.encoded).to include("We have received the payment")
       # expect(email.text_part.encoded).to include(I18n.t("reservation_mailer.payment_received.body"))
-    end
-
-    it do
-      req
       email = ActionMailer::Base.deliveries.last
       expect(email.subject).to include("eservation")
       expect(email.subject).to include("registered")
@@ -174,14 +162,10 @@ RSpec.context "POST /v1/nexi/receive_order_outcome", type: :request do
     context "when esito is #{failure_esito.inspect}" do
       let(:esito) { failure_esito }
 
-      it { expect { req }.to(change { Nexi::OrderOutcomeRequest.count }.by(1)) }
-
-      it { expect { req }.not_to(change { payment.reload.status }) }
-
-      it { expect { req }.to change { reservation.events.count }.by(1) }
-
       it do
-        req
+        expect { req }.to change { Nexi::OrderOutcomeRequest.count }.by(1)
+          .and(not_change { payment.reload.status })
+          .and(change { reservation.events.count }.by(1))
         expect(response).to have_http_status(:ok)
       end
     end
@@ -192,9 +176,11 @@ RSpec.context "POST /v1/nexi/receive_order_outcome", type: :request do
       payment.paid!
     end
 
-    it { expect { req }.not_to(change { payment.reload.status }) }
-    it { expect { req }.to(change { reservation.events.count }) }
-    it { expect { req }.to(change { Nexi::OrderOutcomeRequest.count }.by(1)) }
+    it do
+      expect { req }.to not_change { payment.reload.status }
+        .and(change { reservation.events.count })
+        .and(change { Nexi::OrderOutcomeRequest.count }.by(1))
+    end
   end
 
   context "when surname is included and it's a non-common surname" do
@@ -214,12 +200,10 @@ RSpec.context "POST /v1/nexi/receive_order_outcome", type: :request do
         end
 
         it do
-          req
+          expect { req }.to change { reservation.events.count }.by(1)
+            .and(change { payment.reload.status }.from("todo").to("paid"))
           expect(response).to have_http_status(:ok)
         end
-
-        it { expect { req }.to change { reservation.events.count }.by(1) }
-        it { expect { req }.to change { payment.reload.status }.from("todo").to("paid") }
       end
     end
   end
@@ -228,13 +212,11 @@ RSpec.context "POST /v1/nexi/receive_order_outcome", type: :request do
     let!(:payment) { create(:reservation_payment, reservation:, preorder_type: :html_nexi_authorization) }
 
     it do
-      req
+      expect { req }.to change { payment.reload.status }.from("todo").to("authorized")
+        .and(change { reservation.events.count }.by(1))
+        .and(change { ActionMailer::Base.deliveries.count }.by(1))
       expect(response).to have_http_status(:ok)
     end
-
-    it { expect { req }.to change { payment.reload.status }.from("todo").to("authorized") }
-    it { expect { req }.to change { reservation.events.count }.by(1) }
-    it { expect { req }.to change { ActionMailer::Base.deliveries.count }.by(1) }
 
     it {
       req
@@ -251,12 +233,11 @@ RSpec.context "POST /v1/nexi/receive_order_outcome", type: :request do
     let!(:payment) { create(:reservation_payment, reservation:, preorder_type: :html_nexi_payment) }
 
     it do
-      req
+      expect { req }.to change { payment.reload.status }.from("todo").to("paid")
+        .and(change { reservation.events.count }.by(1))
       expect(response).to have_http_status(:ok)
     end
 
-    it { expect { req }.to change { payment.reload.status }.from("todo").to("paid") }
-    it { expect { req }.to change { reservation.events.count }.by(1) }
     # it { expect { req }.to have_enqueued_mail(ReservationMailer, :confirmation).once }
     it { expect { req }.to change { ActionMailer::Base.deliveries.count }.by(1) }
 

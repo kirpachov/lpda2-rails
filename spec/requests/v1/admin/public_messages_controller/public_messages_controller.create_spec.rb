@@ -21,44 +21,53 @@ RSpec.describe "POST /v1/admin/public_messages" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:unauthorized) }
-
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:unauthorized)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when making basic request" do
-    it { expect { req }.to(change(PublicMessage, :count).by(1)) }
-    it { expect { req }.to(change { PublicMessage.where(key:).count }.by(1)) }
+    it do
+      expect { req }.to change(PublicMessage, :count).by(1)
+        .and(change { PublicMessage.where(key:).count }.by(1))
+    end
 
     context "when checking response" do
       before { req }
 
-      it { expect(response).to be_successful }
-      it { expect(json).not_to include(message: String) }
-      it { expect(json).to be_a(Hash) }
-      it { expect(json[:item]).to include(key: String, text: String, translations: Hash) }
-      it { expect(json[:item][:translations]).to include(text: Hash) }
-      it { expect(json[:item][:id]).to be_blank }
-      it { expect(json[:item]["id"]).to be_blank }
+      it do
+        expect(response).to be_successful
+        expect(json).not_to include(message: String)
+        expect(json).to be_a(Hash)
+        expect(json[:item]).to include(key: String, text: String, translations: Hash)
+        expect(json[:item][:translations]).to include(text: Hash)
+        expect(json[:item][:id]).to be_blank
+        expect(json[:item]["id"]).to be_blank
+      end
     end
   end
 
   context "when same key already exists" do
     let!(:message) { create(:public_message, key:) }
 
-    it { expect { req }.not_to(change(PublicMessage, :count)) }
-    it { expect { req }.to(change { message.reload.text }) }
+    it do
+      expect { req }.to not_change(PublicMessage, :count)
+        .and(change { message.reload.text })
+    end
 
     context "when checking response" do
       before { req }
 
-      it { expect(response).to be_successful }
-      it { expect(json).not_to include(message: String) }
-      it { expect(json).to be_a(Hash) }
-      it { expect(json[:item]).to include(key: String, text: String, translations: Hash) }
-      it { expect(json[:item][:translations]).to include(text: Hash) }
-      it { expect(json[:item][:id]).to be_blank }
-      it { expect(json[:item]["id"]).to be_blank }
+      it do
+        expect(response).to be_successful
+        expect(json).not_to include(message: String)
+        expect(json).to be_a(Hash)
+        expect(json[:item]).to include(key: String, text: String, translations: Hash)
+        expect(json[:item][:translations]).to include(text: Hash)
+        expect(json[:item][:id]).to be_blank
+        expect(json[:item]["id"]).to be_blank
+      end
     end
   end
 
@@ -68,9 +77,11 @@ RSpec.describe "POST /v1/admin/public_messages" do
       get "/v1/public_data"
     end
 
-    it { expect(response).to be_successful }
-    it { expect(json).to include(public_messages: Hash) }
-    it { expect(json[:public_messages]).to include(key) }
-    it { expect(json[:public_messages][key]).to be_a(String) }
+    it do
+      expect(response).to be_successful
+      expect(json).to include(public_messages: Hash)
+      expect(json[:public_messages]).to include(key)
+      expect(json[:public_messages][key]).to be_a(String)
+    end
   end
 end

@@ -25,8 +25,10 @@ RSpec.describe V1::PublicDataController, type: :controller do
         req
       end
 
-      it { expect(Contact.count).to eq 0 }
-      it { expect(json).to include(contacts: Hash) }
+      it do
+        expect(Contact.count).to eq 0
+        expect(json).to include(contacts: Hash)
+      end
 
       # Taken from Contact::DEFAULTS.keys.join(" ")
       %w[address email phone whatsapp_number facebook_url instagram_url tripadvisor_url homepage_url
@@ -91,13 +93,14 @@ RSpec.describe V1::PublicDataController, type: :controller do
         req
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
-
-      it { expect(json).to be_present }
-      it { expect(json["reservation"]).to be_present }
-      it { expect(json.dig("reservation", "secret")).to eq(secret) }
-      it { expect(json.dig("reservation", "created_at")).to be_present }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+        expect(json).to be_present
+        expect(json["reservation"]).to be_present
+        expect(json.dig("reservation", "secret")).to eq(secret)
+        expect(json.dig("reservation", "created_at")).to be_present
+      end
 
       context "when ReservationPayment associated exists" do
         before do
@@ -107,16 +110,19 @@ RSpec.describe V1::PublicDataController, type: :controller do
 
         let!(:payment) { create(:reservation_payment, reservation:, value: 10.2) }
 
-        it { expect(json.dig("reservation", "payment", "hpp_url")).to be_present }
-        it { expect(json.dig("reservation", "payment", "hpp_url")).to include(payment.reservation.secret) }
-        it { expect(json.dig("reservation", "payment", "hpp_url")).to include("/do_payment") }
-
-        it { expect(json.dig("reservation", "payment", "status")).to be_present }
-        it { expect(json.dig("reservation", "payment", "status")).to eq(payment.status) }
+        it do
+          expect(json.dig("reservation", "payment", "hpp_url")).to be_present
+          expect(json.dig("reservation", "payment", "hpp_url")).to include(payment.reservation.secret)
+          expect(json.dig("reservation", "payment", "hpp_url")).to include("/do_payment")
+          expect(json.dig("reservation", "payment", "status")).to be_present
+          expect(json.dig("reservation", "payment", "status")).to eq(payment.status)
+        end
 
         %w[id created_at updated_at other secret].each do |field|
-          it { expect(json.dig("reservation", "payment", field)).to be_blank }
-          it { expect(json.dig("reservation", "payment").keys).not_to include(field) }
+          it do
+            expect(json.dig("reservation", "payment", field)).to be_blank
+            expect(json.dig("reservation", "payment").keys).not_to include(field)
+          end
         end
       end
 
@@ -128,16 +134,19 @@ RSpec.describe V1::PublicDataController, type: :controller do
 
         let!(:payment) { create(:reservation_payment, :stripe_payment, reservation:, value: 10.2) }
 
-        it { expect(json.dig("reservation", "payment", "hpp_url")).to be_present }
-        it { expect(json.dig("reservation", "payment", "hpp_url")).not_to include(payment.hpp_url) }
-        it { expect(json.dig("reservation", "payment", "hpp_url")).to include("#{payment.reservation.secret}/do_payment") }
-
-        it { expect(json.dig("reservation", "payment", "status")).to be_present }
-        it { expect(json.dig("reservation", "payment", "status")).to eq(payment.status) }
+        it do
+          expect(json.dig("reservation", "payment", "hpp_url")).to be_present
+          expect(json.dig("reservation", "payment", "hpp_url")).not_to include(payment.hpp_url)
+          expect(json.dig("reservation", "payment", "hpp_url")).to include("#{payment.reservation.secret}/do_payment")
+          expect(json.dig("reservation", "payment", "status")).to be_present
+          expect(json.dig("reservation", "payment", "status")).to eq(payment.status)
+        end
 
         %w[id created_at updated_at other secret].each do |field|
-          it { expect(json.dig("reservation", "payment", field)).to be_blank }
-          it { expect(json.dig("reservation", "payment").keys).not_to include(field) }
+          it do
+            expect(json.dig("reservation", "payment", field)).to be_blank
+            expect(json.dig("reservation", "payment").keys).not_to include(field)
+          end
         end
       end
 
@@ -148,11 +157,12 @@ RSpec.describe V1::PublicDataController, type: :controller do
           req
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(json).not_to include(message: String) }
-
-        it { expect(json).to be_present }
-        it { expect(json["reservation"]).to be_nil }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(json).not_to include(message: String)
+          expect(json).to be_present
+          expect(json["reservation"]).to be_nil
+        end
       end
 
       context "when reservation has status 'cancelled', should not be returned" do
@@ -161,11 +171,12 @@ RSpec.describe V1::PublicDataController, type: :controller do
           req
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(json).not_to include(message: String) }
-
-        it { expect(json).to be_present }
-        it { expect(json["reservation"]).to be_nil }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(json).not_to include(message: String)
+          expect(json).to be_present
+          expect(json["reservation"]).to be_nil
+        end
       end
     end
 
@@ -177,11 +188,12 @@ RSpec.describe V1::PublicDataController, type: :controller do
         req
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
-
-      it { expect(json).to include(settings: Hash) }
-      it { expect(json.dig("settings", "max_people_per_reservation").to_i).to eq 5 }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+        expect(json).to include(settings: Hash)
+        expect(json.dig("settings", "max_people_per_reservation").to_i).to eq 5
+      end
     end
 
     context "when checking public_messages" do
@@ -196,12 +208,14 @@ RSpec.describe V1::PublicDataController, type: :controller do
         req
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
-      it { expect(json).to include(public_messages: Hash) }
-      it { expect(messages).to include(sample_message.key => sample_message.text) }
-      it { expect(messages.keys).to match_array(PublicMessage.visible.map(&:key)) }
-      it { expect(messages.values).to match_array(PublicMessage.visible.map(&:text)) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+        expect(json).to include(public_messages: Hash)
+        expect(messages).to include(sample_message.key => sample_message.text)
+        expect(messages.keys).to match_array(PublicMessage.visible.map(&:key))
+        expect(messages.values).to match_array(PublicMessage.visible.map(&:text))
+      end
 
       context "when making a request with a specific locale in the params" do
         let(:locale) { (I18n.available_locales - [I18n.locale]).sample }
@@ -221,14 +235,16 @@ RSpec.describe V1::PublicDataController, type: :controller do
           req(params: { locale: })
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(json).not_to include(message: String) }
-        it { expect(json).to include(public_messages: Hash) }
-        it { expect(messages).to include(sample_message.key => sample_message.text) }
-        it { expect(messages.keys).to match_array(PublicMessage.visible.map(&:key)) }
-        it { expect(messages.values).to match_array(PublicMessage.visible.map(&:text)) }
-        it { expect(messages.values).to include("Message #{locale}") }
-        it { expect(messages.values).to include("Secret #{hex}") }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(json).not_to include(message: String)
+          expect(json).to include(public_messages: Hash)
+          expect(messages).to include(sample_message.key => sample_message.text)
+          expect(messages.keys).to match_array(PublicMessage.visible.map(&:key))
+          expect(messages.values).to match_array(PublicMessage.visible.map(&:text))
+          expect(messages.values).to include("Message #{locale}")
+          expect(messages.values).to include("Secret #{hex}")
+        end
       end
     end
   end

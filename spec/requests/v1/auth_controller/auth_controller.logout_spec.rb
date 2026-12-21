@@ -65,15 +65,7 @@ RSpec.describe "POST /v1/auth/logout" do
     it do
       req
       expect(current_user.refresh_tokens.not_expired.count).to eq 0
-    end
-
-    it do
-      req
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json).to include(success: true)
     end
   end

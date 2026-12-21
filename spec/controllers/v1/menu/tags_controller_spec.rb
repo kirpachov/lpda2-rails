@@ -97,8 +97,10 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
       context "response" do
         subject { parsed_response_body }
 
-        it { is_expected.to be_a(Hash) }
-        it { is_expected.to include(items: Array, metadata: Hash) }
+        it do
+          is_expected.to be_a(Hash)
+          is_expected.to include(items: Array, metadata: Hash)
+        end
       end
     end
 
@@ -107,8 +109,10 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
         create_menu_tags(10)
       end
 
-      it { expect(Menu::Tag.count).to eq 10 }
-      it { expect(Menu::Tag.all.pluck(:status)).to all(eq "active") }
+      it do
+        expect(Menu::Tag.count).to eq 10
+        expect(Menu::Tag.all.pluck(:status)).to all(eq "active")
+      end
 
       context "without pagination params" do
         subject { parsed_response_body }
@@ -118,13 +122,14 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
           req
         end
 
-        it { expect(Menu::Tag.count).to eq 30 }
-        it { expect(Menu::Tag.all.pluck(:status)).to all(eq "active") }
-
-        it { expect(subject[:items].size).to eq 10 }
-        it { expect(subject[:metadata][:total_count]).to eq 30 }
-        it { expect(subject[:metadata][:current_page]).to eq 1 }
-        it { expect(subject[:metadata][:per_page]).to eq 10 }
+        it do
+          expect(Menu::Tag.count).to eq 30
+          expect(Menu::Tag.all.pluck(:status)).to all(eq "active")
+          expect(subject[:items].size).to eq 10
+          expect(subject[:metadata][:total_count]).to eq 30
+          expect(subject[:metadata][:current_page]).to eq 1
+          expect(subject[:metadata][:per_page]).to eq 10
+        end
       end
 
       context "page 1" do
@@ -132,10 +137,12 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
 
         before { req(page: 1, per_page: 3) }
 
-        it { expect(subject[:items].size).to eq 3 }
-        it { expect(subject[:metadata][:total_count]).to eq 10 }
-        it { expect(subject[:metadata][:current_page]).to eq 1 }
-        it { expect(subject[:metadata][:per_page]).to eq 3 }
+        it do
+          expect(subject[:items].size).to eq 3
+          expect(subject[:metadata][:total_count]).to eq 10
+          expect(subject[:metadata][:current_page]).to eq 1
+          expect(subject[:metadata][:per_page]).to eq 3
+        end
       end
 
       context "page 2" do
@@ -143,10 +150,12 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
 
         before { req(page: 2, per_page: 3) }
 
-        it { expect(subject[:items].size).to eq 3 }
-        it { expect(subject[:metadata][:total_count]).to eq 10 }
-        it { expect(subject[:metadata][:current_page]).to eq 2 }
-        it { expect(subject[:metadata][:per_page]).to eq 3 }
+        it do
+          expect(subject[:items].size).to eq 3
+          expect(subject[:metadata][:total_count]).to eq 10
+          expect(subject[:metadata][:current_page]).to eq 2
+          expect(subject[:metadata][:per_page]).to eq 3
+        end
 
         context "should equal to offset 1" do
           before do
@@ -164,10 +173,12 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
 
         before { req(page: 4, per_page: 3) }
 
-        it { expect(subject[:items].size).to eq 1 }
-        it { expect(subject[:metadata][:total_count]).to eq 10 }
-        it { expect(subject[:metadata][:current_page]).to eq 4 }
-        it { expect(subject[:metadata][:per_page]).to eq 3 }
+        it do
+          expect(subject[:items].size).to eq 1
+          expect(subject[:metadata][:total_count]).to eq 10
+          expect(subject[:metadata][:current_page]).to eq 4
+          expect(subject[:metadata][:per_page]).to eq 3
+        end
       end
 
       context "page 10" do
@@ -175,10 +186,12 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
 
         before { req(page: 10, per_page: 3) }
 
-        it { expect(subject[:items].size).to eq 0 }
-        it { expect(subject[:metadata][:total_count]).to eq 10 }
-        it { expect(subject[:metadata][:current_page]).to eq 10 }
-        it { expect(subject[:metadata][:per_page]).to eq 3 }
+        it do
+          expect(subject[:items].size).to eq 0
+          expect(subject[:metadata][:total_count]).to eq 10
+          expect(subject[:metadata][:current_page]).to eq 10
+          expect(subject[:metadata][:per_page]).to eq 3
+        end
       end
 
       context "when calling all pages to get all tags" do
@@ -192,9 +205,11 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
           @items
         end
 
-        it { expect(subject.length).to eq 10 }
-        it { expect(subject).to all(be_a(Hash)) }
-        it { expect(subject.pluck(:id).uniq.count).to eq 10 }
+        it do
+          expect(subject.length).to eq 10
+          expect(subject).to all(be_a(Hash))
+          expect(subject.pluck(:id).uniq.count).to eq 10
+        end
       end
     end
 
@@ -212,10 +227,12 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
       before { req }
 
       context "checking test data" do
-        it { expect(Menu::Tag.count).to eq 1 }
-        it { expect(subject).to be_a(Hash) }
-        it { expect(Menu::Tag.find(subject[:id])).to be_a(Menu::Tag) }
-        it { expect(tag.image).not_to be_nil }
+        it do
+          expect(Menu::Tag.count).to eq 1
+          expect(subject).to be_a(Hash)
+          expect(Menu::Tag.find(subject[:id])).to be_a(Menu::Tag)
+          expect(tag.image).not_to be_nil
+        end
       end
 
       it_behaves_like MENU_TAG_ITEM_STRUCTURE, has_name: false, has_description: false, has_image: true
@@ -229,12 +246,14 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
       end
 
       context "checking test data" do
-        it { expect(Menu::Tag.count).to eq 5 }
-        it { expect(Menu::Tag.all).to all(be_valid) }
-        it { expect(Menu::Tag.all.map(&:name)).to all(be_present) }
-        it { expect(Menu::Tag.all.map(&:name)).to all(be_a String) }
-        it { expect(Menu::Tag.all.map(&:description)).to all(be_present) }
-        it { expect(Menu::Tag.all.map(&:description)).to all(be_a String) }
+        it do
+          expect(Menu::Tag.count).to eq 5
+          expect(Menu::Tag.all).to all(be_valid)
+          expect(Menu::Tag.all.map(&:name)).to all(be_present)
+          expect(Menu::Tag.all.map(&:name)).to all(be_a String)
+          expect(Menu::Tag.all.map(&:description)).to all(be_present)
+          expect(Menu::Tag.all.map(&:description)).to all(be_a String)
+        end
       end
 
       context "when querying with {query: ''} should return all items" do
@@ -243,8 +262,10 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
           parsed_response_body[:items]
         end
 
-        it { expect(subject.count).to eq 5 }
-        it { expect(subject.pluck(:id).uniq.count).to eq 5 }
+        it do
+          expect(subject.count).to eq 5
+          expect(subject.pluck(:id).uniq.count).to eq 5
+        end
       end
 
       context "when querying with {query: nil} should return all items" do
@@ -253,8 +274,10 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
           parsed_response_body[:items]
         end
 
-        it { expect(subject.count).to eq 5 }
-        it { expect(subject.pluck(:id).uniq.count).to eq 5 }
+        it do
+          expect(subject.count).to eq 5
+          expect(subject.pluck(:id).uniq.count).to eq 5
+        end
       end
 
       context "when querying with {query: 'Tag #1'} should return just the first item" do
@@ -263,9 +286,11 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
           parsed_response_body[:items]
         end
 
-        it { expect(subject.count).to eq 1 }
-        it { expect(subject.pluck(:id).uniq.count).to eq 1 }
-        it { expect(subject.first[:name]).to eq "Tag #1!!!" }
+        it do
+          expect(subject.count).to eq 1
+          expect(subject.pluck(:id).uniq.count).to eq 1
+          expect(subject.first[:name]).to eq "Tag #1!!!"
+        end
       end
 
       context "when querying with {query: 'Description for #1'} should return just the first item" do
@@ -274,10 +299,12 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
           parsed_response_body[:items]
         end
 
-        it { expect(subject.count).to eq 1 }
-        it { expect(subject.pluck(:id).uniq.count).to eq 1 }
-        it { expect(subject.first[:name]).to eq "Tag #1!!!" }
-        it { expect(subject.first[:description]).to eq "Description for #1!!!" }
+        it do
+          expect(subject.count).to eq 1
+          expect(subject.pluck(:id).uniq.count).to eq 1
+          expect(subject.first[:name]).to eq "Tag #1!!!"
+          expect(subject.first[:description]).to eq "Description for #1!!!"
+        end
       end
 
       context "when querying with {query: 'Description for #5'} should return just the first item" do
@@ -286,10 +313,12 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
           parsed_response_body[:items]
         end
 
-        it { expect(subject.count).to eq 1 }
-        it { expect(subject.pluck(:id).uniq.count).to eq 1 }
-        it { expect(subject.first[:name]).to eq "Tag #5!!!" }
-        it { expect(subject.first[:description]).to eq "Description for #5!!!" }
+        it do
+          expect(subject.count).to eq 1
+          expect(subject.pluck(:id).uniq.count).to eq 1
+          expect(subject.first[:name]).to eq "Tag #5!!!"
+          expect(subject.first[:description]).to eq "Description for #5!!!"
+        end
       end
     end
 
@@ -304,10 +333,12 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
         create(:menu_tag, status: :deleted)
       end
 
-      it { expect(Menu::Tag.count).to eq 2 }
-      it { expect(Menu::Tag.visible.count).to eq 1 }
-      it { expect(subject).to all(include(status: "active")) }
-      it { expect(subject.size).to eq 1 }
+      it do
+        expect(Menu::Tag.count).to eq 2
+        expect(Menu::Tag.visible.count).to eq 1
+        expect(subject).to all(include(status: "active"))
+        expect(subject.size).to eq 1
+      end
     end
 
     context "when providing {avoid_associated_dish_id: <DishId>}" do
@@ -320,9 +351,11 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
         create(:menu_dish).tags = Menu::Tag.all
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(parsed_response_body).not_to include(message: String) }
-      it { expect(parsed_response_body[:items].count).to eq 2 }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(parsed_response_body).not_to include(message: String)
+        expect(parsed_response_body[:items].count).to eq 2
+      end
     end
 
     context "when providing {associated_dish_id: <DishId>}" do
@@ -335,10 +368,12 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
         create(:menu_dish).tags = Menu::Tag.all
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(parsed_response_body).not_to include(message: String) }
-      it { expect(parsed_response_body[:items].count).to eq 1 }
-      it { expect(parsed_response_body.dig(:items, 0, :id)).to eq dish.tags.first.id }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(parsed_response_body).not_to include(message: String)
+        expect(parsed_response_body[:items].count).to eq 1
+        expect(parsed_response_body.dig(:items, 0, :id)).to eq dish.tags.first.id
+      end
     end
   end
 
@@ -360,10 +395,11 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
 
       let(:tag) { create(:menu_tag, name: nil, description: nil) }
 
-      it { expect(tag).to be_valid }
-
-      it { expect(response).to be_successful }
-      it { expect(response).to have_http_status(:ok) }
+      it do
+        expect(tag).to be_valid
+        expect(response).to be_successful
+        expect(response).to have_http_status(:ok)
+      end
 
       it_behaves_like MENU_TAG_ITEM_STRUCTURE, has_name: false, has_description: false, has_image: false
     end
@@ -394,8 +430,10 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
 
       before { tag.image = create(:image, :with_attached_image) }
 
-      it { expect(tag).to be_valid }
-      it { expect(response).to have_http_status(:ok) }
+      it do
+        expect(tag).to be_valid
+        expect(response).to have_http_status(:ok)
+      end
 
       it_behaves_like MENU_TAG_ITEM_STRUCTURE, has_name: false, has_description: false, has_image: true
     end
@@ -411,10 +449,11 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
         req(id: tag.id)
       end
 
-      it { expect(tag.name).to eq "test" }
-
-      it { expect(tag).to be_valid }
-      it { expect(response).to have_http_status(:ok) }
+      it do
+        expect(tag.name).to eq "test"
+        expect(tag).to be_valid
+        expect(response).to have_http_status(:ok)
+      end
 
       it_behaves_like MENU_TAG_ITEM_STRUCTURE, has_name: true, has_description: false, has_image: false
       it { is_expected.to include(name: "test") }
@@ -436,10 +475,11 @@ RSpec.describe V1::Menu::TagsController, type: :controller do
         @initial_lang = nil
       end
 
-      it { expect(tag.description).to eq "test-#{I18n.locale}" }
-
-      it { expect(tag).to be_valid }
-      it { expect(response).to have_http_status(:ok) }
+      it do
+        expect(tag.description).to eq "test-#{I18n.locale}"
+        expect(tag).to be_valid
+        expect(response).to have_http_status(:ok)
+      end
 
       it_behaves_like MENU_TAG_ITEM_STRUCTURE, has_name: true, has_description: true
       it { is_expected.to include(description: "test-#{I18n.locale}") }

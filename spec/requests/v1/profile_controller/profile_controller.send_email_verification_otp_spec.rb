@@ -18,8 +18,10 @@ RSpec.describe "POST /v1/profile/send_email_verification_otp" do
 
     before { req }
 
-    it { expect(json).to include(message: String) }
-    it { expect(response).to have_http_status(:unauthorized) }
+    it do
+      expect(json).to include(message: String)
+      expect(response).to have_http_status(:unauthorized)
+    end
   end
 
   context "when email is not provided" do
@@ -27,9 +29,10 @@ RSpec.describe "POST /v1/profile/send_email_verification_otp" do
 
     before { req }
 
-    it { expect(json).to include(message: String) }
-
-    it { expect(response).to have_http_status(:unprocessable_entity) }
+    it do
+      expect(json).to include(message: String)
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
   end
 
   context "when email is not valid" do
@@ -37,8 +40,10 @@ RSpec.describe "POST /v1/profile/send_email_verification_otp" do
 
     before { req }
 
-    it { expect(json).to include(message: String) }
-    it { expect(response).to have_http_status(:unprocessable_entity) }
+    it do
+      expect(json).to include(message: String)
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
   end
 
   context "when email is valid, should send an email with a otp code" do

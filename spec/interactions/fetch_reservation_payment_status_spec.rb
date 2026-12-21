@@ -87,8 +87,10 @@ RSpec.describe FetchReservationPaymentStatus, type: :interaction do
         )
       end
 
-      it { expect(reservation_payment.stripe_payment_details.payment_intent).to be_nil }
-      it { expect(reservation_payment.stripe_payment_details.payment_intent_id).to be_nil }
+      it do
+        expect(reservation_payment.stripe_payment_details.payment_intent).to be_nil
+        expect(reservation_payment.stripe_payment_details.payment_intent_id).to be_nil
+      end
 
       context "when initially payment status was 'todo'" do
         before do

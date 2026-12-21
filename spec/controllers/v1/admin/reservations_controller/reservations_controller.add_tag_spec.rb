@@ -58,11 +58,13 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           tag
         end
 
-        it { expect { req }.to change { TagInReservation.count }.by(1) }
-        it { expect { req }.not_to(change { Reservation.count }) }
-        it { expect { req }.not_to(change { ReservationTag.count }) }
-        it { expect { req }.to change { reservation.reload.tags.count }.from(0).to(1) }
-        it { expect { req }.not_to(change { tag.reload.as_json }) }
+        it do
+          expect { req }.to change { TagInReservation.count }.by(1)
+            .and(not_change { Reservation.count })
+            .and(not_change { ReservationTag.count })
+            .and(change { reservation.reload.tags.count }.from(0).to(1))
+            .and(not_change { tag.reload.as_json })
+        end
 
         it "is successful" do
           req
@@ -93,10 +95,8 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           allow_any_instance_of(TagInReservation).to receive(:errors).and_return(errors)
         end
 
-        it { expect { req }.not_to(change { TagInReservation.count }) }
-
         it "returns 422 with message" do
-          req
+          expect { req }.to(not_change { TagInReservation.count })
           expect(parsed_response_body).to include(message: String)
           expect(response).to have_http_status(:unprocessable_entity)
           expect(parsed_response_body[:message]).to include(error_msg)

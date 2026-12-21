@@ -4,23 +4,13 @@ require "rails_helper"
 
 RSpec.shared_examples "failed refresh_payment_status" do
   it do
-    req
+    expect { req }.to not_change { reservation.payment.status }
+      .and(not_change { Reservation.all.as_json })
+      .and(not_change { ReservationPayment.all.as_json })
     expect(response).not_to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(response).not_to have_http_status(:internal_server_error)
-  end
-
-  it do
-    req
     expect(json).to include(message: String)
   end
-
-  it { expect { req }.not_to(change { reservation.payment.status }) }
-  it { expect { req }.not_to(change { Reservation.all.as_json }) }
-  it { expect { req }.not_to(change { ReservationPayment.all.as_json }) }
 end
 
 RSpec.describe "POST /v1/admin/reservations/<id>/refresh_payment_status" do
@@ -76,16 +66,10 @@ RSpec.describe "POST /v1/admin/reservations/<id>/refresh_payment_status" do
   context "when not authenticated" do
     let(:default_headers) { {} }
 
-    it { expect { req }.not_to(change { Reservation.all.as_json }) }
-    it { expect { req }.not_to(change { ReservationPayment.all.as_json }) }
-
     it do
-      req
+      expect { req }.to not_change { Reservation.all.as_json }
+        .and(not_change { ReservationPayment.all.as_json })
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end
@@ -93,42 +77,32 @@ RSpec.describe "POST /v1/admin/reservations/<id>/refresh_payment_status" do
   context "when current user is not root" do
     before { current_user.update!(root_at: nil) }
 
-    it { expect { req }.not_to(change { Reservation.all.as_json }) }
-    it { expect { req }.not_to(change { ReservationPayment.all.as_json }) }
-
     it do
-      req
+      expect { req }.to not_change { Reservation.all.as_json }
+        .and(not_change { ReservationPayment.all.as_json })
       expect(response).to have_http_status(:forbidden)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end
 
   context "basic" do
     it do
-      req
+      expect { req }.to change { reservation.reload.payment.status }.from("paid").to("refunded")
+        .and(change { Nexi::HttpRequest.count }.by(1))
+        .and(change { Nexi::HttpRequest.where(record: reservation.payment).count }.by(1))
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json).not_to include(message: String)
     end
-
-    it { expect { req }.to(change { reservation.reload.payment.status }.from("paid").to("refunded")) }
-    it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
-    it { expect { req }.to(change { Nexi::HttpRequest.where(record: reservation.payment).count }.by(1)) }
   end
 
   context "when reservation is deleted" do
     before { reservation.deleted! }
 
     it_behaves_like "failed refresh_payment_status"
-    it { expect { req }.not_to(change { Nexi::HttpRequest.count }) }
-    it { expect { req }.not_to(change { Nexi::HttpRequest.where(record: reservation.payment).count }) }
+    it do
+      expect { req }.to not_change { Nexi::HttpRequest.count }
+        .and(not_change { Nexi::HttpRequest.where(record: reservation.payment).count })
+    end
   end
 
   [
@@ -158,16 +132,10 @@ RSpec.describe "POST /v1/admin/reservations/<id>/refresh_payment_status" do
 
         before { reservation.payment.update!(status: payment_initial_status) }
 
-        it { expect { req }.to(change { reservation.reload.payment.status }.from(payment_initial_status).to("paid")) }
-        it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
-
         it do
-          req
+          expect { req }.to change { reservation.reload.payment.status }.from(payment_initial_status).to("paid")
+            .and(change { Nexi::HttpRequest.count }.by(1))
           expect(response).to have_http_status(:ok)
-        end
-
-        it do
-          req
           expect(json).not_to include(message: String)
         end
       end
@@ -207,15 +175,9 @@ RSpec.describe "POST /v1/admin/reservations/<id>/refresh_payment_status" do
                             end.from(payment_initial_status).to("refunded"))
         }
 
-        it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
-
         it do
-          req
+          expect { req }.to change { Nexi::HttpRequest.count }.by(1)
           expect(response).to have_http_status(:ok)
-        end
-
-        it do
-          req
           expect(json).not_to include(message: String)
         end
       end
@@ -226,16 +188,20 @@ RSpec.describe "POST /v1/admin/reservations/<id>/refresh_payment_status" do
     let(:nexi_response) { {} }
 
     it_behaves_like "failed refresh_payment_status"
-    it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
-    it { expect { req }.to(change { Nexi::HttpRequest.where(record: reservation.payment).count }.by(1)) }
+    it do
+      expect { req }.to change { Nexi::HttpRequest.count }.by(1)
+        .and(change { Nexi::HttpRequest.where(record: reservation.payment).count }.by(1))
+    end
   end
 
   context "when nexi api(s) return invalid response" do
     let(:nexi_response) { { esito: "KO" } }
 
     it_behaves_like "failed refresh_payment_status"
-    it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
-    it { expect { req }.to(change { Nexi::HttpRequest.where(record: reservation.payment).count }.by(1)) }
+    it do
+      expect { req }.to change { Nexi::HttpRequest.count }.by(1)
+        .and(change { Nexi::HttpRequest.where(record: reservation.payment).count }.by(1))
+    end
   end
 
   context "when nexi apis return partially-valid response: value of 'report' is an array that does not include same order id" do
@@ -254,8 +220,10 @@ RSpec.describe "POST /v1/admin/reservations/<id>/refresh_payment_status" do
     end
 
     it_behaves_like "failed refresh_payment_status"
-    it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
-    it { expect { req }.to(change { Nexi::HttpRequest.where(record: reservation.payment).count }.by(1)) }
+    it do
+      expect { req }.to change { Nexi::HttpRequest.count }.by(1)
+        .and(change { Nexi::HttpRequest.where(record: reservation.payment).count }.by(1))
+    end
   end
 
   context "when nexi responds with 'order not found'" do
@@ -277,8 +245,10 @@ RSpec.describe "POST /v1/admin/reservations/<id>/refresh_payment_status" do
         before { reservation.payment.update!(status:) }
 
         it_behaves_like "failed refresh_payment_status"
-        it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
-        it { expect { req }.to(change { Nexi::HttpRequest.where(record: reservation.payment).count }.by(1)) }
+        it do
+          expect { req }.to change { Nexi::HttpRequest.count }.by(1)
+            .and(change { Nexi::HttpRequest.where(record: reservation.payment).count }.by(1))
+        end
       end
     end
 
@@ -289,15 +259,9 @@ RSpec.describe "POST /v1/admin/reservations/<id>/refresh_payment_status" do
         expect { req }.not_to(change { reservation.reload.payment.status }.from("todo"))
       end
 
-      it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
-
       it do
-        req
+        expect { req }.to change { Nexi::HttpRequest.count }.by(1)
         expect(response).to have_http_status(:ok)
-      end
-
-      it do
-        req
         expect(json).not_to include(message: String)
       end
     end

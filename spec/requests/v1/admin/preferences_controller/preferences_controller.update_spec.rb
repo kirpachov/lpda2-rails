@@ -21,10 +21,6 @@ RSpec.describe "PATCH /v1/admin/preferences/:key" do
     it do
       req
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end
@@ -39,8 +35,10 @@ RSpec.describe "PATCH /v1/admin/preferences/:key" do
         expect(response).to be_successful
       end
 
-      it { is_expected.to be_a(Hash) }
-      it { is_expected.not_to be_empty }
+      it do
+        is_expected.to be_a(Hash)
+        is_expected.not_to be_empty
+      end
     end
 
     context "when setting language to 'en'" do
@@ -51,8 +49,10 @@ RSpec.describe "PATCH /v1/admin/preferences/:key" do
         current_user.preference(:language).update!(value: :it)
       end
 
-      it { expect { req }.to(change { current_user.preference(:language).value }.from("it").to("en")) }
-      it { expect { req }.to(change { current_user.preference(:language).updated_at }) }
+      it do
+        expect { req }.to change { current_user.preference(:language).value }.from("it").to("en")
+          .and(change { current_user.preference(:language).updated_at })
+      end
 
       it {
         expect { req }.not_to(change do
@@ -63,10 +63,6 @@ RSpec.describe "PATCH /v1/admin/preferences/:key" do
       it do
         req
         expect(json["value"]).to eq("en")
-      end
-
-      it do
-        req
         expect(json["key"]).to eq("language")
       end
 
@@ -84,8 +80,10 @@ RSpec.describe "PATCH /v1/admin/preferences/:key" do
         current_user.preference(:language).update!(value: :en)
       end
 
-      it { expect { req }.to(change { current_user.preference(:language).value }.from("en").to("it")) }
-      it { expect { req }.to(change { current_user.preference(:language).updated_at }) }
+      it do
+        expect { req }.to change { current_user.preference(:language).value }.from("en").to("it")
+          .and(change { current_user.preference(:language).updated_at })
+      end
 
       it {
         expect { req }.not_to(change do
@@ -96,10 +94,6 @@ RSpec.describe "PATCH /v1/admin/preferences/:key" do
       it do
         req
         expect(json["value"]).to eq("it")
-      end
-
-      it do
-        req
         expect(json["key"]).to eq("language")
       end
 
@@ -115,10 +109,6 @@ RSpec.describe "PATCH /v1/admin/preferences/:key" do
       it do
         req
         expect(response).to have_http_status(:not_found)
-      end
-
-      it do
-        req
         expect(json).to include(message: String)
       end
     end

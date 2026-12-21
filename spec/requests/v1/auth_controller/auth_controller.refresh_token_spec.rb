@@ -64,10 +64,6 @@ RSpec.describe "POST /v1/auth/refresh_token" do
     it do
       req
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json).to include(token: String)
     end
 

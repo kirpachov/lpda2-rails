@@ -47,10 +47,6 @@ RSpec.describe "POST /v1/auth/reset_password" do
     it do
       req
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json).to include(success: true)
     end
 
@@ -84,10 +80,6 @@ RSpec.describe "POST /v1/auth/reset_password" do
     it do
       req
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json).to include(success: true)
     end
 
@@ -118,10 +110,6 @@ RSpec.describe "POST /v1/auth/reset_password" do
     it do
       req
       expect(response).to have_http_status(:bad_request)
-    end
-
-    it do
-      req
       expect(json).to include(message: I18n.t("errors.messages.secret_is_required"))
     end
   end
@@ -137,10 +125,6 @@ RSpec.describe "POST /v1/auth/reset_password" do
     it do
       req
       expect(response).to have_http_status(:bad_request)
-    end
-
-    it do
-      req
       expect(json).to include(message: I18n.t("errors.messages.expired_secret"))
     end
   end
@@ -156,10 +140,6 @@ RSpec.describe "POST /v1/auth/reset_password" do
     it do
       req
       expect(response).to have_http_status(:bad_request)
-    end
-
-    it do
-      req
       expect(json).to include(message: I18n.t("errors.messages.password_is_required"))
     end
   end

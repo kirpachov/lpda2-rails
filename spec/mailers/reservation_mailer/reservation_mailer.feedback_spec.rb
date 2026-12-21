@@ -87,9 +87,11 @@ RSpec.describe ReservationMailer do
     context "when checking text part body" do
       subject(:body) { mail.text_part.body.encoded }
 
-      it { expect(body).not_to include("<a ") }
-      it { expect(body).not_to include("href=") }
-      it { expect(body).to include("http") }
+      it do
+        expect(body).not_to include("<a ")
+        expect(body).not_to include("href=")
+        expect(body).to include("http")
+      end
 
       it do
         expect(body).to include(

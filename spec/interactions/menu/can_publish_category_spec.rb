@@ -45,8 +45,10 @@ RSpec.describe Menu::CanPublishCategory, type: :interaction do
     context "when category has 0 dishes and 0 categories" do
       let(:category) { create(:menu_category) }
 
-      it { expect(category.dishes).to be_empty }
-      it { expect(category.children).to be_empty }
+      it do
+        expect(category.dishes).to be_empty
+        expect(category.children).to be_empty
+      end
 
       include_examples CANNOT_PUBLISH_CATEGORY, expected_reasons: %i[missing_dishes]
     end
@@ -90,9 +92,11 @@ RSpec.describe Menu::CanPublishCategory, type: :interaction do
         cat
       end
 
-      it { expect(category.dishes.count).to eq 3 }
-      it { expect(category.dishes.visible.count).to eq 0 }
-      it { expect(category.dishes.deleted.count).to eq 3 }
+      it do
+        expect(category.dishes.count).to eq 3
+        expect(category.dishes.visible.count).to eq 0
+        expect(category.dishes.deleted.count).to eq 3
+      end
 
       include_examples CANNOT_PUBLISH_CATEGORY, expected_reasons: %i[missing_dishes]
     end
@@ -125,10 +129,12 @@ RSpec.describe Menu::CanPublishCategory, type: :interaction do
       end
       let(:dish) { category.dishes.first }
 
-      it { expect(dish).to be_a(Menu::Dish) }
-      it { expect(category.price).to be_nil }
-      it { expect(dish.price).to be_nil }
-      it { expect(category.dishes.to_ary).to eq [dish] }
+      it do
+        expect(dish).to be_a(Menu::Dish)
+        expect(category.price).to be_nil
+        expect(dish.price).to be_nil
+        expect(category.dishes.to_ary).to eq [dish]
+      end
 
       include_examples CANNOT_PUBLISH_CATEGORY, expected_reasons: %i[missing_price]
     end
@@ -142,8 +148,10 @@ RSpec.describe Menu::CanPublishCategory, type: :interaction do
 
       let(:dish) { category.dishes.first }
 
-      it { expect(dish).to be_a(Menu::Dish) }
-      it { expect(dish.images).to be_empty }
+      it do
+        expect(dish).to be_a(Menu::Dish)
+        expect(dish.images).to be_empty
+      end
 
       include_examples CANNOT_PUBLISH_CATEGORY, expected_reasons: %i[dish_has_no_images]
     end
@@ -159,8 +167,10 @@ RSpec.describe Menu::CanPublishCategory, type: :interaction do
 
       let(:dish) { category.dishes.first }
 
-      it { expect(dish).to be_a(Menu::Dish) }
-      it { expect(dish.images).to be_empty }
+      it do
+        expect(dish).to be_a(Menu::Dish)
+        expect(dish.images).to be_empty
+      end
 
       include_examples CANNOT_PUBLISH_CATEGORY, expected_reasons: %i[dish_has_no_images]
     end
@@ -174,8 +184,10 @@ RSpec.describe Menu::CanPublishCategory, type: :interaction do
 
       let(:dish) { category.dishes.first }
 
-      it { expect(dish).to be_a(Menu::Dish) }
-      it { expect(dish.ingredients).to be_empty }
+      it do
+        expect(dish).to be_a(Menu::Dish)
+        expect(dish.ingredients).to be_empty
+      end
 
       include_examples CANNOT_PUBLISH_CATEGORY, expected_reasons: %i[dish_missing_ingredients]
     end
@@ -245,15 +257,16 @@ RSpec.describe Menu::CanPublishCategory, type: :interaction do
     end
 
     context "checking mock data" do
-      it { expect(dish).to be_valid }
-      it { expect(dish).to be_persisted }
-      it { expect(dish.images).not_to be_empty }
-
-      it { expect(category).to be_valid }
-      it { expect(category).to be_persisted }
-      it { expect(category.images).not_to be_empty }
-      it { expect(category.dishes).to eq [dish] }
-      it { expect(category.name).to be_present }
+      it do
+        expect(dish).to be_valid
+        expect(dish).to be_persisted
+        expect(dish.images).not_to be_empty
+        expect(category).to be_valid
+        expect(category).to be_persisted
+        expect(category.images).not_to be_empty
+        expect(category.dishes).to eq [dish]
+        expect(category.name).to be_present
+      end
     end
 
     it { expect(subject.reasons.full_messages).to be_empty }
@@ -275,10 +288,11 @@ RSpec.describe Menu::CanPublishCategory, type: :interaction do
         dish.ingredients << dish_ingredient
       end
 
-      it { expect(category.dishes).to be_empty }
-      it { expect(category.reload.children.visible).not_to be_empty }
-
-      it { expect(subject.reasons.full_messages).to be_empty }
+      it do
+        expect(category.dishes).to be_empty
+        expect(category.reload.children.visible).not_to be_empty
+        expect(subject.reasons.full_messages).to be_empty
+      end
     end
   end
 

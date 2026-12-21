@@ -40,8 +40,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
     context "when not providing people, will match" do
       let(:people) { nil }
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+      end
 
       it do
         item = json.find { |j| j["starts_at"].include?("12:00") }
@@ -55,8 +57,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
     context "when not providing less people, won't match" do
       let(:people) { [1, 2, 3, 4].sample }
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+      end
 
       it do
         item = json.find { |j| j["starts_at"].include?("12:00") }
@@ -67,8 +71,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
     context "when not providing more people, will match" do
       let(:people) { [5, 6, 10].sample }
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+      end
 
       it do
         item = json.find { |j| j["starts_at"].include?("12:00") }
@@ -125,13 +131,13 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
                                                                                  "payment_value" => 100))
     end
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(json_cena1).to be_a(Hash) }
-
-    it { expect(json_cena2).to be_a(Hash) }
-    it { expect(json_cena2["preorder_reservation_group"]).to be_nil }
-
-    it { expect(json.length).to eq(2) }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(json_cena1).to be_a(Hash)
+      expect(json_cena2).to be_a(Hash)
+      expect(json_cena2["preorder_reservation_group"]).to be_nil
+      expect(json.length).to eq(2)
+    end
   end
 
   context "when there are no turns" do
@@ -140,9 +146,11 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
       req
     end
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(json).not_to include(message: String) }
-    it { expect(json).to eq [] }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(json).not_to include(message: String)
+      expect(json).to eq []
+    end
   end
 
   context "when there are turns but there are also holidays" do
@@ -172,10 +180,12 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
         end
       end
 
-      it { expect(Holiday.all.count).to eq(7) }
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
-      it { expect(json.dig(0, "valid_times")).to match_array(%w[12:00 12:10 12:20 12:30 12:40 12:50 13:00]) }
+      it do
+        expect(Holiday.all.count).to eq(7)
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+        expect(json.dig(0, "valid_times")).to match_array(%w[12:00 12:10 12:20 12:30 12:40 12:50 13:00])
+      end
     end
 
     context "when got holidays on all weekdays but they are not active yet (from_timestamp is in the future)" do
@@ -194,10 +204,12 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
         end
       end
 
-      it { expect(Holiday.all.count).to eq(7) }
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
-      it { expect(json.dig(0, "valid_times")).to match_array(%w[12:00 12:10 12:20 12:30 12:40 12:50 13:00]) }
+      it do
+        expect(Holiday.all.count).to eq(7)
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+        expect(json.dig(0, "valid_times")).to match_array(%w[12:00 12:10 12:20 12:30 12:40 12:50 13:00])
+      end
     end
 
     context "when got one weekly holiday overlapping with the only turn" do
@@ -210,9 +222,11 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
         end
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
-      it { expect(json.dig(0, "valid_times")).to match_array(%w[12:00 12:10 12:20]) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+        expect(json.dig(0, "valid_times")).to match_array(%w[12:00 12:10 12:20])
+      end
     end
 
     context "when got a weekly holiday covering entirely the turn" do
@@ -225,10 +239,12 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
         end
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
-      it { expect(json.length).to eq(1) }
-      it { expect(json.dig(0, "valid_times")).to eq([]) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+        expect(json.length).to eq(1)
+        expect(json.dig(0, "valid_times")).to eq([])
+      end
     end
 
     context "when got a holiday during many days" do
@@ -240,10 +256,12 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
         end
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
-      it { expect(json.length).to eq(1) }
-      it { expect(json.dig(0, "valid_times")).to eq([]) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+        expect(json.length).to eq(1)
+        expect(json.dig(0, "valid_times")).to eq([])
+      end
     end
   end
 
@@ -260,16 +278,20 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
       end
     end
 
-    it { is_expected.to have_http_status(:ok) }
-    it { expect(json).not_to include(message: String) }
+    it do
+      is_expected.to have_http_status(:ok)
+      expect(json).not_to include(message: String)
+    end
 
     it {
       expect(json).to all(include("id" => Integer, "starts_at" => String, "ends_at" => String, "weekday" => Integer,
                                   "step" => Integer))
     }
 
-    it { expect(json).to all(include("valid_times" => %w[12:00 12:30 13:00 13:30 14:00])) }
-    it { expect(json.count).to eq 1 }
+    it do
+      expect(json).to all(include("valid_times" => %w[12:00 12:30 13:00 13:30 14:00]))
+      expect(json.count).to eq 1
+    end
   end
 
   context "when there are turns: two turns for each day" do
@@ -286,8 +308,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
       end
     end
 
-    it { is_expected.to have_http_status(:ok) }
-    it { expect(json).not_to include(message: String) }
+    it do
+      is_expected.to have_http_status(:ok)
+      expect(json).not_to include(message: String)
+    end
 
     it {
       expect(json).to all(include("id" => Integer, "starts_at" => String, "ends_at" => String, "weekday" => Integer,
@@ -316,8 +340,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
         end
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+      end
 
       it {
         expect(json.map do |j|
@@ -333,8 +359,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
         end
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+      end
 
       it {
         expect(json.map do |j|
@@ -350,8 +378,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
         end
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+      end
 
       it {
         expect(json.map do |j|
@@ -388,8 +418,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
       end
     end
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(json).not_to include(message: String) }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(json).not_to include(message: String)
+    end
 
     it do
       item = json.find { |j| j["starts_at"].include?("12:00") }
@@ -421,8 +453,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
       end
     end
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(json).not_to include(message: String) }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(json).not_to include(message: String)
+    end
 
     it do
       item = json.find { |j| j["starts_at"].include?("12:00") }
@@ -454,8 +488,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
       end
     end
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(json).not_to include(message: String) }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(json).not_to include(message: String)
+    end
 
     it do
       item = json.find { |j| j["starts_at"].include?("12:00") }
@@ -473,8 +509,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
       end
     end
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(json).not_to include(message: String) }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(json).not_to include(message: String)
+    end
 
     it do
       expect(json.length).to eq(1)
@@ -498,8 +536,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
       end
     end
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(json).not_to include(message: String) }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(json).not_to include(message: String)
+    end
 
     it do
       expect(json.length).to eq(1)
@@ -522,8 +562,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
       end
     end
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(json).not_to include(message: String) }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(json).not_to include(message: String)
+    end
 
     it do
       expect(json.length).to eq(1)
@@ -547,8 +589,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
       end
     end
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(json).not_to include(message: String) }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(json).not_to include(message: String)
+    end
 
     it do
       expect(json.map do |j|
@@ -572,8 +616,10 @@ RSpec.context "GET /v1/reservations/valid_times", type: :request do
       end
     end
 
-    it { expect(Holiday.all.count).to eq(1) }
-    it { expect(ReservationTurn.all.count).to eq(1) }
+    it do
+      expect(Holiday.all.count).to eq(1)
+      expect(ReservationTurn.all.count).to eq(1)
+    end
 
     it do
       expect(json.map do |j|

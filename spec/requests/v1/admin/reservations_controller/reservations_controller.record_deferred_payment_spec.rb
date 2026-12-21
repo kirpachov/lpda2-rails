@@ -3,9 +3,11 @@
 require "rails_helper"
 
 RSpec.shared_examples "failed request POST /v1/admin/reservations/<id>/record_deferred_payment" do
-  it { expect { req }.not_to(change { Reservation.all.as_json }) }
-  it { expect { req }.not_to(change { ReservationPayment.all.as_json }) }
-  it { expect { req }.not_to(change { Log::ReservationEvent.record_deferred_payment.count }) }
+  it do
+    expect { req }.to not_change { Reservation.all.as_json }
+      .and(not_change { ReservationPayment.all.as_json })
+      .and(not_change { Log::ReservationEvent.record_deferred_payment.count })
+  end
 
   it do
     Sidekiq::Testing.inline! do
@@ -20,29 +22,15 @@ RSpec.shared_examples "failed request POST /v1/admin/reservations/<id>/record_de
   it do
     req
     expect(response).not_to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(response).not_to have_http_status(:internal_server_error)
-  end
-
-  it do
-    req
     expect(json).to include(message: String)
   end
 end
 
 RSpec.shared_examples "successful request POST /v1/admin/reservations/<id>/record_deferred_payment" do
-  it { expect { req }.to(change { Log::ReservationEvent.record_deferred_payment.count }.by(1)) }
-
   it do
-    req
+    expect { req }.to change { Log::ReservationEvent.record_deferred_payment.count }.by(1)
     expect(response).to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(json).not_to include(message: String)
   end
 
@@ -56,14 +44,15 @@ RSpec.shared_examples "successful request POST /v1/admin/reservations/<id>/recor
     end
   end
 
-  it { expect { req }.to(change { Reservation.all.as_json }) }
-  it { expect { req }.to(change { ReservationPayment.all.as_json }) }
-  it { expect { req }.to(change { ReservationPayment.all.pluck(:status) }) }
-
-  it { expect { req }.not_to(change(Reservation, :count)) }
-  it { expect { req }.not_to(change(ReservationPayment, :count)) }
-  it { expect { req }.to(change { ReservationPayment.where(status: :paid).count }.by(1)) }
-  it { expect { req }.to(change { ReservationPayment.where(status: :authorized).count }.by(-1)) }
+  it do
+    expect { req }.to change { Reservation.all.as_json }
+      .and(change { ReservationPayment.all.as_json })
+      .and(change { ReservationPayment.all.pluck(:status) })
+      .and(not_change(Reservation, :count))
+      .and(not_change(ReservationPayment, :count))
+      .and(change { ReservationPayment.where(status: :paid).count }.by(1))
+      .and(change { ReservationPayment.where(status: :authorized).count }.by(-1))
+  end
 end
 
 RSpec.describe "POST /v1/admin/reservations/<id>/record_deferred_payment" do

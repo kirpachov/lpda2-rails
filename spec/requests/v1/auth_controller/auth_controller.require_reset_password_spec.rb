@@ -37,10 +37,6 @@ RSpec.describe "POST /v1/auth/require_reset_password" do
     it do
       req
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json).to include(success: true)
     end
 
@@ -62,10 +58,6 @@ RSpec.describe "POST /v1/auth/require_reset_password" do
       it do
         req
         expect(response).to have_http_status(:ok)
-      end
-
-      it do
-        req
         expect(json).to include(success: true)
       end
     end
@@ -81,10 +73,6 @@ RSpec.describe "POST /v1/auth/require_reset_password" do
     it do
       req
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json).to include(success: true)
     end
   end

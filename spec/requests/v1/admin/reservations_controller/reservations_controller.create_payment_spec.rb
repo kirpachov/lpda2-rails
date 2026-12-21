@@ -3,40 +3,23 @@
 require "rails_helper"
 
 RSpec.shared_examples "failed request POST /v1/admin/reservations/<id>/payment" do
-  it { expect { req }.not_to(change { Reservation.all.as_json }) }
-  it { expect { req }.not_to(change { ReservationPayment.all.as_json }) }
-
   it do
-    req
+    expect { req }.to not_change { Reservation.all.as_json }
+      .and(not_change { ReservationPayment.all.as_json })
     expect(response).not_to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(response).not_to have_http_status(:internal_server_error)
-  end
-
-  it do
-    req
     expect(json).to include(message: String)
   end
 end
 
 RSpec.shared_examples "successful request POST /v1/admin/reservations/<id>/payment" do
   it do
-    req
+    expect { req }.to change { Reservation.all.as_json }
+      .and(change { ReservationPayment.all.as_json })
+      .and(not_change { Reservation.count })
     expect(response).to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(json).not_to include(message: String)
   end
-
-  it { expect { req }.to(change { Reservation.all.as_json }) }
-  it { expect { req }.to(change { ReservationPayment.all.as_json }) }
-
-  it { expect { req }.not_to(change { Reservation.count }) }
 end
 
 RSpec.describe "POST /v1/admin/reservations/<id>/payment" do
@@ -96,8 +79,10 @@ RSpec.describe "POST /v1/admin/reservations/<id>/payment" do
   end
 
   context "when creating a basic payment" do
-    it { expect { req }.to(change { ReservationPayment.all.pluck(:value) }.from([]).to([15.2])) }
-    it { expect { req }.to(change { reservation.reload.payment }.from(nil)) }
+    it do
+      expect { req }.to change { ReservationPayment.all.pluck(:value) }.from([]).to([15.2])
+        .and(change { reservation.reload.payment }.from(nil))
+    end
 
     include_context "successful request POST /v1/admin/reservations/<id>/payment"
 
@@ -125,8 +110,10 @@ RSpec.describe "POST /v1/admin/reservations/<id>/payment" do
       end
     end
 
-    it { expect { req }.to(change { ReservationPayment.all.pluck(:value) }.from([]).to([15.2])) }
-    it { expect { req }.to(change { reservation.reload.payment }.from(nil)) }
+    it do
+      expect { req }.to change { ReservationPayment.all.pluck(:value) }.from([]).to([15.2])
+        .and(change { reservation.reload.payment }.from(nil))
+    end
 
     include_context "successful request POST /v1/admin/reservations/<id>/payment"
   end
@@ -139,10 +126,6 @@ RSpec.describe "POST /v1/admin/reservations/<id>/payment" do
     it do
       req
       expect(Nexi::HttpRequest.last.request_body.dig!("TCONTAB")).to eq("D")
-    end
-
-    it do
-      req
       expect(ReservationPayment.last.preorder_type).to eq("html_nexi_authorization")
     end
   end
@@ -155,10 +138,6 @@ RSpec.describe "POST /v1/admin/reservations/<id>/payment" do
     it do
       req
       expect(ReservationPayment.last.preorder_type).to eq("html_nexi_payment")
-    end
-
-    it do
-      req
       expect(Nexi::HttpRequest.last.request_body.dig!("TCONTAB")).to eq("C")
     end
   end

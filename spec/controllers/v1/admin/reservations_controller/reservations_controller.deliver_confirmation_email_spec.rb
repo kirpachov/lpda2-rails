@@ -56,10 +56,8 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           CreateMissingImages.run!
         end
 
-        it { expect { req }.to change { ActionMailer::Base.deliveries.count }.by(1) }
-
         it "is successful" do
-          req
+          expect { req }.to change { ActionMailer::Base.deliveries.count }.by(1)
           expect(parsed_response_body).not_to include(message: String)
           expect(response).to have_http_status(:ok)
         end
@@ -73,10 +71,12 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           let(:reservation) { create(:reservation, fullname: "Anne Marie") }
           let(:to) { ActionMailer::Base.deliveries.last.header[:to].unparsed_value }
 
-          it { expect { req }.to change { ActionMailer::Base.deliveries.count }.by(1) }
-          it { expect { req }.to change { Log::DeliveredEmail.count }.by(1) }
-          it { expect { req }.to change { Log::DeliveredEmail.where(record: reservation).count }.by(1) }
-          it { expect { req }.to change { Log::ImagePixel.count }.by(1) }
+          it do
+            expect { req }.to change { ActionMailer::Base.deliveries.count }.by(1)
+              .and(change { Log::DeliveredEmail.count }.by(1))
+              .and(change { Log::DeliveredEmail.where(record: reservation).count }.by(1))
+              .and(change { Log::ImagePixel.count }.by(1))
+          end
 
           it "is successful" do
             req
@@ -103,10 +103,8 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           let(:reservation) { create(:reservation, email: nil) }
           let(:to) { ActionMailer::Base.deliveries.last.header[:to].unparsed_value }
 
-          it { expect { req }.not_to(change { ActionMailer::Base.deliveries.count }) }
-
           it "is successful" do
-            req
+            expect { req }.to(not_change { ActionMailer::Base.deliveries.count })
             expect(parsed_response_body).to include(message: String, details: Hash)
             expect(response).to have_http_status(:bad_request)
           end

@@ -15,18 +15,22 @@ RSpec.describe GenerateImageVariants, type: :interaction do
 
       let(:image) { create(:image, :with_attached_image, :with_original) }
 
-      it { expect(image).to be_valid }
-      it { expect(image).to be_persisted }
-      it { is_expected.not_to be_valid }
-      it { expect(image.children).to be_empty }
+      it do
+        expect(image).to be_valid
+        expect(image).to be_persisted
+        expect(image.children).to be_empty
+        is_expected.not_to be_valid
+      end
 
       context "errors" do
         subject { described_class.run(image:).errors }
 
-        it { is_expected.to be_a(ActiveModel::Errors) }
-        it { is_expected.not_to be_empty }
-        it { is_expected.to include(:image) }
-        it { expect(subject[:image]).to include("must be original") }
+        it do
+          is_expected.to be_a(ActiveModel::Errors)
+          is_expected.not_to be_empty
+          is_expected.to include(:image)
+          expect(subject[:image]).to include("must be original")
+        end
       end
 
       context "after run" do
@@ -45,15 +49,19 @@ RSpec.describe GenerateImageVariants, type: :interaction do
 
       let(:image) { create(:image, :with_attached_image) }
 
-      it { expect(image).to be_valid }
-      it { expect(image).to be_persisted }
-      it { is_expected.to be_valid }
+      it do
+        expect(image).to be_valid
+        expect(image).to be_persisted
+        is_expected.to be_valid
+      end
 
       context "errors" do
         subject { described_class.run(image:).errors }
 
-        it { is_expected.to be_a(ActiveModel::Errors) }
-        it { is_expected.to be_empty }
+        it do
+          is_expected.to be_a(ActiveModel::Errors)
+          is_expected.to be_empty
+        end
       end
 
       context "after run" do
@@ -70,16 +78,20 @@ RSpec.describe GenerateImageVariants, type: :interaction do
 
       let(:image) { build(:image) }
 
-      it { expect(image).to be_valid }
-      it { expect(image).not_to be_persisted }
-      it { is_expected.not_to be_valid }
+      it do
+        expect(image).to be_valid
+        expect(image).not_to be_persisted
+        is_expected.not_to be_valid
+      end
 
       context "errors" do
         subject { described_class.run(image:).errors }
 
-        it { is_expected.to be_a(ActiveModel::Errors) }
-        it { is_expected.to include(:image) }
-        it { expect(subject[:image]).to include("must be persisted") }
+        it do
+          is_expected.to be_a(ActiveModel::Errors)
+          is_expected.to include(:image)
+          expect(subject[:image]).to include("must be persisted")
+        end
       end
     end
 
@@ -88,16 +100,20 @@ RSpec.describe GenerateImageVariants, type: :interaction do
 
       let(:image) { build(:image) }
 
-      it { expect(image).to be_valid }
-      it { expect(image).not_to be_persisted }
-      it { is_expected.not_to be_valid }
+      it do
+        expect(image).to be_valid
+        expect(image).not_to be_persisted
+        is_expected.not_to be_valid
+      end
 
       context "errors" do
         subject { described_class.run(image:).errors }
 
-        it { is_expected.to be_a(ActiveModel::Errors) }
-        it { is_expected.to include(:image) }
-        it { expect(subject[:image]).to include("must have an attached image") }
+        it do
+          is_expected.to be_a(ActiveModel::Errors)
+          is_expected.to include(:image)
+          expect(subject[:image]).to include("must have an attached image")
+        end
       end
     end
   end
@@ -107,16 +123,20 @@ RSpec.describe GenerateImageVariants, type: :interaction do
 
     let(:image) { create(:image, :with_attached_image) }
 
-    it { expect(image).to be_valid }
-    it { expect(image).to be_persisted }
-    it { is_expected.to be_valid }
-    it { expect(image.children).to be_empty }
+    it do
+      expect(image).to be_valid
+      expect(image).to be_persisted
+      expect(image.children).to be_empty
+      is_expected.to be_valid
+    end
 
     context "errors" do
       subject { described_class.run(image:).errors }
 
-      it { is_expected.to be_a(ActiveModel::Errors) }
-      it { is_expected.to be_empty }
+      it do
+        is_expected.to be_a(ActiveModel::Errors)
+        is_expected.to be_empty
+      end
     end
 
     context "after 1st run" do
@@ -144,8 +164,11 @@ RSpec.describe GenerateImageVariants, type: :interaction do
           subject { run }
 
           it { expect { subject }.not_to(change { image.children.count }) }
-          it { is_expected.to be_valid }
-          it { expect(subject.errors).to be_empty }
+
+          it do
+            is_expected.to be_valid
+            expect(subject.errors).to be_empty
+          end
         end
       end
     end

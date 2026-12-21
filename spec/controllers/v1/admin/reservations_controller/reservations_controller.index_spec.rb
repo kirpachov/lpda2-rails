@@ -30,8 +30,10 @@ RSpec.shared_context "V1::Admin::ReservationsController#index item structure" do
 end
 
 RSpec.shared_context "V1::Admin::ReservationsController#index successful response" do
-  it { expect(json).to include(items: Array, metadata: Hash) }
-  it { expect(response).to have_http_status(:ok) }
+  it do
+    expect(json).to include(items: Array, metadata: Hash)
+    expect(response).to have_http_status(:ok)
+  end
 
   context "response[:items][0]" do
     subject { parsed_response_body[:items][0] }
@@ -80,9 +82,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
         context "response" do
           subject { parsed_response_body }
 
-          it { is_expected.to be_a(Hash) }
-          it { is_expected.to include(items: Array, metadata: Hash) }
-          it { expect(parsed_response_body[:items].count).to eq 1 }
+          it do
+            is_expected.to be_a(Hash)
+            is_expected.to include(items: Array, metadata: Hash)
+            expect(parsed_response_body[:items].count).to eq 1
+          end
         end
 
         context "response[:items][0]" do
@@ -161,9 +165,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           it_behaves_like "V1::Admin::ReservationsController#index successful response"
 
-          it { expect(json[:items].pluck(:id)).to contain_exactly(reservation1.id) }
-          it { expect(json[:metadata][:total_count]).to eq(1) }
-          it { expect(json[:items].pluck(:payment).pluck(:external_id)).to all(eq(payment1.external_id)) }
+          it do
+            expect(json[:items].pluck(:id)).to contain_exactly(reservation1.id)
+            expect(json[:metadata][:total_count]).to eq(1)
+            expect(json[:items].pluck(:payment).pluck(:external_id)).to all(eq(payment1.external_id))
+          end
         end
 
         context "when filtering by payment_external_id: '<first-part>', will return reservations that have exactly that id" do
@@ -176,9 +182,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           it_behaves_like "V1::Admin::ReservationsController#index successful response"
 
-          it { expect(json[:items].pluck(:id)).to contain_exactly(reservation1.id, reservation2.id) }
-          it { expect(json[:metadata][:total_count]).to eq(2) }
-          it { expect(json[:items].pluck(:payment).pluck(:external_id)).to all(be_present) }
+          it do
+            expect(json[:items].pluck(:id)).to contain_exactly(reservation1.id, reservation2.id)
+            expect(json[:metadata][:total_count]).to eq(2)
+            expect(json[:items].pluck(:payment).pluck(:external_id)).to all(be_present)
+          end
         end
 
         context "when filtering by payment_external_id: <nil>: will return all reservations, no filters applied" do
@@ -218,8 +226,10 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           it_behaves_like "V1::Admin::ReservationsController#index successful response"
 
-          it { expect(json[:items].pluck(:id)).to contain_exactly(reservation_with_authorization.id) }
-          it { expect(json[:metadata][:total_count]).to eq(1) }
+          it do
+            expect(json[:items].pluck(:id)).to contain_exactly(reservation_with_authorization.id)
+            expect(json[:metadata][:total_count]).to eq(1)
+          end
 
           it {
             expect(json[:items].pluck(:payment).pluck(:preorder_type)).to all(eq("html_nexi_authorization"))
@@ -231,9 +241,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           it_behaves_like "V1::Admin::ReservationsController#index successful response"
 
-          it { expect(json[:items].pluck(:id)).to contain_exactly(reservation_with_payment.id) }
-          it { expect(json[:metadata][:total_count]).to eq(1) }
-          it { expect(json[:items].pluck(:payment).pluck(:preorder_type)).to all(eq("html_nexi_payment")) }
+          it do
+            expect(json[:items].pluck(:id)).to contain_exactly(reservation_with_payment.id)
+            expect(json[:metadata][:total_count]).to eq(1)
+            expect(json[:items].pluck(:payment).pluck(:preorder_type)).to all(eq("html_nexi_payment"))
+          end
         end
 
         context "when filtering by preorder_type: <nil>: will return all reservations, no filters applied" do
@@ -285,9 +297,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           it_behaves_like "V1::Admin::ReservationsController#index successful response"
 
-          it { expect(json[:items].pluck(:id)).to contain_exactly(reservation_todo.id) }
-          it { expect(json[:metadata][:total_count]).to eq(1) }
-          it { expect(json[:items].pluck(:payment).pluck(:status)).to all(eq("todo")) }
+          it do
+            expect(json[:items].pluck(:id)).to contain_exactly(reservation_todo.id)
+            expect(json[:metadata][:total_count]).to eq(1)
+            expect(json[:items].pluck(:payment).pluck(:status)).to all(eq("todo"))
+          end
         end
 
         context "when filtering by payment_status: 'todo,paid', will return reservations that have todo payment status" do
@@ -295,8 +309,10 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           it_behaves_like "V1::Admin::ReservationsController#index successful response"
 
-          it { expect(json[:items].pluck(:id)).to contain_exactly(reservation_todo.id, reservation_paid.id) }
-          it { expect(json[:metadata][:total_count]).to eq(2) }
+          it do
+            expect(json[:items].pluck(:id)).to contain_exactly(reservation_todo.id, reservation_paid.id)
+            expect(json[:metadata][:total_count]).to eq(2)
+          end
         end
 
         context "when filtering by payment_status: 'paid', will return reservations that have paid payment status" do
@@ -304,9 +320,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           it_behaves_like "V1::Admin::ReservationsController#index successful response"
 
-          it { expect(json[:items].pluck(:id)).to contain_exactly(reservation_paid.id) }
-          it { expect(json[:metadata][:total_count]).to eq(1) }
-          it { expect(json[:items].pluck(:payment).pluck(:status)).to all(eq("paid")) }
+          it do
+            expect(json[:items].pluck(:id)).to contain_exactly(reservation_paid.id)
+            expect(json[:metadata][:total_count]).to eq(1)
+            expect(json[:items].pluck(:payment).pluck(:status)).to all(eq("paid"))
+          end
         end
 
         context "when filtering by payment_status: 'authorized', will return reservations that have authorized payment status" do
@@ -314,9 +332,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           it_behaves_like "V1::Admin::ReservationsController#index successful response"
 
-          it { expect(json[:items].pluck(:id)).to contain_exactly(reservation_authorized.id) }
-          it { expect(json[:metadata][:total_count]).to eq(1) }
-          it { expect(json[:items].pluck(:payment).pluck(:status)).to all(eq("authorized")) }
+          it do
+            expect(json[:items].pluck(:id)).to contain_exactly(reservation_authorized.id)
+            expect(json[:metadata][:total_count]).to eq(1)
+            expect(json[:items].pluck(:payment).pluck(:status)).to all(eq("authorized"))
+          end
         end
 
         context "when filtering by payment_status: 'refunded', will return reservations that have refunded payment status" do
@@ -324,9 +344,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           it_behaves_like "V1::Admin::ReservationsController#index successful response"
 
-          it { expect(json[:items].pluck(:id)).to contain_exactly(reservation_refunded.id) }
-          it { expect(json[:metadata][:total_count]).to eq(1) }
-          it { expect(json[:items].pluck(:payment).pluck(:status)).to all(eq("refunded")) }
+          it do
+            expect(json[:items].pluck(:id)).to contain_exactly(reservation_refunded.id)
+            expect(json[:metadata][:total_count]).to eq(1)
+            expect(json[:items].pluck(:payment).pluck(:status)).to all(eq("refunded"))
+          end
         end
 
         context "when filtering by payment_status: <nil>: will return all reservations, no filters applied" do
@@ -361,8 +383,10 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
                                                                reservation_with_table_type_2.id)
           }
 
-          it { expect(json[:metadata][:total_count]).to eq(2) }
-          it { expect(json[:items].pluck(:table_type)).to all(be_present) }
+          it do
+            expect(json[:metadata][:total_count]).to eq(2)
+            expect(json[:items].pluck(:table_type)).to all(be_present)
+          end
         end
 
         context "when filtering by table_type: 'none', will return reservations without any table type" do
@@ -370,9 +394,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           it_behaves_like "V1::Admin::ReservationsController#index successful response"
 
-          it { expect(json[:items].pluck(:id)).to contain_exactly(res_without_table_type.id) }
-          it { expect(json[:metadata][:total_count]).to eq(1) }
-          it { expect(json[:items].pluck(:table_type)).to all(be_blank) }
+          it do
+            expect(json[:items].pluck(:id)).to contain_exactly(res_without_table_type.id)
+            expect(json[:metadata][:total_count]).to eq(1)
+            expect(json[:items].pluck(:table_type)).to all(be_blank)
+          end
         end
 
         context "when filtering by table_type: '<id-of-table-type>', will return reservations with that table type" do
@@ -380,9 +406,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           it_behaves_like "V1::Admin::ReservationsController#index successful response"
 
-          it { expect(json[:items].pluck(:id)).to contain_exactly(reservation_with_table_type.id) }
-          it { expect(json[:metadata][:total_count]).to eq(1) }
-          it { expect(json[:items].pluck(:table_type)).to all(be_present) }
+          it do
+            expect(json[:items].pluck(:id)).to contain_exactly(reservation_with_table_type.id)
+            expect(json[:metadata][:total_count]).to eq(1)
+            expect(json[:items].pluck(:table_type)).to all(be_present)
+          end
         end
 
         context "when filtering by table_type: '<id-of-table-type>,<id-of-second-table-type>', will return reservations with one of the provided table types associated" do
@@ -395,8 +423,10 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
                                                                reservation_with_table_type_2.id)
           }
 
-          it { expect(json[:metadata][:total_count]).to eq(2) }
-          it { expect(json[:items].pluck(:table_type)).to all(be_present) }
+          it do
+            expect(json[:metadata][:total_count]).to eq(2)
+            expect(json[:items].pluck(:table_type)).to all(be_present)
+          end
         end
 
         context "when filtering by table_type: '<id-of-table-type>,<id-some-other-number>', will return reservations with one of the provided table types associated" do
@@ -404,9 +434,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           it_behaves_like "V1::Admin::ReservationsController#index successful response"
 
-          it { expect(json[:items].pluck(:id)).to contain_exactly(reservation_with_table_type.id) }
-          it { expect(json[:metadata][:total_count]).to eq(1) }
-          it { expect(json[:items].pluck(:table_type)).to all(be_present) }
+          it do
+            expect(json[:items].pluck(:id)).to contain_exactly(reservation_with_table_type.id)
+            expect(json[:metadata][:total_count]).to eq(1)
+            expect(json[:items].pluck(:table_type)).to all(be_present)
+          end
         end
       end
 
@@ -417,10 +449,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           req
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(json).not_to include(message: String) }
-
-        it { expect(json[:items].first).to include(table_type: Hash) }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(json).not_to include(message: String)
+          expect(json[:items].first).to include(table_type: Hash)
+        end
 
         it {
           expect(json[:items].first[:table_type]).to include(name: String, description: String, id: Integer,
@@ -437,13 +470,14 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
             req
           end
 
-          it { expect(Reservation.count).to eq 2 }
-          it { expect(ReservationPayment.count).to eq 1 }
-
-          it { expect(response).to have_http_status(:ok) }
-          it { expect(json[:items].count).to eq 2 }
-          it { expect(json[:items].filter { |j| j.keys.include?("payment") }.filter(&:present?).count).to eq(1) }
-          it { expect(json[:items].filter { |j| j.keys.include?("payment") }.first).to be_present }
+          it do
+            expect(Reservation.count).to eq 2
+            expect(ReservationPayment.count).to eq 1
+            expect(response).to have_http_status(:ok)
+            expect(json[:items].count).to eq 2
+            expect(json[:items].filter { |j| j.keys.include?("payment") }.filter(&:present?).count).to eq(1)
+            expect(json[:items].filter { |j| j.keys.include?("payment") }.first).to be_present
+          end
 
           it do
             expect(json[:items].pluck(:payment).filter(&:present?)).to all(include(:external_id))
@@ -476,9 +510,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
             context "response" do
               subject { parsed_response_body }
 
-              it { is_expected.to be_a(Hash) }
-              it { is_expected.to include(items: Array, metadata: Hash) }
-              it { expect(parsed_response_body[:items].count).to eq 1 }
+              it do
+                is_expected.to be_a(Hash)
+                is_expected.to include(items: Array, metadata: Hash)
+                expect(parsed_response_body[:items].count).to eq 1
+              end
             end
 
             context "response[:items]" do
@@ -526,9 +562,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
         context "response" do
           subject { parsed_response_body }
 
-          it { is_expected.to be_a(Hash) }
-          it { is_expected.to include(items: Array, metadata: Hash) }
-          it { expect(parsed_response_body[:items].count).to eq 3 }
+          it do
+            is_expected.to be_a(Hash)
+            is_expected.to include(items: Array, metadata: Hash)
+            expect(parsed_response_body[:items].count).to eq 3
+          end
         end
 
         context "response[:items]" do
@@ -558,16 +596,20 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
         context "response" do
           subject { parsed_response_body }
 
-          it { is_expected.to be_a(Hash) }
-          it { is_expected.to include(items: Array, metadata: Hash) }
-          it { expect(parsed_response_body[:items].count).to eq 2 }
+          it do
+            is_expected.to be_a(Hash)
+            is_expected.to include(items: Array, metadata: Hash)
+            expect(parsed_response_body[:items].count).to eq 2
+          end
         end
 
         context "response[:items]" do
           subject { parsed_response_body[:items] }
 
-          it { is_expected.to all(include(status: "active").or(include(status: "noshow"))) }
-          it { expect(subject.count).to eq 2 }
+          it do
+            is_expected.to all(include(status: "active").or(include(status: "noshow")))
+            expect(subject.count).to eq 2
+          end
         end
       end
 
@@ -587,16 +629,20 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
         context "response" do
           subject { parsed_response_body }
 
-          it { is_expected.to be_a(Hash) }
-          it { is_expected.to include(items: Array, metadata: Hash) }
-          it { expect(parsed_response_body[:items].count).to eq 2 }
+          it do
+            is_expected.to be_a(Hash)
+            is_expected.to include(items: Array, metadata: Hash)
+            expect(parsed_response_body[:items].count).to eq 2
+          end
         end
 
         context "response[:items]" do
           subject { parsed_response_body[:items] }
 
-          it { is_expected.to all(include(status: "active").or(include(status: "noshow"))) }
-          it { expect(subject.count).to eq 2 }
+          it do
+            is_expected.to all(include(status: "active").or(include(status: "noshow")))
+            expect(subject.count).to eq 2
+          end
         end
       end
 
@@ -617,9 +663,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
         context "response" do
           subject { parsed_response_body }
 
-          it { is_expected.to be_a(Hash) }
-          it { is_expected.to include(items: Array, metadata: Hash) }
-          it { expect(parsed_response_body[:items].count).to eq 1 }
+          it do
+            is_expected.to be_a(Hash)
+            is_expected.to include(items: Array, metadata: Hash)
+            expect(parsed_response_body[:items].count).to eq 1
+          end
         end
 
         context "response[:items]" do
@@ -656,25 +704,31 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
         context "should filter by fullname" do
           let(:query) { reservations.sample.fullname.split(" ").sample }
 
-          it { is_expected.to have_http_status(:ok) }
-          it { expect(parsed_response_body[:items].count).to eq 1 }
-          it { expect(parsed_response_body[:items][0][:fullname]).to include(query) }
+          it do
+            is_expected.to have_http_status(:ok)
+            expect(parsed_response_body[:items].count).to eq 1
+            expect(parsed_response_body[:items][0][:fullname]).to include(query)
+          end
         end
 
         context "should filter by email" do
           let(:query) { reservations.sample.email.split("@").first }
 
-          it { is_expected.to have_http_status(:ok) }
-          it { expect(parsed_response_body[:items].count).to eq 1 }
-          it { expect(parsed_response_body[:items][0][:email]).to include(query) }
+          it do
+            is_expected.to have_http_status(:ok)
+            expect(parsed_response_body[:items].count).to eq 1
+            expect(parsed_response_body[:items][0][:email]).to include(query)
+          end
         end
 
         context "should filter by notes" do
           let(:query) { reservations.sample.notes.split(" ").sample }
 
-          it { is_expected.to have_http_status(:ok) }
-          it { expect(parsed_response_body[:items].count).to eq 1 }
-          it { expect(parsed_response_body[:items][0][:notes]).to include(query) }
+          it do
+            is_expected.to have_http_status(:ok)
+            expect(parsed_response_body[:items].count).to eq 1
+            expect(parsed_response_body[:items][0][:notes]).to include(query)
+          end
         end
       end
 
@@ -694,9 +748,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           before { req(today: true) }
 
-          it { is_expected.to have_http_status(:ok) }
-          it { expect(parsed_response_body[:items].count).to eq 1 }
-          it { expect(parsed_response_body[:items][0][:datetime].to_date).to eq Time.now.to_date }
+          it do
+            is_expected.to have_http_status(:ok)
+            expect(parsed_response_body[:items].count).to eq 1
+            expect(parsed_response_body[:items][0][:datetime].to_date).to eq Time.now.to_date
+          end
         end
 
         context "when filtering by today with {date: Date.today.to_date}" do
@@ -704,9 +760,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           before { req(date: Date.today.to_date) }
 
-          it { is_expected.to have_http_status(:ok) }
-          it { expect(parsed_response_body[:items].count).to eq 1 }
-          it { expect(parsed_response_body[:items][0][:datetime].to_date).to eq Time.now.to_date }
+          it do
+            is_expected.to have_http_status(:ok)
+            expect(parsed_response_body[:items].count).to eq 1
+            expect(parsed_response_body[:items][0][:datetime].to_date).to eq Time.now.to_date
+          end
         end
 
         context "when filtering by {date_from: 1.day.from_now.to_date}" do
@@ -714,8 +772,10 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           before { req(date_from: 1.day.from_now.to_date) }
 
-          it { is_expected.to have_http_status(:ok) }
-          it { expect(parsed_response_body[:items].count).to eq 1 }
+          it do
+            is_expected.to have_http_status(:ok)
+            expect(parsed_response_body[:items].count).to eq 1
+          end
 
           it {
             expect(parsed_response_body[:items].map do |item|
@@ -729,8 +789,10 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           before { req(date_from: 1.day.from_now.to_date, date_to: 1.day.from_now.to_date) }
 
-          it { is_expected.to have_http_status(:ok) }
-          it { expect(parsed_response_body[:items].count).to eq 1 }
+          it do
+            is_expected.to have_http_status(:ok)
+            expect(parsed_response_body[:items].count).to eq 1
+          end
 
           it {
             expect(parsed_response_body[:items].map do |item|
@@ -745,8 +807,10 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           before { req(date_from: 1.day.from_now.end_of_day.to_datetime.to_s, date_to: 1.day.from_now.to_date) }
 
-          it { is_expected.to have_http_status(:ok) }
-          it { expect(parsed_response_body[:items].count).to eq 1 }
+          it do
+            is_expected.to have_http_status(:ok)
+            expect(parsed_response_body[:items].count).to eq 1
+          end
 
           it {
             expect(parsed_response_body[:items].map do |item|
@@ -761,8 +825,10 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
           before { req(datetime_from: 1.day.from_now.end_of_day.to_datetime.to_s, datetime_to: 1.day.from_now.to_date) }
 
-          it { is_expected.to have_http_status(:ok) }
-          it { expect(parsed_response_body[:items].count).to eq 0 }
+          it do
+            is_expected.to have_http_status(:ok)
+            expect(parsed_response_body[:items].count).to eq 0
+          end
         end
       end
 
@@ -772,9 +838,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           req(order_by: "id")
         end
 
-        it { expect(parsed_response_body).to include(items: Array, metadata: Hash) }
-        it { expect(parsed_response_body[:items].length).to eq 2 }
-        it { expect(parsed_response_body.dig(:items, 0, :id)).to be < parsed_response_body.dig(:items, 1, :id) }
+        it do
+          expect(parsed_response_body).to include(items: Array, metadata: Hash)
+          expect(parsed_response_body[:items].length).to eq 2
+          expect(parsed_response_body.dig(:items, 0, :id)).to be < parsed_response_body.dig(:items, 1, :id)
+        end
       end
 
       context "when ordering with {order_by: { field: 'id' }}" do
@@ -783,9 +851,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           req(order_by: { field: "id" })
         end
 
-        it { expect(parsed_response_body).to include(items: Array, metadata: Hash) }
-        it { expect(parsed_response_body[:items].length).to eq 2 }
-        it { expect(parsed_response_body.dig(:items, 0, :id)).to be < parsed_response_body.dig(:items, 1, :id) }
+        it do
+          expect(parsed_response_body).to include(items: Array, metadata: Hash)
+          expect(parsed_response_body[:items].length).to eq 2
+          expect(parsed_response_body.dig(:items, 0, :id)).to be < parsed_response_body.dig(:items, 1, :id)
+        end
       end
 
       context "when ordering with {order_by: { attribute: 'id', direction: 'DESC' }}" do
@@ -794,9 +864,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           req(order_by: { attribute: "id", direction: "DESC" })
         end
 
-        it { expect(parsed_response_body).to include(items: Array, metadata: Hash) }
-        it { expect(parsed_response_body[:items].length).to eq 2 }
-        it { expect(parsed_response_body.dig(:items, 0, :id)).to be > parsed_response_body.dig(:items, 1, :id) }
+        it do
+          expect(parsed_response_body).to include(items: Array, metadata: Hash)
+          expect(parsed_response_body[:items].length).to eq 2
+          expect(parsed_response_body.dig(:items, 0, :id)).to be > parsed_response_body.dig(:items, 1, :id)
+        end
       end
 
       context 'when ordering with {order_by: { attribute: "datetime" }}' do
@@ -807,11 +879,13 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           req(order_by: { attribute: "datetime" })
         end
 
-        it { expect(parsed_response_body).to include(items: Array, metadata: Hash) }
-        it { expect(parsed_response_body[:items].length).to eq 3 }
-        it { expect(parsed_response_body.dig(:items, 0, :datetime)).to eq to_iso8601("2024-10-12 14:00") }
-        it { expect(parsed_response_body.dig(:items, 1, :datetime)).to eq to_iso8601("2024-10-12 19:00") }
-        it { expect(parsed_response_body.dig(:items, 2, :datetime)).to eq to_iso8601("2024-10-12 20:00") }
+        it do
+          expect(parsed_response_body).to include(items: Array, metadata: Hash)
+          expect(parsed_response_body[:items].length).to eq 3
+          expect(parsed_response_body.dig(:items, 0, :datetime)).to eq to_iso8601("2024-10-12 14:00")
+          expect(parsed_response_body.dig(:items, 1, :datetime)).to eq to_iso8601("2024-10-12 19:00")
+          expect(parsed_response_body.dig(:items, 2, :datetime)).to eq to_iso8601("2024-10-12 20:00")
+        end
       end
 
       context 'when ordering with {order_by: { attribute: "some_invalid_col" }}' do
@@ -820,9 +894,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           req(order_by: { attribute: "some_invalid_col" })
         end
 
-        it { expect(parsed_response_body).to include(items: Array, metadata: Hash) }
-        it { expect(parsed_response_body[:items].length).to eq 1 }
-        it { expect(response).to have_http_status(:ok) }
+        it do
+          expect(parsed_response_body).to include(items: Array, metadata: Hash)
+          expect(parsed_response_body[:items].length).to eq 1
+          expect(response).to have_http_status(:ok)
+        end
       end
 
       context 'when ordering with {order_by: "some_invalid_col" }' do
@@ -831,9 +907,11 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           req(order_by: "some_invalid_col")
         end
 
-        it { expect(parsed_response_body).to include(items: Array, metadata: Hash) }
-        it { expect(parsed_response_body[:items].length).to eq 1 }
-        it { expect(response).to have_http_status(:ok) }
+        it do
+          expect(parsed_response_body).to include(items: Array, metadata: Hash)
+          expect(parsed_response_body[:items].length).to eq 1
+          expect(response).to have_http_status(:ok)
+        end
       end
 
       context 'when ordering with {order_by: { attribute: "datetime", order: "DESC" }}' do
@@ -844,11 +922,13 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           req(order_by: { attribute: "datetime", order: "DESC" })
         end
 
-        it { expect(parsed_response_body).to include(items: Array, metadata: Hash) }
-        it { expect(parsed_response_body[:items].length).to eq 3 }
-        it { expect(parsed_response_body.dig(:items, 0, :datetime)).to eq to_iso8601("2024-10-12 20:00") }
-        it { expect(parsed_response_body.dig(:items, 1, :datetime)).to eq to_iso8601("2024-10-12 19:00") }
-        it { expect(parsed_response_body.dig(:items, 2, :datetime)).to eq to_iso8601("2024-10-12 14:00") }
+        it do
+          expect(parsed_response_body).to include(items: Array, metadata: Hash)
+          expect(parsed_response_body[:items].length).to eq 3
+          expect(parsed_response_body.dig(:items, 0, :datetime)).to eq to_iso8601("2024-10-12 20:00")
+          expect(parsed_response_body.dig(:items, 1, :datetime)).to eq to_iso8601("2024-10-12 19:00")
+          expect(parsed_response_body.dig(:items, 2, :datetime)).to eq to_iso8601("2024-10-12 14:00")
+        end
       end
 
       %w[order_by_attribute order_by_field].each do |order_by_field_name|
@@ -861,11 +941,13 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
               req(order_by_field_name => "datetime", order_by_order_name.to_sym => "DESC")
             end
 
-            it { expect(parsed_response_body).to include(items: Array, metadata: Hash) }
-            it { expect(parsed_response_body[:items].length).to eq 3 }
-            it { expect(parsed_response_body.dig(:items, 0, :datetime)).to eq to_iso8601("2024-10-12 20:00") }
-            it { expect(parsed_response_body.dig(:items, 1, :datetime)).to eq to_iso8601("2024-10-12 19:00") }
-            it { expect(parsed_response_body.dig(:items, 2, :datetime)).to eq to_iso8601("2024-10-12 14:00") }
+            it do
+              expect(parsed_response_body).to include(items: Array, metadata: Hash)
+              expect(parsed_response_body[:items].length).to eq 3
+              expect(parsed_response_body.dig(:items, 0, :datetime)).to eq to_iso8601("2024-10-12 20:00")
+              expect(parsed_response_body.dig(:items, 1, :datetime)).to eq to_iso8601("2024-10-12 19:00")
+              expect(parsed_response_body.dig(:items, 2, :datetime)).to eq to_iso8601("2024-10-12 14:00")
+            end
           end
         end
       end
@@ -899,11 +981,13 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           req(order_by: "datetime DESC")
         end
 
-        it { expect(parsed_response_body).to include(items: Array, metadata: Hash) }
-        it { expect(parsed_response_body[:items].length).to eq 3 }
-        it { expect(parsed_response_body.dig(:items, 0, :datetime)).to eq to_iso8601("2024-10-12 20:00") }
-        it { expect(parsed_response_body.dig(:items, 1, :datetime)).to eq to_iso8601("2024-10-12 19:00") }
-        it { expect(parsed_response_body.dig(:items, 2, :datetime)).to eq to_iso8601("2024-10-12 14:00") }
+        it do
+          expect(parsed_response_body).to include(items: Array, metadata: Hash)
+          expect(parsed_response_body[:items].length).to eq 3
+          expect(parsed_response_body.dig(:items, 0, :datetime)).to eq to_iso8601("2024-10-12 20:00")
+          expect(parsed_response_body.dig(:items, 1, :datetime)).to eq to_iso8601("2024-10-12 19:00")
+          expect(parsed_response_body.dig(:items, 2, :datetime)).to eq to_iso8601("2024-10-12 14:00")
+        end
       end
 
       [true, false].each do |create_first_before|
@@ -959,11 +1043,13 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           req(order_by: "datetime ASC")
         end
 
-        it { expect(parsed_response_body).to include(items: Array, metadata: Hash) }
-        it { expect(parsed_response_body[:items].length).to eq 3 }
-        it { expect(parsed_response_body.dig(:items, 0, :datetime)).to eq to_iso8601("2024-10-12 14:00") }
-        it { expect(parsed_response_body.dig(:items, 1, :datetime)).to eq to_iso8601("2024-10-12 19:00") }
-        it { expect(parsed_response_body.dig(:items, 2, :datetime)).to eq to_iso8601("2024-10-12 20:00") }
+        it do
+          expect(parsed_response_body).to include(items: Array, metadata: Hash)
+          expect(parsed_response_body[:items].length).to eq 3
+          expect(parsed_response_body.dig(:items, 0, :datetime)).to eq to_iso8601("2024-10-12 14:00")
+          expect(parsed_response_body.dig(:items, 1, :datetime)).to eq to_iso8601("2024-10-12 19:00")
+          expect(parsed_response_body.dig(:items, 2, :datetime)).to eq to_iso8601("2024-10-12 20:00")
+        end
       end
     end
   end

@@ -29,14 +29,16 @@ RSpec.shared_examples "successful request GET /v1/admin/preorder_reservation_gro
     expect(json).not_to include(message: String)
   end
 
-  it { expect(json[:item]).to include(id: Integer) }
-  it { expect(json[:item]).to include(:min_people) }
-  it { expect(json[:item]).to include(title: String) }
-  it { expect(json[:item]).to include(status: String) }
-  it { expect(json[:item]).to include(preorder_type: String) }
-  it { expect(json[:item]).to include(payment_value: Float) }
-  it { expect(json[:item]).to include(created_at: String) }
-  it { expect(json[:item]).to include(updated_at: String) }
+  it do
+    expect(json[:item]).to include(id: Integer)
+    expect(json[:item]).to include(:min_people)
+    expect(json[:item]).to include(title: String)
+    expect(json[:item]).to include(status: String)
+    expect(json[:item]).to include(preorder_type: String)
+    expect(json[:item]).to include(payment_value: Float)
+    expect(json[:item]).to include(created_at: String)
+    expect(json[:item]).to include(updated_at: String)
+  end
 end
 
 RSpec.describe "GET /v1/admin/preorder_reservation_groups/<id>" do
@@ -77,8 +79,10 @@ RSpec.describe "GET /v1/admin/preorder_reservation_groups/<id>" do
 
     it_behaves_like "successful request GET /v1/admin/preorder_reservation_groups/<id>"
 
-    it { expect(json).to include(item: Hash) }
-    it { expect(json[:item]).to include(min_people: nil) }
+    it do
+      expect(json).to include(item: Hash)
+      expect(json[:item]).to include(min_people: nil)
+    end
   end
 
   context "when group has min_people" do
@@ -88,7 +92,9 @@ RSpec.describe "GET /v1/admin/preorder_reservation_groups/<id>" do
     end
 
     it_behaves_like "successful request GET /v1/admin/preorder_reservation_groups/<id>"
-    it { expect(json).to include(item: Hash) }
-    it { expect(json[:item]).to include(min_people: 10) }
+    it do
+      expect(json).to include(item: Hash)
+      expect(json[:item]).to include(min_people: 10)
+    end
   end
 end

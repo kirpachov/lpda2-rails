@@ -21,10 +21,6 @@ RSpec.describe "GET /v1/admin/stats" do
     it do
       req
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end
@@ -34,9 +30,11 @@ RSpec.describe "GET /v1/admin/stats" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:bad_request) }
-    it { expect(json).to include(message: String) }
-    it { expect(json[:message].to_s.downcase).to include("someinvalidkey") }
+    it do
+      expect(response).to have_http_status(:bad_request)
+      expect(json).to include(message: String)
+      expect(json[:message].to_s.downcase).to include("someinvalidkey")
+    end
   end
 
   context "when not providing any key will return all." do
@@ -44,13 +42,12 @@ RSpec.describe "GET /v1/admin/stats" do
 
     before { req }
 
-    it { expect(response).to be_successful }
-
-    it { expect(json).to be_a(Hash) }
-
-    it { expect(json).not_to be_empty }
-
-    it { expect(json.keys.map(&:to_s)).to match_array(ALL_KEYS) }
+    it do
+      expect(response).to be_successful
+      expect(json).to be_a(Hash)
+      expect(json).not_to be_empty
+      expect(json.keys.map(&:to_s)).to match_array(ALL_KEYS)
+    end
   end
 
   context "when providing all keys" do
@@ -58,13 +55,12 @@ RSpec.describe "GET /v1/admin/stats" do
 
     before { req }
 
-    it { expect(response).to be_successful }
-
-    it { expect(json).to be_a(Hash) }
-
-    it { expect(json).not_to be_empty }
-
-    it { expect(json.keys.map(&:to_s)).to match_array(ALL_KEYS) }
+    it do
+      expect(response).to be_successful
+      expect(json).to be_a(Hash)
+      expect(json).not_to be_empty
+      expect(json.keys.map(&:to_s)).to match_array(ALL_KEYS)
+    end
   end
 
   context "when checking reservations-creation key" do
@@ -135,10 +131,11 @@ RSpec.describe "GET /v1/admin/stats" do
 
     before { req }
 
-    it { expect(response).to be_successful }
-
-    it { expect(json).to be_a(Hash) }
-    it { expect(json.keys).to match_array(keys) }
+    it do
+      expect(response).to be_successful
+      expect(json).to be_a(Hash)
+      expect(json.keys).to match_array(keys)
+    end
 
     context "when has two reservation at same datetime" do
       let(:datetime) { DateTime.parse("2021-01-01 10:00:00") }
@@ -152,11 +149,12 @@ RSpec.describe "GET /v1/admin/stats" do
         req
       end
 
-      it { expect(Reservation.count).to eq 2 }
-
-      it { expect(json["reservations-by-hour"]).to be_a(Hash) }
-      it { expect(json["reservations-by-hour"].keys).to contain_exactly("2021-01-01 10:00") }
-      it { expect(json["reservations-by-hour"]["2021-01-01 10:00"]).to eq(2) }
+      it do
+        expect(Reservation.count).to eq 2
+        expect(json["reservations-by-hour"]).to be_a(Hash)
+        expect(json["reservations-by-hour"].keys).to contain_exactly("2021-01-01 10:00")
+        expect(json["reservations-by-hour"]["2021-01-01 10:00"]).to eq(2)
+      end
     end
 
     context "when has two reservation at different datetime" do
@@ -172,12 +170,13 @@ RSpec.describe "GET /v1/admin/stats" do
         req
       end
 
-      it { expect(Reservation.count).to eq 2 }
-
-      it { expect(json["reservations-by-hour"]).to be_a(Hash) }
-      it { expect(json["reservations-by-hour"].keys).to contain_exactly("2021-01-01 10:00", "2021-01-01 11:00") }
-      it { expect(json["reservations-by-hour"]["2021-01-01 10:00"]).to eq(1) }
-      it { expect(json["reservations-by-hour"]["2021-01-01 11:00"]).to eq(1) }
+      it do
+        expect(Reservation.count).to eq 2
+        expect(json["reservations-by-hour"]).to be_a(Hash)
+        expect(json["reservations-by-hour"].keys).to contain_exactly("2021-01-01 10:00", "2021-01-01 11:00")
+        expect(json["reservations-by-hour"]["2021-01-01 10:00"]).to eq(1)
+        expect(json["reservations-by-hour"]["2021-01-01 11:00"]).to eq(1)
+      end
     end
 
     context "when filtering by date" do
@@ -206,12 +205,13 @@ RSpec.describe "GET /v1/admin/stats" do
         req
       end
 
-      it { expect(Reservation.count).to eq 3 }
-
-      it { expect(json["reservations-by-hour"]).to be_a(Hash) }
-      it { expect(json["reservations-by-hour"].keys).to contain_exactly("2021-01-01 10:00", "2021-01-01 11:00") }
-      it { expect(json["reservations-by-hour"]["2021-01-01 10:00"]).to eq(1) }
-      it { expect(json["reservations-by-hour"]["2021-01-01 11:00"]).to eq(1) }
+      it do
+        expect(Reservation.count).to eq 3
+        expect(json["reservations-by-hour"]).to be_a(Hash)
+        expect(json["reservations-by-hour"].keys).to contain_exactly("2021-01-01 10:00", "2021-01-01 11:00")
+        expect(json["reservations-by-hour"]["2021-01-01 10:00"]).to eq(1)
+        expect(json["reservations-by-hour"]["2021-01-01 11:00"]).to eq(1)
+      end
     end
   end
 
@@ -225,11 +225,12 @@ RSpec.describe "GET /v1/admin/stats" do
       req
     end
 
-    it { expect(Reservation.count).to eq 2 }
-
-    it { expect(json["reservations-by-hour"]).to be_a(Hash) }
-    it { expect(json["reservations-by-hour"].keys).to contain_exactly("2021-01-01 10:00") }
-    it { expect(json["reservations-by-hour"]["2021-01-01 10:00"]).to eq(11) }
+    it do
+      expect(Reservation.count).to eq 2
+      expect(json["reservations-by-hour"]).to be_a(Hash)
+      expect(json["reservations-by-hour"].keys).to contain_exactly("2021-01-01 10:00")
+      expect(json["reservations-by-hour"]["2021-01-01 10:00"]).to eq(11)
+    end
   end
 
   context "when checking reservations-count key" do

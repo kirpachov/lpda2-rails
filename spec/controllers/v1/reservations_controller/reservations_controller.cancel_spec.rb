@@ -10,17 +10,11 @@ RSpec.shared_examples "SUCCESSFUL V1::ReservationsController PATCH #cancel" do |
   end
 
   it do
-    req
+    expect { req }.to not_change(Reservation, :count)
+      .and(change { Reservation.cancelled.count }.by(1))
     expect(json).not_to include(:message)
-  end
-
-  it do
-    req
     expect(response).to have_http_status(:ok)
   end
-
-  it { expect { req }.not_to(change(Reservation, :count)) }
-  it { expect { req }.to(change { Reservation.cancelled.count }.by(1)) }
 end
 
 RSpec.describe V1::ReservationsController, type: :controller do
@@ -74,8 +68,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
         CreateMissingImages.run!
       end
 
-      it { expect { req }.to change { ActionMailer::Base.deliveries.count }.by(1) }
-      it { expect { req }.to change { Log::DeliveredEmail.count }.by(1) }
+      it do
+        expect { req }.to change { ActionMailer::Base.deliveries.count }.by(1)
+          .and(change { Log::DeliveredEmail.count }.by(1))
+      end
 
       %w[
         paid
@@ -89,11 +85,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
 
           it  { expect { req }.not_to(change { ReservationPayment.count }) }
           it  { expect { req }.not_to(change { Reservation.count }) }
-          it { expect { req }.to change { ActionMailer::Base.deliveries.count }.by(1) }
-          it { expect { req }.to change { Log::DeliveredEmail.count }.by(1) }
 
           it do
-            req
+            expect { req }.to change { ActionMailer::Base.deliveries.count }.by(1)
+              .and(change { Log::DeliveredEmail.count }.by(1))
             expect(response).to have_http_status(:ok)
           end
 
@@ -117,8 +112,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
                                        preorder_type: %w[stripe_authorization stripe_payment].sample)
         end
 
-        it { expect { req }.not_to(change { reservation.reload.payment.as_json }) }
-        it { expect { req }.to(change { reservation.reload.status }.to("cancelled")) }
+        it do
+          expect { req }.to not_change { reservation.reload.payment.as_json }
+            .and(change { reservation.reload.status }.to("cancelled"))
+        end
       end
 
       context "when reservation payment has status 'paid' and is a 'stripe_payment'" do
@@ -141,12 +138,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
         it  { expect { req }.not_to(change { Reservation.count }) }
 
         it do
-          req
+          expect { req }.to change { reservation.reload.status }.to("cancelled")
+            .and(change { reservation.payment.reload.status }.to("refunded"))
           expect(response).to have_http_status(:ok)
         end
-
-        it { expect { req }.to change { reservation.reload.status }.to("cancelled") }
-        it { expect { req }.to change { reservation.payment.reload.status }.to("refunded") }
       end
 
       %w[
@@ -162,12 +157,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
           it  { expect { req }.not_to(change { Reservation.count }) }
 
           it do
-            req
+            expect { req }.to change { reservation.reload.status }.to("cancelled")
+              .and(not_change { reservation.payment.reload.status })
             expect(response).to have_http_status(:ok)
           end
-
-          it { expect { req }.to change { reservation.reload.status }.to("cancelled") }
-          it { expect { req }.not_to(change { reservation.payment.reload.status }) }
         end
       end
 
@@ -180,11 +173,9 @@ RSpec.describe V1::ReservationsController, type: :controller do
         it  { expect { req }.not_to(change { Reservation.count }) }
 
         it do
-          req
+          expect { req }.to change { reservation.reload.status }.to("cancelled")
           expect(response).to have_http_status(:ok)
         end
-
-        it { expect { req }.to change { reservation.reload.status }.to("cancelled") }
       end
     end
 
@@ -209,10 +200,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
         end
       end
 
-      it { expect { doit }.to change { reservation.reload.status }.to("cancelled") }
-
       it do
-        doit
+        expect { doit }.to change { reservation.reload.status }.to("cancelled")
         expect(json).not_to include(:message)
         expect(response).to have_http_status(:ok)
       end
@@ -252,11 +241,9 @@ RSpec.describe V1::ReservationsController, type: :controller do
             end
 
             it do
-              req
+              expect { req }.to(not_change { reservation.reload.status })
               expect(response).to have_http_status(:unprocessable_entity)
             end
-
-            it { expect { req }.not_to(change { reservation.reload.status }) }
           end
         end
 
@@ -283,23 +270,19 @@ RSpec.describe V1::ReservationsController, type: :controller do
             end
 
             it do
-              req
+              expect { req }.to change { reservation.reload.status }.to("cancelled")
               expect(json).not_to include(:message)
               expect(response).to have_http_status(:ok)
             end
-
-            it { expect { req }.to(change { reservation.reload.status }.to("cancelled")) }
 
             context "when reservation has no payment, should update status to cancelled" do
               before { reservation.payment.destroy }
 
               it do
-                req
+                expect { req }.to change { reservation.reload.status }.to("cancelled")
                 expect(json).not_to include(:message)
                 expect(response).to have_http_status(:ok)
               end
-
-              it { expect { req }.to(change { reservation.reload.status }.to("cancelled")) }
             end
 
             %w[paid todo refunded authorized].each do |pstatus|
@@ -307,12 +290,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
                 before { reservation.payment.update!(status: pstatus) }
 
                 it do
-                  req
+                  expect { req }.to change { reservation.reload.status }.to("cancelled")
                   expect(json).not_to include(:message)
                   expect(response).to have_http_status(:ok)
                 end
-
-                it { expect { req }.to(change { reservation.reload.status }.to("cancelled")) }
               end
             end
           end
@@ -323,12 +304,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
     context "basic" do
       context "should cancel a reservation" do
         it do
-          req
+          expect { req }.to change { reservation.reload.status }.to("cancelled")
           expect(parsed_response_body).to include(item: Hash)
           expect(response).to have_http_status(:ok)
         end
-
-        it { expect { req }.to change { reservation.reload.status }.to("cancelled") }
       end
 
       context "if secret is not provided" do
@@ -360,8 +339,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
           allow_any_instance_of(Reservation).to receive(:errors).and_return(errors)
         end
 
-        it { expect { req }.not_to(change { Reservation.cancelled.count }) }
-        it { expect { req }.not_to(change { reservation.reload.status }) }
+        it do
+          expect { req }.to not_change { Reservation.cancelled.count }
+            .and(not_change { reservation.reload.status })
+        end
 
         it "renders errors" do
           req

@@ -4,35 +4,19 @@ require "rails_helper"
 
 RSpec.shared_examples "failed request /v1/admin/table_types" do
   it do
-    req
+    expect { req }.to not_change(TableType, :count)
     expect(response).not_to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(response).not_to have_http_status(:internal_server_error)
-  end
-
-  it do
-    req
     expect(json).to include(message: String)
   end
-
-  it { expect { req }.not_to(change(TableType, :count)) }
 end
 
 RSpec.shared_examples "successful request /v1/admin/table_types" do
   it do
-    req
+    expect { req }.to change(TableType, :count)
     expect(response).to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(json).not_to include(message: String)
   end
-
-  it { expect { req }.to(change(TableType, :count)) }
 end
 
 RSpec.describe "POST /v1/admin/table_types" do
@@ -78,11 +62,9 @@ RSpec.describe "POST /v1/admin/table_types" do
                         }.by(1)
     }
 
-    it { expect { req }.to change { TableType.where(default_price: default_params[:default_price]).count }.by(1) }
-    it { expect { req }.to change { TableType.where(notes: default_params[:notes]).count }.by(1) }
-
     it do
-      req
+      expect { req }.to change { TableType.where(default_price: default_params[:default_price]).count }.by(1)
+        .and(change { TableType.where(notes: default_params[:notes]).count }.by(1))
       expect(TableType.last.name).to eq("Luxury 1")
       expect(TableType.last.description).to eq("Super luxe table")
     end

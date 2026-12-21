@@ -57,8 +57,10 @@ RSpec.describe V1::Admin::ReservationTagsController, type: :controller do
 
         before { req }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { is_expected.to include(items: Array, metadata: Hash) }
+        it do
+          expect(response).to have_http_status(:ok)
+          is_expected.to include(items: Array, metadata: Hash)
+        end
       end
 
       context "[:items].sample" do
@@ -175,8 +177,10 @@ RSpec.describe V1::Admin::ReservationTagsController, type: :controller do
 
           before { req(params) }
 
-          it { is_expected.to have_http_status(:unprocessable_entity) }
-          it { expect(parsed_response_body).to include(details: Hash, message: String) }
+          it do
+            is_expected.to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body).to include(details: Hash, message: String)
+          end
         end
       end
 
@@ -190,8 +194,10 @@ RSpec.describe V1::Admin::ReservationTagsController, type: :controller do
 
           before { req(params) }
 
-          it { is_expected.to have_http_status(:unprocessable_entity) }
-          it { expect(parsed_response_body).to include(details: Hash, message: String) }
+          it do
+            is_expected.to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body).to include(details: Hash, message: String)
+          end
         end
       end
 
@@ -205,8 +211,10 @@ RSpec.describe V1::Admin::ReservationTagsController, type: :controller do
 
           before { req(params) }
 
-          it { is_expected.to have_http_status(:unprocessable_entity) }
-          it { expect(parsed_response_body).to include(details: Hash, message: String) }
+          it do
+            is_expected.to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body).to include(details: Hash, message: String)
+          end
         end
       end
 

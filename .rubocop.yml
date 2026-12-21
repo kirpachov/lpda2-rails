@@ -36,3 +36,8 @@ RSpec/MultipleMemoizedHelpers:
 
 RSpec/ContextWording:
   Enabled: false
+
+# Examples group multiple expectations on purpose (to avoid repeating the same setup/request),
+# and `aggregate_failures` is enabled for every example in spec/rails_helper.rb.
+RSpec/MultipleExpectations:
+  Enabled: false

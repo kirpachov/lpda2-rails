@@ -10,29 +10,12 @@ require "rails_helper"
 RSpec.shared_examples "SUCCESSFUL V1::ReservationsController POST #create" do |options = {}|
   it do
     allow(ReservationsChannel).to receive(:notify_creation).and_call_original
-    req
+
+    expect { req }.to change(Reservation, :count).by(1)
     expect(ReservationsChannel).to have_received(:notify_creation).once
-  end
-
-  it do
-    req
     expect(json).not_to include(:message)
-  end
-
-  it do
-    req
     expect(response).to have_http_status(:ok)
-  end
-
-  it { expect { req }.to(change(Reservation, :count).by(1)) }
-
-  it do
-    req
     expect(response.cookies["reservation_created"]).to eq(Reservation.last.secret)
-  end
-
-  it do
-    req
     expect(response.cookies[Reservation::PUBLIC_CREATE_COOKIE]).to eq(Reservation.last.secret)
   end
 
@@ -47,26 +30,34 @@ RSpec.shared_examples "SUCCESSFUL V1::ReservationsController POST #create" do |o
   end
 
   if options[:payment]
-    it { expect { req }.to(change(ReservationPayment, :count).by(1)) }
-    it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
+    it do
+      expect { req }.to change(ReservationPayment, :count).by(1)
+        .and(change { Nexi::HttpRequest.count }.by(1))
+    end
 
     if options[:payment].is_a?(Hash)
       if options[:payment][:deferred] == true
-        it { expect { req }.to(change { Nexi::HttpRequest.where("request_body->>'TCONTAB' = 'D'").count }.by(1)) }
-        it { expect { req }.to(change { ReservationPayment.deferred.count }.by(1)) }
+        it do
+          expect { req }.to change { Nexi::HttpRequest.where("request_body->>'TCONTAB' = 'D'").count }.by(1)
+            .and(change { ReservationPayment.deferred.count }.by(1))
+        end
       end
 
       if options[:payment][:deferred] == false
-        it { expect { req }.to(change { Nexi::HttpRequest.where("request_body->>'TCONTAB' = 'C'").count }.by(1)) }
-        it { expect { req }.to(change { ReservationPayment.not_deferred.count }.by(1)) }
-        it { expect { req }.to(change { ReservationPayment.todo.not_deferred.count }.by(1)) }
+        it do
+          expect { req }.to change { Nexi::HttpRequest.where("request_body->>'TCONTAB' = 'C'").count }.by(1)
+            .and(change { ReservationPayment.not_deferred.count }.by(1))
+            .and(change { ReservationPayment.todo.not_deferred.count }.by(1))
+        end
       end
     end
   end
 
   if options[:payment] == false
-    it { expect { req }.not_to(change(ReservationPayment, :count)) }
-    it { expect { req }.not_to(change(Nexi::HttpRequest, :count)) }
+    it do
+      expect { req }.to not_change(ReservationPayment, :count)
+        .and(not_change(Nexi::HttpRequest, :count))
+    end
   end
 end
 
@@ -135,8 +126,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context do
         before { req }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(json).to include(item: Hash) }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(json).to include(item: Hash)
+        end
       end
     end
 
@@ -149,8 +142,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context do
         before { req }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(json).to include(item: Hash) }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(json).to include(item: Hash)
+        end
       end
     end
 
@@ -163,8 +158,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context do
         before { req }
 
-        it { expect(response).to have_http_status(:unprocessable_entity) }
-        it { expect(json).to include(message: String) }
+        it do
+          expect(response).to have_http_status(:unprocessable_entity)
+          expect(json).to include(message: String)
+        end
       end
     end
 
@@ -207,15 +204,9 @@ RSpec.describe V1::ReservationsController, type: :controller do
       end
 
       context "when reserving for today" do
-        it { expect { doit }.to(change { Reservation.count }) }
-
         it do
-          doit
+          expect { doit }.to(change { Reservation.count })
           expect(response).to have_http_status(:ok)
-        end
-
-        it do
-          doit
           expect(json).not_to include(message: String)
         end
       end
@@ -224,15 +215,9 @@ RSpec.describe V1::ReservationsController, type: :controller do
         context "when reserving for #{days} days in advance, is allowed" do
           let(:date) { Time.zone.now + days.days }
 
-          it { expect { doit }.to(change { Reservation.count }) }
-
           it do
-            doit
+            expect { doit }.to(change { Reservation.count })
             expect(response).to have_http_status(:ok)
-          end
-
-          it do
-            doit
             expect(json).not_to include(message: String)
           end
         end
@@ -242,15 +227,9 @@ RSpec.describe V1::ReservationsController, type: :controller do
         context "when reserving for #{days} days in advance, is not allowed." do
           let(:date) { Time.zone.now + days.days }
 
-          it { expect { doit }.not_to(change { Reservation.count }) }
-
           it do
-            doit
+            expect { doit }.to(not_change { Reservation.count })
             expect(response).to have_http_status(:unprocessable_entity)
-          end
-
-          it do
-            doit
             expect(json).to include(message: /uture/)
           end
         end
@@ -279,20 +258,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when trying to create a reservation for same time" do
         let(:time) { "12:00" }
 
-        it { expect { doit }.not_to change(Reservation, :count) }
-
         it do
-          doit
+          expect { doit }.to not_change(Reservation, :count)
           expect(response).to have_http_status(:unprocessable_entity)
-        end
-
-        it do
-          doit
           expect(json).to include(message: /atetime/)
-        end
-
-        it do
-          doit
           expect(json.dig("details", "datetime")).to be_present
         end
       end
@@ -300,15 +269,9 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when trying to create a reservation for a valid time" do
         let(:time) { "15:00" }
 
-        it { expect { doit }.to change(Reservation, :count).by(1) }
-
         it do
-          doit
+          expect { doit }.to change(Reservation, :count).by(1)
           expect(response).to have_http_status(:ok)
-        end
-
-        it do
-          doit
           expect(json).not_to include(message: String)
         end
       end
@@ -322,15 +285,9 @@ RSpec.describe V1::ReservationsController, type: :controller do
         end
       end
 
-      it { expect { req }.not_to change(Reservation, :count) }
-
       it do
-        req
+        expect { req }.to not_change(Reservation, :count)
         expect(response).to have_http_status(:unprocessable_entity)
-      end
-
-      it do
-        req
         expect(json).to include(message: String)
         expect(json[:message]).to include(holiday.message)
       end
@@ -348,15 +305,9 @@ RSpec.describe V1::ReservationsController, type: :controller do
         end
       end
 
-      it { expect { req }.not_to change(Reservation, :count) }
-
       it do
-        req
+        expect { req }.to not_change(Reservation, :count)
         expect(response).to have_http_status(:unprocessable_entity)
-      end
-
-      it do
-        req
         expect(json).to include(message: String)
         expect(json[:message]).to include(holiday.message)
       end
@@ -374,10 +325,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
         end
       end
 
-      it { expect { req }.to change(Reservation, :count) }
-
       it do
-        req
+        expect { req }.to change(Reservation, :count)
         expect(json).not_to include(message: String)
         expect(response).to have_http_status(:ok)
       end
@@ -389,10 +338,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
         context "when time is #{valid_time}" do
           let(:datetime) { "#{date.strftime("%Y-%m-%d")} #{valid_time}" }
 
-          it { expect { req }.to change(Reservation, :count) }
-
           it do
-            req
+            expect { req }.to change(Reservation, :count)
             expect(json).not_to include(message: String)
             expect(response).to have_http_status(:ok)
           end
@@ -412,10 +359,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
         end
       end
 
-      it { expect { req }.to change(Reservation, :count) }
-
       it do
-        req
+        expect { req }.to change(Reservation, :count)
         expect(json).not_to include(message: String)
         expect(response).to have_http_status(:ok)
       end
@@ -424,10 +369,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
     context "when lang is blank" do
       let(:lang) { nil }
 
-      it { expect { req }.not_to(change { Reservation.count }) }
-
       it do
-        req
+        expect { req }.to(not_change { Reservation.count })
         expect(json).to include(message: /ang/) # lang may have 'l' capitalized
         expect(response).to have_http_status(:unprocessable_entity)
       end
@@ -437,11 +380,9 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when lang is #{mylang.inspect}, should assign lang to reservation" do
         let(:lang) { mylang }
 
-        it { expect { req }.to(change { Reservation.count }.by(1)) }
-        it { expect { req }.to(change { Reservation.where(lang: mylang).count }.by(1)) }
-
         it do
-          req
+          expect { req }.to change { Reservation.count }.by(1)
+            .and(change { Reservation.where(lang: mylang).count }.by(1))
           expect(json).not_to include(message: String)
           expect(response).to have_http_status(:ok)
         end
@@ -452,10 +393,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when lang is #{invalid_lang.inspect}, should not create reservation" do
         let(:lang) { invalid_lang }
 
-        it { expect { req }.not_to(change { Reservation.count }) }
-
         it do
-          req
+          expect { req }.to(not_change { Reservation.count })
           expect(json).to include(message: /ang/)
           expect(response).to have_http_status(:unprocessable_entity)
         end
@@ -470,10 +409,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when first_name is #{special_name.inspect}" do
         let(:first_name) { special_name }
 
-        it { expect { req }.to change { Reservation.count }.by(1) }
-
         it do
-          req
+          expect { req }.to change { Reservation.count }.by(1)
           expect(json).not_to include(message: String)
           expect(response).to have_http_status(:ok)
           expect(Reservation.last.fullname).to include(special_name.delete("'"))
@@ -483,10 +420,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when last_name is #{special_name.inspect}" do
         let(:last_name) { special_name }
 
-        it { expect { req }.to change { Reservation.count }.by(1) }
-
         it do
-          req
+          expect { req }.to change { Reservation.count }.by(1)
           expect(json).not_to include(message: String)
           expect(response).to have_http_status(:ok)
           expect(Reservation.last.fullname).to include(special_name.delete("'"))
@@ -507,10 +442,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when first_name is #{special_name.inspect}" do
         let(:first_name) { special_name }
 
-        it { expect { req }.to change { Reservation.count }.by(1) }
-
         it do
-          req
+          expect { req }.to change { Reservation.count }.by(1)
           expect(json).not_to include(message: String)
           expect(response).to have_http_status(:ok)
           expect(Reservation.last.fullname).to include(special_name)
@@ -520,10 +453,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when last_name is #{special_name.inspect}" do
         let(:last_name) { special_name }
 
-        it { expect { req }.to change { Reservation.count }.by(1) }
-
         it do
-          req
+          expect { req }.to change { Reservation.count }.by(1)
           expect(json).not_to include(message: String)
           expect(response).to have_http_status(:ok)
           expect(Reservation.last.fullname).to include(special_name)
@@ -542,19 +473,22 @@ RSpec.describe V1::ReservationsController, type: :controller do
         stub_stripe_backend
       end
 
-      it { expect { req }.to(change { Reservation.count }.by(1)) }
-      it { expect { req }.to(change { ReservationPayment.count }.by(1)) }
-      it { expect { req }.not_to(change { Nexi::HttpRequest.count }) }
-      it { expect { req }.to(change { Log::StripeEvent.count }.by(1)) }
-      it { expect { req }.to(change { Log::StripeEvent.where(http_status: 200).count }.by(1)) }
+      it do
+        expect { req }.to change { Reservation.count }.by(1)
+          .and(change { ReservationPayment.count }.by(1))
+          .and(not_change { Nexi::HttpRequest.count })
+          .and(change { Log::StripeEvent.count }.by(1))
+          .and(change { Log::StripeEvent.where(http_status: 200).count }.by(1))
+      end
 
       context "when checking after response" do
         before { req }
 
-        it { expect(json).not_to include(:message) }
-        it { expect(response).to be_successful }
-
-        it { expect(ReservationPayment.last.hpp_url).to be_present.and(include("https://checkout.stripe.com")) }
+        it do
+          expect(json).not_to include(:message)
+          expect(response).to be_successful
+          expect(ReservationPayment.last.hpp_url).to be_present.and(include("https://checkout.stripe.com"))
+        end
 
         it "local ReservationPayment.external_id should be stripe's id" do
           expect(
@@ -598,13 +532,11 @@ RSpec.describe V1::ReservationsController, type: :controller do
           expect(ExceptionNotifier).to have_received(:notify_exception).once
         end
 
-        it { expect { req }.not_to(change { Reservation.count }) }
-        it { expect { req }.not_to(change { ReservationPayment.count }) }
-        it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
-        it { expect { req }.to(change { Nexi::HttpRequest.where(http_code: 200).count }.by(1)) }
-
         it do
-          req
+          expect { req }.to not_change { Reservation.count }
+            .and(not_change { ReservationPayment.count })
+            .and(change { Nexi::HttpRequest.count }.by(1))
+            .and(change { Nexi::HttpRequest.where(http_code: 200).count }.by(1))
           expect(json).to include(:message)
           expect(response).to have_http_status(:unprocessable_entity)
         end
@@ -639,13 +571,11 @@ RSpec.describe V1::ReservationsController, type: :controller do
           expect(ExceptionNotifier).to have_received(:notify_exception).once
         end
 
-        it { expect { req }.not_to(change { Reservation.count }) }
-        it { expect { req }.not_to(change { ReservationPayment.count }) }
-        it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
-        it { expect { req }.to(change { Nexi::HttpRequest.where(http_code: 200).count }.by(1)) }
-
         it do
-          req
+          expect { req }.to not_change { Reservation.count }
+            .and(not_change { ReservationPayment.count })
+            .and(change { Nexi::HttpRequest.count }.by(1))
+            .and(change { Nexi::HttpRequest.where(http_code: 200).count }.by(1))
           expect(json).to include(:message)
           expect(response).to have_http_status(:unprocessable_entity)
         end
@@ -677,9 +607,11 @@ RSpec.describe V1::ReservationsController, type: :controller do
           group
         end
 
-        it { expect { req }.not_to(change { Reservation.count }) }
-        it { expect { req }.not_to(change { ReservationPayment.count }) }
-        it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
+        it do
+          expect { req }.to not_change { Reservation.count }
+            .and(not_change { ReservationPayment.count })
+            .and(change { Nexi::HttpRequest.count }.by(1))
+        end
 
         it do
           allow(ExceptionNotifier).to receive(:notify_exception).and_call_original
@@ -690,10 +622,6 @@ RSpec.describe V1::ReservationsController, type: :controller do
         it do
           req
           expect(json).to include(:message)
-        end
-
-        it do
-          req
           expect(response).to have_http_status(:unprocessable_entity)
         end
       end
@@ -724,11 +652,9 @@ RSpec.describe V1::ReservationsController, type: :controller do
           let(:adults) { [2, 3, 4, 5].sample }
           let(:children) { 0 }
 
-          it { expect { req }.to(change { Reservation.count }) }
-          it { expect { req }.not_to(change { ReservationPayment.count }) }
-
           it do
-            req
+            expect { req }.to change { Reservation.count }
+              .and(not_change { ReservationPayment.count })
             expect(json).not_to include(message: String)
             expect(response).to have_http_status(:ok)
           end
@@ -738,11 +664,9 @@ RSpec.describe V1::ReservationsController, type: :controller do
           let(:adults) { [6, 7, 8].sample }
           let(:children) { 0 }
 
-          it { expect { req }.to(change { Reservation.count }) }
-          it { expect { req }.to(change { ReservationPayment.count }) }
-
           it do
-            req
+            expect { req }.to change { Reservation.count }
+              .and(change { ReservationPayment.count })
             expect(json).not_to include(message: String)
             expect(response).to have_http_status(:ok)
           end
@@ -758,13 +682,11 @@ RSpec.describe V1::ReservationsController, type: :controller do
 
         before { group }
 
-        it { expect { req }.to(change { Reservation.count }.by(1)) }
-        it { expect { req }.to(change { ReservationPayment.all.pluck(:value) }.to([group.payment_value * 2])) }
-        it { expect { req }.to(change { ReservationPayment.count }.by(1)) }
-        it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
-
         it do
-          req
+          expect { req }.to change { Reservation.count }.by(1)
+            .and(change { ReservationPayment.all.pluck(:value) }.to([group.payment_value * 2]))
+            .and(change { ReservationPayment.count }.by(1))
+            .and(change { Nexi::HttpRequest.count }.by(1))
           expect(Nexi::HttpRequest.last.request_body.dig!("TCONTAB")).to eq("D")
         end
       end
@@ -778,13 +700,11 @@ RSpec.describe V1::ReservationsController, type: :controller do
 
         before { group }
 
-        it { expect { req }.to(change { ReservationPayment.all.pluck(:value) }.to([group.payment_value * 2])) }
-        it { expect { req }.to(change { Reservation.count }.by(1)) }
-        it { expect { req }.to(change { ReservationPayment.count }.by(1)) }
-        it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
-
         it do
-          req
+          expect { req }.to change { ReservationPayment.all.pluck(:value) }.to([group.payment_value * 2])
+            .and(change { Reservation.count }.by(1))
+            .and(change { ReservationPayment.count }.by(1))
+            .and(change { Nexi::HttpRequest.count }.by(1))
           expect(Nexi::HttpRequest.last.request_body.dig!("TCONTAB")).to eq("C")
         end
       end
@@ -801,10 +721,12 @@ RSpec.describe V1::ReservationsController, type: :controller do
           group
         end
 
-        it { expect { req }.to(change { ReservationPayment.all.pluck(:value) }.to([group.payment_value * adults])) }
-        it { expect { req }.to(change { Reservation.count }.by(1)) }
-        it { expect { req }.to(change { ReservationPayment.count }.by(1)) }
-        it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
+        it do
+          expect { req }.to change { ReservationPayment.all.pluck(:value) }.to([group.payment_value * adults])
+            .and(change { Reservation.count }.by(1))
+            .and(change { ReservationPayment.count }.by(1))
+            .and(change { Nexi::HttpRequest.count }.by(1))
+        end
 
         it do
           allow(DeliverFirstConfirmationEmailJob).to receive(:perform_in).and_call_original
@@ -840,10 +762,6 @@ RSpec.describe V1::ReservationsController, type: :controller do
           expect(Nexi::HttpRequest.last.request_body.dig!("urlpost")).to start_with("http")
           expect(Nexi::HttpRequest.last.request_body.dig!("urlpost")).to include("/v1/nexi/receive_order_outcome")
           expect(Nexi::HttpRequest.last.request_body.dig!("urlpost")).to eq(Rails.application.routes.url_helpers.nexi_receive_order_outcome_url)
-        end
-
-        it do
-          req
           expect(json).to include(item: Hash)
           expect(response).to have_http_status(:ok)
         end
@@ -855,27 +773,16 @@ RSpec.describe V1::ReservationsController, type: :controller do
           context "when lang is #{scenario[:lang].inspect}" do
             let(:lang) { scenario[:lang] }
 
-            it { expect { req }.to(change { Reservation.count }.by(1)) }
-            it { expect { req }.to(change { Reservation.where(lang: scenario[:lang]).count }.by(1)) }
-
-            it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
-
             it do
-              req
+              expect { req }.to change { Reservation.count }.by(1)
+                .and(change { Reservation.where(lang: scenario[:lang]).count }.by(1))
+                .and(change { Nexi::HttpRequest.count }.by(1))
               expect(json).to include(item: Hash)
               expect(response).to have_http_status(:ok)
-            end
-
-            it do
-              req
               expect(Nexi::HttpRequest.last.request_body.dig!("url_back")).to include("/#{Reservation.last.lang}/#")
               expect(Reservation.last.payment.success_url).to include("/#{Reservation.last.lang}/#")
               expect(Nexi::HttpRequest.last.request_body.dig!("url")).to include("/#{Reservation.last.lang}/#")
               expect(Reservation.last.payment.failure_url).to include("/#{Reservation.last.lang}/#")
-            end
-
-            it do
-              req
               expect(Nexi::HttpRequest.last.request_body.dig("languageId")).to eq(scenario[:code])
             end
           end
@@ -907,14 +814,12 @@ RSpec.describe V1::ReservationsController, type: :controller do
             let(:children) { 1 }
 
             it do
-              req
+              expect { req }.to change { Reservation.count }.by(1)
+                .and(change { Reservation.all.pluck(:table_type_id) }.to([table_type_id]))
+                .and(change { ReservationPayment.count }.by(1))
+                .and(change { ReservationPayment.all.pluck(:value) }.to([3.0 * (2 + 1)]))
               expect(json).not_to include(:message)
             end
-
-            it { expect { req }.to(change { Reservation.count }.by(1)) }
-            it { expect { req }.to(change { Reservation.all.pluck(:table_type_id) }.to([table_type_id])) }
-            it { expect { req }.to(change { ReservationPayment.count }.by(1)) }
-            it { expect { req }.to(change { ReservationPayment.all.pluck(:value) }.to([3.0 * (2 + 1)])) }
 
             context "when there are no seats available for that reservation turn, will notify user about that." do
               before do
@@ -924,20 +829,14 @@ RSpec.describe V1::ReservationsController, type: :controller do
               end
 
               it do
-                req
+                expect { req }.to not_change(Reservation, :count)
+                  .and(not_change(ReservationPayment, :count))
                 expect(json).to include(message: /able/)
                 expect(json).to include(message: /turn/)
                 expect(json).to include(message: /type/)
                 expect(json).to include(message: /seat/)
-              end
-
-              it do
-                req
                 expect(response).to have_http_status(:unprocessable_entity)
               end
-
-              it { expect { req }.not_to change(Reservation, :count) }
-              it { expect { req }.not_to change(ReservationPayment, :count) }
             end
 
             context "when there NOT seats free." do
@@ -963,19 +862,13 @@ RSpec.describe V1::ReservationsController, type: :controller do
                   # it { expect(Reservation.all.pluck(:adults, :children).flatten.sum).to eq(12) }
 
                   it do
-                    req
+                    expect { req }.to not_change(Reservation, :count)
+                      .and(not_change(ReservationPayment, :count))
                     expect(json).to include(message: /type/)
                     expect(json).to include(message: /turn/)
                     expect(json).to include(message: /seat/)
-                  end
-
-                  it do
-                    req
                     expect(response).to have_http_status(:unprocessable_entity)
                   end
-
-                  it { expect { req }.not_to(change(Reservation, :count)) }
-                  it { expect { req }.not_to(change(ReservationPayment, :count)) }
                 end
               end
             end
@@ -1099,42 +992,36 @@ RSpec.describe V1::ReservationsController, type: :controller do
             let(:table_type_id) { 999_999_999 }
 
             it do
-              req
+              expect { req }.to not_change { Reservation.count }
+                .and(not_change { ReservationPayment.count })
               expect(response).to have_http_status(:unprocessable_entity)
               expect(json).to include(message: /able/)
               expect(json).to include(message: /ype/)
             end
-
-            it { expect { req }.not_to(change { Reservation.count }) }
-            it { expect { req }.not_to(change { ReservationPayment.count }) }
           end
 
           context "when the specified table_type_id is not active" do
             before { table_type.inactive! }
 
             it do
-              req
+              expect { req }.to not_change { Reservation.count }
+                .and(not_change { ReservationPayment.count })
               expect(response).to have_http_status(:unprocessable_entity)
               expect(json).to include(message: /able/)
               expect(json).to include(message: /ype/)
             end
-
-            it { expect { req }.not_to(change { Reservation.count }) }
-            it { expect { req }.not_to(change { ReservationPayment.count }) }
           end
 
           context "when the specified table_type_id is not associated to that preorder reservation group" do
             before { TableTypeToPreorderReservationGroup.delete_all }
 
             it do
-              req
+              expect { req }.to not_change { Reservation.count }
+                .and(not_change { ReservationPayment.count })
               expect(response).to have_http_status(:unprocessable_entity)
               expect(json).to include(message: /able/)
               expect(json).to include(message: /ype/)
             end
-
-            it { expect { req }.not_to(change { Reservation.count }) }
-            it { expect { req }.not_to(change { ReservationPayment.count }) }
           end
         end
       end
@@ -1169,12 +1056,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
 
             include_context "SUCCESSFUL V1::ReservationsController POST #create", payment: true
 
-            it { expect { req }.to(change { Reservation.count }.by(1)) }
-            it { expect { req }.to(change { ReservationPayment.count }.by(1)) }
-            it { expect { req }.to(change { Nexi::HttpRequest.count }.by(1)) }
-
             it do
-              req
+              expect { req }.to change { Reservation.count }.by(1)
+                .and(change { ReservationPayment.count }.by(1))
+                .and(change { Nexi::HttpRequest.count }.by(1))
               expect(Nexi::HttpRequest.count).to eq 1
               expect(Nexi::HttpRequest.last.http_code).to eq 200
               expect(Nexi::HttpRequest.last.record_type).to eq("Reservation")
@@ -1182,19 +1067,11 @@ RSpec.describe V1::ReservationsController, type: :controller do
               expect(Nexi::HttpRequest.last.purpose).to eq("reservation_payment")
               expect(Nexi::HttpRequest.last.request_body).to be_present
               expect(Nexi::HttpRequest.last.html_response).to be_present
-            end
-
-            it do
-              req
               expect(json[:item].keys).to include("payment")
               expect(json[:item]["payment"].keys).to include("hpp_url")
               expect(json[:item]["payment"]["hpp_url"]).to be_present
               expect(json[:item]["payment"].keys).to include("status")
               expect(json[:item]["payment"]["status"]).to be_present
-            end
-
-            it do
-              req
               expect(json).to include(item: Hash)
               expect(response).to have_http_status(:ok)
             end
@@ -1210,22 +1087,12 @@ RSpec.describe V1::ReservationsController, type: :controller do
 
             include_context "SUCCESSFUL V1::ReservationsController POST #create", payment: false
 
-            it { expect { req }.to(change { Reservation.count }.by(1)) }
-            it { expect { req }.not_to(change { ReservationPayment.count }) }
-            it { expect { req }.not_to(change { Nexi::HttpRequest.count }) }
-
             it do
-              req
+              expect { req }.to change { Reservation.count }.by(1)
+                .and(not_change { ReservationPayment.count })
+                .and(not_change { Nexi::HttpRequest.count })
               expect(Nexi::HttpRequest.count).to eq 0
-            end
-
-            it do
-              req
               expect(json[:item]["payment"]).to be_nil
-            end
-
-            it do
-              req
               expect(json).to include(item: Hash)
               expect(response).to have_http_status(:ok)
             end
@@ -1235,25 +1102,16 @@ RSpec.describe V1::ReservationsController, type: :controller do
     end
 
     context "basic" do
-      context "checking response" do
-        before { req }
-
-        it { expect(json).to include(item: Hash) }
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(json[:item]).to include("datetime" => String, "email" => String, "fullname" => String) }
-        it { expect(json[:item]).to include("secret" => String) }
-      end
-
-      it "creates a reservation" do
+      it "creates a reservation, enqueues the confirmation email and sets the cookie" do
         req
-        expect(parsed_response_body).to include(item: Hash)
+        expect(json).to include(item: Hash)
         expect(response).to have_http_status(:ok)
-      end
-
-      it "does enqueue email to reservation email" do
-        req
+        expect(json[:item]).to include("datetime" => String, "email" => String, "fullname" => String)
+        expect(json[:item]).to include("secret" => String)
         expect(ActionMailer::MailDeliveryJob).to have_been_enqueued.with("ReservationMailer", "confirmation",
                                                                          "deliver_now", params: anything, args: anything)
+        expect(response.cookies).not_to be_empty
+        expect(response.cookies[Reservation::PUBLIC_CREATE_COOKIE]).to eq(Reservation.last.secret)
       end
 
       it "can deliver email" do
@@ -1264,13 +1122,6 @@ RSpec.describe V1::ReservationsController, type: :controller do
 
           expect(ReservationMailer).to have_received(:with).once
         end
-      end
-
-      context "sets a cookie to retrieve reservation informations" do
-        before { req }
-
-        it { expect(response.cookies).not_to be_empty }
-        it { expect(response.cookies[Reservation::PUBLIC_CREATE_COOKIE]).to eq(Reservation.last.secret) }
       end
 
       context "when turn is not in that weekday" do
@@ -1301,16 +1152,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when datetime has ISO format with 'Z' at the end." do
         let(:datetime) { "#{date.to_date}T19:00:00.000Z" }
 
-        it { expect { req }.to(change { Reservation.count }.by(1)) }
-        it { expect { req }.to(change { Reservation.where(datetime: DateTime.parse(datetime)).count }.by(1)) }
-
-        it "returns 200" do
-          req
+        it "creates the reservation and returns 200" do
+          expect { req }.to change { Reservation.count }.by(1)
+            .and(change { Reservation.where(datetime: DateTime.parse(datetime)).count }.by(1))
           expect(parsed_response_body).not_to include(message: String)
-        end
-
-        it do
-          req
           expect(response).to have_http_status(:ok)
         end
       end
@@ -1318,16 +1163,10 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when datetime has ISO format without 'Z' at the end." do
         let(:datetime) { "#{date.to_date}T19:00:00.000" }
 
-        it { expect { req }.to(change { Reservation.count }.by(1)) }
-        it { expect { req }.to(change { Reservation.where(datetime: DateTime.parse(datetime)).count }.by(1)) }
-
-        it "returns 200" do
-          req
+        it "creates the reservation and returns 200" do
+          expect { req }.to change { Reservation.count }.by(1)
+            .and(change { Reservation.where(datetime: DateTime.parse(datetime)).count }.by(1))
           expect(parsed_response_body).not_to include(message: String)
-        end
-
-        it do
-          req
           expect(response).to have_http_status(:ok)
         end
       end
@@ -1500,10 +1339,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when last_name has two letters" do
         let(:last_name) { " ab " }
 
-        it { expect { req }.to change { Reservation.count }.by(1) }
-
         it "returns 200 and create record" do
-          req
+          expect { req }.to change { Reservation.count }.by(1)
           expect(parsed_response_body).to include(item: Hash)
           expect(response).to have_http_status(:ok)
         end
@@ -1512,10 +1349,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context 'when last_name is "O\'reilly"' do
         let(:last_name) { "O'reilly" }
 
-        it { expect { req }.to change { Reservation.count }.by(1) }
-
         it "returns 200 and create record" do
-          req
+          expect { req }.to change { Reservation.count }.by(1)
           expect(parsed_response_body).to include(item: Hash)
           expect(response).to have_http_status(:ok)
         end
@@ -1524,10 +1359,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context 'when last_name is "Mc Donalds"' do
         let(:last_name) { "Mc Donalds" }
 
-        it { expect { req }.to change { Reservation.count }.by(1) }
-
         it "returns 200 and create record" do
-          req
+          expect { req }.to change { Reservation.count }.by(1)
           expect(parsed_response_body).to include(item: Hash)
           expect(response).to have_http_status(:ok)
         end
@@ -1575,10 +1408,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when email is empty" do
         let(:email) { "" }
 
-        it { expect { req }.not_to(change { Reservation.count }) }
-
         it "returns 422" do
-          req
+          expect { req }.to(not_change { Reservation.count })
           expect(parsed_response_body).to include(message: String, details: Hash)
           expect(response).to have_http_status(:unprocessable_entity)
           expect(parsed_response_body[:details][:email]).to be_present
@@ -1588,10 +1419,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when email is nil" do
         let(:email) { nil }
 
-        it { expect { req }.not_to(change { Reservation.count }) }
-
         it "returns 422" do
-          req
+          expect { req }.to(not_change { Reservation.count })
           expect(parsed_response_body).to include(message: String, details: Hash)
           expect(response).to have_http_status(:unprocessable_entity)
           expect(parsed_response_body[:details][:email]).to be_present
@@ -1608,10 +1437,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
           context "if email is '#{invalid_email}'" do
             let(:email) { invalid_email }
 
-            it { expect { req }.not_to(change { Reservation.count }) }
-
             it "returns 422" do
-              req
+              expect { req }.to(not_change { Reservation.count })
               expect(parsed_response_body).to include(message: String, details: Hash)
               expect(response).to have_http_status(:unprocessable_entity)
               expect(parsed_response_body[:details][:email]).to be_present
@@ -1626,10 +1453,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
         context "when already exists a reservation for same datetime and email and its in status #{reservation_status.inspect}" do
           let!(:reservation) { create(:reservation, datetime:, email:, status: reservation_status) }
 
-          it { expect { req }.not_to(change(Reservation, :count)) }
-
           it "returns 422" do
-            req
+            expect { req }.to not_change(Reservation, :count)
             expect(parsed_response_body).to include(message: String, details: Hash)
             expect(response).to have_http_status(:unprocessable_entity)
             expect(parsed_response_body[:message].to_s.downcase).to include("another reservation for this datetime")
@@ -1657,10 +1482,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when email is empty" do
         let(:email) { "" }
 
-        it { expect { req }.not_to(change { Reservation.count }) }
-
         it "returns 422" do
-          req
+          expect { req }.to(not_change { Reservation.count })
           expect(parsed_response_body).to include(message: String, details: Hash)
           expect(response).to have_http_status(:unprocessable_entity)
           expect(parsed_response_body[:details][:email]).to be_present
@@ -1670,10 +1493,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when email is nil" do
         let(:email) { nil }
 
-        it { expect { req }.not_to(change { Reservation.count }) }
-
         it "returns 422" do
-          req
+          expect { req }.to(not_change { Reservation.count })
           expect(parsed_response_body).to include(message: String, details: Hash)
           expect(response).to have_http_status(:unprocessable_entity)
           expect(parsed_response_body[:details][:email]).to be_present
@@ -1690,10 +1511,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
           context "if email is '#{invalid_email}'" do
             let(:email) { invalid_email }
 
-            it { expect { req }.not_to(change { Reservation.count }) }
-
             it "returns 422" do
-              req
+              expect { req }.to(not_change { Reservation.count })
               expect(parsed_response_body).to include(message: String, details: Hash)
               expect(response).to have_http_status(:unprocessable_entity)
               expect(parsed_response_body[:details][:email]).to be_present
@@ -1705,10 +1524,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when phone is empty" do
         let(:phone) { "" }
 
-        it { expect { req }.not_to(change { Reservation.count }) }
-
         it "returns 422" do
-          req
+          expect { req }.to(not_change { Reservation.count })
           expect(parsed_response_body).to include(message: String, details: Hash)
           expect(response).to have_http_status(:unprocessable_entity)
           expect(parsed_response_body[:details][:phone]).to be_present
@@ -1718,10 +1535,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
       context "when phone is nil" do
         let(:phone) { nil }
 
-        it { expect { req }.not_to(change { Reservation.count }) }
-
         it "returns 422" do
-          req
+          expect { req }.to(not_change { Reservation.count })
           expect(parsed_response_body).to include(message: String, details: Hash)
           expect(response).to have_http_status(:unprocessable_entity)
           expect(parsed_response_body[:details][:phone]).to be_present
@@ -1740,10 +1555,8 @@ RSpec.describe V1::ReservationsController, type: :controller do
           context "if phone is '#{invalid_phone}'" do
             let(:phone) { invalid_phone }
 
-            it { expect { req }.not_to(change { Reservation.count }) }
-
             it "returns 422" do
-              req
+              expect { req }.to(not_change { Reservation.count })
               expect(parsed_response_body).to include(message: String, details: Hash)
               expect(response).to have_http_status(:unprocessable_entity)
               expect(parsed_response_body[:details][:phone]).to be_present

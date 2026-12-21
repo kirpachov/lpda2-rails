@@ -66,9 +66,11 @@ RSpec.describe RemindReservationPayments, type: :interaction do
   context "when there are reservations but not ReservationPayment associated: does nothing." do
     before { reservations }
 
-    it { expect(Reservation.count).to be_positive }
-    it { expect(Reservation.visible.count).to be_positive }
-    it { expect(Reservation.active.count).to be_positive }
+    it do
+      expect(Reservation.count).to be_positive
+      expect(Reservation.visible.count).to be_positive
+      expect(Reservation.active.count).to be_positive
+    end
 
     it { expect { run! }.not_to raise_error }
     it { expect { run! }.not_to(change { ActionMailer::Base.deliveries.count }) }
@@ -90,21 +92,25 @@ RSpec.describe RemindReservationPayments, type: :interaction do
       create(:reservation_payment, reservation: create(:reservation, :with_fullname, status: :active))
     end
 
-    it { expect(Reservation.count).to be_positive }
-    it { expect(Reservation.visible.count).to be_positive }
-    it { expect(Reservation.active.count).to be_positive }
-    it { expect(Reservation.deleted.count).to be_positive }
-
-    it { expect(ReservationPayment.count).to be_positive }
-    it { expect(ReservationPayment.todo.count).to eq(3) }
-    it { expect(ReservationPayment.paid.count).to be_positive }
+    it do
+      expect(Reservation.count).to be_positive
+      expect(Reservation.visible.count).to be_positive
+      expect(Reservation.active.count).to be_positive
+      expect(Reservation.deleted.count).to be_positive
+      expect(ReservationPayment.count).to be_positive
+      expect(ReservationPayment.todo.count).to eq(3)
+      expect(ReservationPayment.paid.count).to be_positive
+    end
 
     it { expect { run! }.not_to raise_error }
     it { expect { run! }.not_to(change { ActionMailer::Base.deliveries.count }) }
     it { expect { run! }.not_to(have_enqueued_job(ActionMailer::MailDeliveryJob)) }
-    it { expect { run! }.not_to(change { ActionMailer::Base.deliveries.count }) }
-    it { expect { run! }.not_to(change { ReservationPayment.all.order(:id).as_json }) }
-    it { expect { run! }.not_to(change { Reservation.all.order(:id).as_json }) }
+
+    it do
+      expect { run! }.to not_change { ActionMailer::Base.deliveries.count }
+        .and(not_change { ReservationPayment.all.order(:id).as_json })
+        .and(not_change { Reservation.all.order(:id).as_json })
+    end
   end
 
   context "when there are reservations and some are active but not paid: should send reminder." do
@@ -113,12 +119,13 @@ RSpec.describe RemindReservationPayments, type: :interaction do
       payments
     end
 
-    it { expect(Reservation.count).to be_positive }
-    it { expect(Reservation.visible.count).to be_positive }
-    it { expect(Reservation.active.count).to be_positive }
-
-    it { expect(ReservationPayment.count).to be_positive }
-    it { expect(ReservationPayment.todo.count).to be_positive }
+    it do
+      expect(Reservation.count).to be_positive
+      expect(Reservation.visible.count).to be_positive
+      expect(Reservation.active.count).to be_positive
+      expect(ReservationPayment.count).to be_positive
+      expect(ReservationPayment.todo.count).to be_positive
+    end
 
     it { expect { run! }.not_to raise_error }
     # it { expect { run! }.to have_enqueued_job(ActionMailer::MailDeliveryJob).at_least(1).times }
@@ -147,10 +154,11 @@ RSpec.describe RemindReservationPayments, type: :interaction do
       payments
     end
 
-    it { expect(Reservation.count).to be_positive }
-    it { expect(Reservation.visible.count).to be_positive }
-
-    it { expect(ReservationPayment.count).to be_positive }
+    it do
+      expect(Reservation.count).to be_positive
+      expect(Reservation.visible.count).to be_positive
+      expect(ReservationPayment.count).to be_positive
+    end
 
     it { expect { run! }.not_to raise_error }
     it { expect { run! }.not_to(change { ActionMailer::Base.deliveries.count }) }
@@ -205,10 +213,12 @@ RSpec.describe RemindReservationPayments, type: :interaction do
       end
     end
 
-    it { expect(Reservation.count).to eq 1 }
-    it { expect(Reservation.active.count).to eq 1 }
-    it { expect(ReservationPayment.count).to eq 1 }
-    it { expect(ReservationPayment.todo.count).to eq 1 }
+    it do
+      expect(Reservation.count).to eq 1
+      expect(Reservation.active.count).to eq 1
+      expect(ReservationPayment.count).to eq 1
+      expect(ReservationPayment.todo.count).to eq 1
+    end
 
     it do
       travel_to DateTime.parse("2024-11-14 11:00") do

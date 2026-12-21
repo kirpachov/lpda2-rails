@@ -3,38 +3,23 @@
 require "rails_helper"
 
 RSpec.shared_examples "PATCH /v1/admin/menu/dishes/bulk_status/:status FAILURE" do
-  it { expect { req }.not_to(change { Menu::DishesInCategory.all.as_json }) }
-  it { expect { req }.not_to(change { Menu::Dish.all.as_json }) }
-  it { expect { req }.not_to(change { Menu::Category.all.as_json }) }
-
   it do
-    req
+    expect { req }.to not_change { Menu::DishesInCategory.all.as_json }
+      .and(not_change { Menu::Dish.all.as_json })
+      .and(not_change { Menu::Category.all.as_json })
     expect(response).not_to be_successful
-  end
-
-  it do
-    req
     expect(json).to include(message: String)
   end
 end
 
 RSpec.shared_examples "PATCH /v1/admin/menu/dishes/bulk_status/:status SUCCESS" do
   it { expect { req }.not_to(change { Menu::DishesInCategory.all.as_json }) }
+
   # it { expect { req }.not_to(change { Menu::Dish.all.as_json }) }
-  it { expect { req }.not_to(change { Menu::Category.all.as_json }) }
-
   it do
-    req
+    expect { req }.to(not_change { Menu::Category.all.as_json })
     expect(response).to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(json).not_to include(message: String)
-  end
-
-  it do
-    req
     expect(json).to include(ok: true)
   end
 end
@@ -65,9 +50,10 @@ RSpec.describe "PATCH /v1/admin/menu/dishes/bulk_status/:status" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:unauthorized) }
-
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:unauthorized)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when can bulk update dishes status" do

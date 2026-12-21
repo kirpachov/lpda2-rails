@@ -4,36 +4,20 @@ require "rails_helper"
 
 RSpec.shared_examples "failed request PATCH /v1/admin/reservation_turn_messages/<message-id>" do
   it do
-    req
+    expect { req }.to(not_change { ReservationTurnMessage.all.as_json })
     expect(response).not_to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(response).not_to have_http_status(:internal_server_error)
-  end
-
-  it do
-    req
     expect(json).to include(message: String)
   end
-
-  it { expect { req }.not_to(change { ReservationTurnMessage.all.as_json }) }
 end
 
 RSpec.shared_examples "successful request PATCH /v1/admin/reservation_turn_messages/<message-id>" do
   it do
-    req
+    expect { req }.to change { ReservationTurnMessage.all.as_json }
+      .and(not_change { ReservationTurnMessage.count })
     expect(response).to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(json).not_to include(message: String)
   end
-
-  it { expect { req }.to(change { ReservationTurnMessage.all.as_json }) }
-  it { expect { req }.not_to(change { ReservationTurnMessage.count }) }
 end
 
 RSpec.describe "PATCH /v1/admin/reservation_turn_messages/<message-id>" do
@@ -61,8 +45,10 @@ RSpec.describe "PATCH /v1/admin/reservation_turn_messages/<message-id>" do
   context "when not authenticated" do
     let(:default_headers) { {} }
 
-    it { expect { req }.not_to(change { Reservation.all.as_json }) }
-    it { expect { req }.not_to(change { ReservationTurnMessage.all.as_json }) }
+    it do
+      expect { req }.to not_change { Reservation.all.as_json }
+        .and(not_change { ReservationTurnMessage.all.as_json })
+    end
 
     it_behaves_like "failed request PATCH /v1/admin/reservation_turn_messages/<message-id>"
 
@@ -110,8 +96,10 @@ RSpec.describe "PATCH /v1/admin/reservation_turn_messages/<message-id>" do
 
     it_behaves_like "successful request PATCH /v1/admin/reservation_turn_messages/<message-id>"
 
-    it { expect { req }.to(change { turn_message.reload.from_date }) }
-    it { expect { req }.to(change { ReservationTurnMessage.where(from_date:).count }.by(1)) }
+    it do
+      expect { req }.to change { turn_message.reload.from_date }
+        .and(change { ReservationTurnMessage.where(from_date:).count }.by(1))
+    end
   end
 
   context "checking to_date" do
@@ -119,8 +107,10 @@ RSpec.describe "PATCH /v1/admin/reservation_turn_messages/<message-id>" do
 
     it_behaves_like "successful request PATCH /v1/admin/reservation_turn_messages/<message-id>"
 
-    it { expect { req }.to(change { turn_message.reload.to_date }) }
-    it { expect { req }.to(change { ReservationTurnMessage.where(to_date:).count }.by(1)) }
+    it do
+      expect { req }.to change { turn_message.reload.to_date }
+        .and(change { ReservationTurnMessage.where(to_date:).count }.by(1))
+    end
   end
 
   context "when providing both from_date and to_date" do
@@ -129,8 +119,10 @@ RSpec.describe "PATCH /v1/admin/reservation_turn_messages/<message-id>" do
 
     it_behaves_like "successful request PATCH /v1/admin/reservation_turn_messages/<message-id>"
 
-    it { expect { req }.to(change { turn_message.reload.to_date }) }
-    it { expect { req }.to(change { turn_message.reload.from_date }) }
+    it do
+      expect { req }.to change { turn_message.reload.to_date }
+        .and(change { turn_message.reload.from_date })
+    end
   end
 
   context "when from_date > to_date" do
@@ -139,8 +131,10 @@ RSpec.describe "PATCH /v1/admin/reservation_turn_messages/<message-id>" do
 
     it_behaves_like "failed request PATCH /v1/admin/reservation_turn_messages/<message-id>"
 
-    it { expect { req }.not_to(change { turn_message.reload.to_date }) }
-    it { expect { req }.not_to(change { turn_message.reload.from_date }) }
+    it do
+      expect { req }.to not_change { turn_message.reload.to_date }
+        .and(not_change { turn_message.reload.from_date })
+    end
   end
 
   context "when providing non-existent turn message id" do

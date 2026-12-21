@@ -20,22 +20,22 @@ RSpec.describe UserMailer do
       expect(mail.subject).to eq I18n.t("user_mailer.reset_password.subject")
     end
 
-    it { expect(mail.body.encoded).to include(token) }
-    it { expect(mail.body.encoded).to include("http") }
+    it do
+      expect(mail.body.encoded).to include(token)
+      expect(mail.body.encoded).to include("http")
+    end
 
     context "when checking text part body" do
       subject(:body) { mail.text_part.body.encoded }
 
-      it { expect(body).not_to include(CGI.escapeHTML(I18n.t("mail.if_button_does_not_work_copy_and_paste_above"))) }
-
-      it { expect(body).not_to include(I18n.t("mail.if_button_does_not_work_copy_and_paste_above")) }
-
-      it { expect(body).not_to include("<a ") }
-
-      it { expect(body).not_to include("href=") }
-
-      it { expect(body).to include(token) }
-      it { expect(body).to include(user.fullname) }
+      it do
+        expect(body).not_to include(CGI.escapeHTML(I18n.t("mail.if_button_does_not_work_copy_and_paste_above")))
+        expect(body).not_to include(I18n.t("mail.if_button_does_not_work_copy_and_paste_above"))
+        expect(body).not_to include("<a ")
+        expect(body).not_to include("href=")
+        expect(body).to include(token)
+        expect(body).to include(user.fullname)
+      end
 
       it "when fullname is nil, should include email instead." do
         user.update!(fullname: nil)
@@ -51,14 +51,13 @@ RSpec.describe UserMailer do
     context "when checking html part body" do
       subject(:body) { mail.html_part.body.encoded }
 
-      it { expect(body).to include(CGI.escapeHTML(I18n.t("mail.if_button_does_not_work_copy_and_paste_above"))) }
-
-      it { expect(body).to include("<a ") }
-
-      it { expect(body).to include("href=") }
-
-      it { expect(body).to include(token) }
-      it { expect(body).to include(user.fullname) }
+      it do
+        expect(body).to include(CGI.escapeHTML(I18n.t("mail.if_button_does_not_work_copy_and_paste_above")))
+        expect(body).to include("<a ")
+        expect(body).to include("href=")
+        expect(body).to include(token)
+        expect(body).to include(user.fullname)
+      end
 
       it "when fullname is nil, should include email instead." do
         user.update!(fullname: nil)

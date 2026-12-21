@@ -47,9 +47,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
         authenticate_request(user: create(:user))
       end
 
-      it { is_expected.to be_successful }
-      it { is_expected.to have_http_status(:ok) }
-      it { expect(parsed_response_body).not_to include(message: String) }
+      it do
+        is_expected.to be_successful
+        is_expected.to have_http_status(:ok)
+        expect(parsed_response_body).not_to include(message: String)
+      end
+
       it { expect { subject }.not_to(change { dish.reload.ingredients.count }) }
 
       context "if removing non-existing ingredient" do

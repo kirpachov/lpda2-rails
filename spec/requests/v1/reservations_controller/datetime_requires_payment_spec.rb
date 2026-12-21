@@ -3,13 +3,15 @@
 require "rails_helper"
 
 RSpec.shared_examples "SUCCESSFUL GET /v1/reservations/datetime_requires_payment" do |table_types: nil|
-  it { expect(response).to have_http_status(:ok) }
-  it { expect(json).not_to include(:message) }
-  it { expect(json).to include(preorder_reservation_group: Hash) }
-  it { expect(json[:preorder_reservation_group]).to include(:id) }
-  it { expect(json[:preorder_reservation_group]).to include(payment_value: Float) }
-  it { expect(json[:preorder_reservation_group]).to include(message: String) }
-  it { expect(json[:preorder_reservation_group]).to include(table_type_to_preorder_reservation_groups: Array) }
+  it do
+    expect(response).to have_http_status(:ok)
+    expect(json).not_to include(:message)
+    expect(json).to include(preorder_reservation_group: Hash)
+    expect(json[:preorder_reservation_group]).to include(:id)
+    expect(json[:preorder_reservation_group]).to include(payment_value: Float)
+    expect(json[:preorder_reservation_group]).to include(message: String)
+    expect(json[:preorder_reservation_group]).to include(table_type_to_preorder_reservation_groups: Array)
+  end
 
   if table_types
     it { expect(json[:preorder_reservation_group][:table_type_to_preorder_reservation_groups].length).to be_positive }
@@ -49,8 +51,10 @@ RSpec.shared_examples "SUCCESSFUL GET /v1/reservations/datetime_requires_payment
 end
 
 RSpec.shared_examples "PAYMENT NOT REQUIRED GET /v1/reservations/datetime_requires_payment" do
-  it { expect(response).to have_http_status(:ok) }
-  it { expect(json).not_to include(:message) }
+  it do
+    expect(response).to have_http_status(:ok)
+    expect(json).not_to include(:message)
+  end
 end
 
 RSpec.context "GET /v1/reservations/datetime_requires_payment", type: :request do

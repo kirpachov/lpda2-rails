@@ -31,9 +31,10 @@ RSpec.describe "GET /v1/admin/preorder_reservation_groups" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:unauthorized) }
-
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:unauthorized)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when making basic request" do
@@ -42,10 +43,12 @@ RSpec.describe "GET /v1/admin/preorder_reservation_groups" do
       req
     end
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(json).to include(items: Array) }
-    it { expect(json[:items].size).to eq(groups.size) }
-    it { expect(json[:items].pluck(:status)).to match_array(%w[active active inactive]) }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(json).to include(items: Array)
+      expect(json[:items].size).to eq(groups.size)
+      expect(json[:items].pluck(:status)).to match_array(%w[active active inactive])
+    end
 
     context "checking item structure" do
       subject(:item) { json[:items].sample }
@@ -54,17 +57,21 @@ RSpec.describe "GET /v1/admin/preorder_reservation_groups" do
 
       before { record }
 
-      it { expect(item.keys).to include("message") }
-      it { expect(item.keys).to include("translations") }
-      it { expect(item[:translations]).to be_a(Hash) }
+      it do
+        expect(item.keys).to include("message")
+        expect(item.keys).to include("translations")
+        expect(item[:translations]).to be_a(Hash)
+      end
 
       it {
         expect(item).to include(id: record.id, status: record.status, active_from: nil, active_to: nil,
                                 payment_value: record.payment_value, min_people: nil, created_at: String, updated_at: String)
       }
 
-      it { expect(item).to include(turns: Array) }
-      it { expect(item).to include(dates: Array) }
+      it do
+        expect(item).to include(turns: Array)
+        expect(item).to include(dates: Array)
+      end
 
       it {
         expect(item[:turns]).to all(include(id: Integer, name: String, starts_at: String, ends_at: String, weekday: Integer,
@@ -153,10 +160,12 @@ RSpec.describe "GET /v1/admin/preorder_reservation_groups" do
         req(params.merge(active_now: param_value))
       end
 
-      it { expect(json[:items].length).to eq(all_active.count) }
-      it { expect(json[:items].pluck(:id)).to match_array(all_active.map(&:id)) }
-      it { expect(json).not_to include(:message) }
-      it { expect(response).to have_http_status(:ok) }
+      it do
+        expect(json[:items].length).to eq(all_active.count)
+        expect(json[:items].pluck(:id)).to match_array(all_active.map(&:id))
+        expect(json).not_to include(:message)
+        expect(response).to have_http_status(:ok)
+      end
     end
   end
 end

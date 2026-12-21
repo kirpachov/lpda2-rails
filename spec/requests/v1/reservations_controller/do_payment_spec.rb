@@ -29,16 +29,20 @@ RSpec.context "GET /v1/reservations/:secret/do_payment", type: :request do
     context "after request" do
       before { req }
 
-      it { expect(response).to have_http_status(:found) }
-      it { expect(response.headers["Location"]).to include("https://checkout.stripe.com") }
-      it { expect(response.headers["Location"]).to eq(payment.hpp_url) }
+      it do
+        expect(response).to have_http_status(:found)
+        expect(response.headers["Location"]).to include("https://checkout.stripe.com")
+        expect(response.headers["Location"]).to eq(payment.hpp_url)
+      end
     end
   end
 
   context "when upening the payment page, an event should be created" do
-    it { expect { req }.to change { reservation.events.count }.from(0).to(1) }
-    it { expect { req }.to change { Log::ReservationEvent.count }.from(0).to(1) }
-    it { expect { req }.to change { reservation.events.where(event_type: "do_payment").count }.from(0).to(1) }
+    it do
+      expect { req }.to change { reservation.events.count }.from(0).to(1)
+        .and(change { Log::ReservationEvent.count }.from(0).to(1))
+        .and(change { reservation.events.where(event_type: "do_payment").count }.from(0).to(1))
+    end
 
     it {
       expect { req }.to change {
@@ -61,9 +65,11 @@ RSpec.context "GET /v1/reservations/:secret/do_payment", type: :request do
   context "basic request" do
     before { req }
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(response.body.downcase).to include("<!doctype html>") }
-    it { expect(response.headers["Content-Type"]).to start_with("text/html") }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(response.body.downcase).to include("<!doctype html>")
+      expect(response.headers["Content-Type"]).to start_with("text/html")
+    end
   end
 
   context "when reservation is not found" do
@@ -71,8 +77,10 @@ RSpec.context "GET /v1/reservations/:secret/do_payment", type: :request do
 
     before { req }
 
-    it { expect(response).to have_http_status(:not_found) }
-    it { expect(response.body).to include("Unable to find") }
+    it do
+      expect(response).to have_http_status(:not_found)
+      expect(response.body).to include("Unable to find")
+    end
   end
 
   context "when reservation does not have any payment" do
@@ -81,8 +89,10 @@ RSpec.context "GET /v1/reservations/:secret/do_payment", type: :request do
       req
     end
 
-    it { expect(response).to have_http_status(:not_found) }
-    it { expect(response.body).to include("Unable to find") }
+    it do
+      expect(response).to have_http_status(:not_found)
+      expect(response.body).to include("Unable to find")
+    end
   end
 
   context "when payment has been successful, does redirect to success page" do
@@ -91,8 +101,10 @@ RSpec.context "GET /v1/reservations/:secret/do_payment", type: :request do
       req
     end
 
-    it { expect(response).to have_http_status(:found) }
-    it { expect(response.headers["Location"]).to eq(payment.success_url) }
+    it do
+      expect(response).to have_http_status(:found)
+      expect(response.headers["Location"]).to eq(payment.success_url)
+    end
   end
 
   context "when authorization has been successful, does redirect to success page" do
@@ -101,8 +113,10 @@ RSpec.context "GET /v1/reservations/:secret/do_payment", type: :request do
       req
     end
 
-    it { expect(response).to have_http_status(:found) }
-    it { expect(response.headers["Location"]).to eq(payment.success_url) }
+    it do
+      expect(response).to have_http_status(:found)
+      expect(response.headers["Location"]).to eq(payment.success_url)
+    end
   end
 
   context "when reservation is in the past" do
@@ -111,8 +125,10 @@ RSpec.context "GET /v1/reservations/:secret/do_payment", type: :request do
       req
     end
 
-    it { expect(response).to have_http_status(:not_found) }
-    it { expect(response.body).to include("Unable to find") }
+    it do
+      expect(response).to have_http_status(:not_found)
+      expect(response.body).to include("Unable to find")
+    end
   end
 
   context "will remove comments from html" do
@@ -121,9 +137,11 @@ RSpec.context "GET /v1/reservations/:secret/do_payment", type: :request do
       req
     end
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(response.body).not_to include("some-comment") }
-    it { expect(response.body).not_to include("<!--") }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include("some-comment")
+      expect(response.body).not_to include("<!--")
+    end
   end
 
   %w[cancelled deleted noshow].each do |status|
@@ -133,9 +151,11 @@ RSpec.context "GET /v1/reservations/:secret/do_payment", type: :request do
         req
       end
 
-      it { expect(reservation.payment).to be_present }
-      it { expect(response).to have_http_status(:not_found) }
-      it { expect(response.body).to include("Unable to find") }
+      it do
+        expect(reservation.payment).to be_present
+        expect(response).to have_http_status(:not_found)
+        expect(response.body).to include("Unable to find")
+      end
     end
   end
 
@@ -146,8 +166,10 @@ RSpec.context "GET /v1/reservations/:secret/do_payment", type: :request do
         req
       end
 
-      it { expect(reservation.payment).to be_present }
-      it { expect(response).to have_http_status(:ok) }
+      it do
+        expect(reservation.payment).to be_present
+        expect(response).to have_http_status(:ok)
+      end
     end
   end
 end

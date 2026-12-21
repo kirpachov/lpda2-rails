@@ -37,8 +37,10 @@ RSpec.describe V1::Admin::Menu::DishesController do
       context "when there are no dishes" do
         before { req }
 
-        it { expect(parsed_response_body).to include(items: []) }
-        it { expect(parsed_response_body).to include(metadata: Hash) }
+        it do
+          expect(parsed_response_body).to include(items: [])
+          expect(parsed_response_body).to include(metadata: Hash)
+        end
       end
 
       context "when there are some dishes" do
@@ -47,20 +49,24 @@ RSpec.describe V1::Admin::Menu::DishesController do
           req
         end
 
-        it { expect(parsed_response_body).to include(items: Array) }
-        it { expect(parsed_response_body).to include(metadata: Hash) }
-        it { expect(parsed_response_body[:items].size).to eq(5) }
+        it do
+          expect(parsed_response_body).to include(items: Array)
+          expect(parsed_response_body).to include(metadata: Hash)
+          expect(parsed_response_body[:items].size).to eq(5)
+        end
 
         context "checking items structure" do
           subject { parsed_response_body[:items].sample }
 
-          it { is_expected.to include(id: Integer) }
-          it { is_expected.to include(name: String) }
-          it { is_expected.to include(description: String) }
-          it { is_expected.to include(images: Array) }
-          it { is_expected.to include(suggestions: Array) }
-          it { expect(subject[:suggestions]).to all(be_a(Hash)) }
-          it { expect(subject[:suggestions]).to all(include(id: Integer, name: String)) }
+          it do
+            is_expected.to include(id: Integer)
+            is_expected.to include(name: String)
+            is_expected.to include(description: String)
+            is_expected.to include(images: Array)
+            is_expected.to include(suggestions: Array)
+            expect(subject[:suggestions]).to all(be_a(Hash))
+            expect(subject[:suggestions]).to all(include(id: Integer, name: String))
+          end
         end
       end
 
@@ -77,9 +83,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
         end
 
         context "checking mock data" do
-          it { expect(Menu::Dish.count).to be >= 2 }
-          it { expect(Menu::Category.count).to be >= 2 }
-          it { expect(category.dishes.count).to eq 1 }
+          it do
+            expect(Menu::Dish.count).to be >= 2
+            expect(Menu::Category.count).to be >= 2
+            expect(category.dishes.count).to eq 1
+          end
         end
 
         context "when {category_id: <id>}" do
@@ -129,9 +137,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
         context "checking images structure" do
           subject { parsed_response_body[:items].sample[:images].sample }
 
-          it { is_expected.to include(id: Integer) }
-          it { is_expected.to include(url: String) }
-          it { is_expected.to include(filename: String) }
+          it do
+            is_expected.to include(id: Integer)
+            is_expected.to include(url: String)
+            is_expected.to include(filename: String)
+          end
         end
       end
 
@@ -144,8 +154,10 @@ RSpec.describe V1::Admin::Menu::DishesController do
         end
 
         context "checking mock data" do
-          it { expect(Menu::Dish.count).to eq(2) }
-          it { expect(Menu::Dish.where_name(name).count).to eq(1) }
+          it do
+            expect(Menu::Dish.count).to eq(2)
+            expect(Menu::Dish.where_name(name).count).to eq(1)
+          end
         end
 
         context "when filtering by name {query: <name>}" do
@@ -153,9 +165,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
           before { req(query: name) }
 
-          it { is_expected.to be_an(Array) }
-          it { is_expected.to include(include(id: menu_dish.id)) }
-          it { expect(subject.size).to eq 1 }
+          it do
+            is_expected.to be_an(Array)
+            is_expected.to include(include(id: menu_dish.id))
+            expect(subject.size).to eq 1
+          end
         end
       end
 
@@ -168,8 +182,10 @@ RSpec.describe V1::Admin::Menu::DishesController do
         end
 
         context "checking mock data" do
-          it { expect(Menu::Dish.count).to eq(2) }
-          it { expect(Menu::Dish.where_description(description).count).to eq(1) }
+          it do
+            expect(Menu::Dish.count).to eq(2)
+            expect(Menu::Dish.where_description(description).count).to eq(1)
+          end
         end
 
         context "when filtering by description {query: <description>}" do
@@ -177,9 +193,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
           before { req(query: description) }
 
-          it { is_expected.to be_an(Array) }
-          it { is_expected.to include(include(id: menu_dish.id)) }
-          it { expect(subject.size).to eq 1 }
+          it do
+            is_expected.to be_an(Array)
+            is_expected.to include(include(id: menu_dish.id))
+            expect(subject.size).to eq 1
+          end
         end
       end
 
@@ -195,10 +213,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
           create(:menu_dish, status: :deleted)
         end
 
-        it { expect(Menu::Dish.count).to eq 2 }
-        it { expect(Menu::Dish.visible.count).to eq 1 }
-        it { expect(subject.size).to eq 1 }
-        it { expect(subject.first[:status]).to eq "active" }
+        it do
+          expect(Menu::Dish.count).to eq 2
+          expect(Menu::Dish.visible.count).to eq 1
+          expect(subject.size).to eq 1
+          expect(subject.first[:status]).to eq "active"
+        end
       end
 
       context "when filtering by status {status: :deleted}" do
@@ -213,9 +233,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
           create(:menu_dish, status: :deleted)
         end
 
-        it { expect(Menu::Dish.count).to eq 2 }
-        it { expect(Menu::Dish.visible.count).to eq 1 }
-        it { is_expected.to be_empty }
+        it do
+          expect(Menu::Dish.count).to eq 2
+          expect(Menu::Dish.visible.count).to eq 1
+          is_expected.to be_empty
+        end
       end
 
       context "when filtering by price {price: 15}" do
@@ -231,10 +253,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
           create(:menu_dish, price: 16)
         end
 
-        it { expect(Menu::Dish.count).to eq 3 }
-        it { expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(15, 16) }
-        it { expect(subject.size).to eq 2 }
-        it { is_expected.to all(include(price: 15)) }
+        it do
+          expect(Menu::Dish.count).to eq 3
+          expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(15, 16)
+          expect(subject.size).to eq 2
+          is_expected.to all(include(price: 15))
+        end
       end
 
       context 'when filtering by price {price: "15.5"}' do
@@ -250,9 +274,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
           create(:menu_dish, price: 16)
         end
 
-        it { expect(Menu::Dish.count).to eq 3 }
-        it { expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(15, 16) }
-        it { expect(subject.size).to eq 0 }
+        it do
+          expect(Menu::Dish.count).to eq 3
+          expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(15, 16)
+          expect(subject.size).to eq 0
+        end
       end
 
       context 'when filtering by price {price: "15.5"}' do
@@ -268,10 +294,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
           create(:menu_dish, price: 16)
         end
 
-        it { expect(Menu::Dish.count).to eq 3 }
-        it { expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(15.5, 15, 16) }
-        it { expect(subject.size).to eq 1 }
-        it { is_expected.to all(include(price: 15.5)) }
+        it do
+          expect(Menu::Dish.count).to eq 3
+          expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(15.5, 15, 16)
+          expect(subject.size).to eq 1
+          is_expected.to all(include(price: 15.5))
+        end
       end
 
       context "when filtering by price {price: 15.5}" do
@@ -287,10 +315,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
           create(:menu_dish, price: 16)
         end
 
-        it { expect(Menu::Dish.count).to eq 3 }
-        it { expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(15, 15.5, 16) }
-        it { expect(subject.size).to eq 1 }
-        it { is_expected.to all(include(price: 15.5)) }
+        it do
+          expect(Menu::Dish.count).to eq 3
+          expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(15, 15.5, 16)
+          expect(subject.size).to eq 1
+          is_expected.to all(include(price: 15.5))
+        end
       end
 
       context "when filtering by price {price: {less_than: 10}" do
@@ -306,11 +336,13 @@ RSpec.describe V1::Admin::Menu::DishesController do
           create(:menu_dish, price: 12)
         end
 
-        it { expect(Menu::Dish.count).to eq 3 }
-        it { expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(8, 10, 12) }
-        it { expect(subject.size).to eq 2 }
-        it { is_expected.to all(include(price: Numeric)) }
-        it { expect(subject.pluck(:price)).to contain_exactly(8, 10) }
+        it do
+          expect(Menu::Dish.count).to eq 3
+          expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(8, 10, 12)
+          expect(subject.size).to eq 2
+          is_expected.to all(include(price: Numeric))
+          expect(subject.pluck(:price)).to contain_exactly(8, 10)
+        end
       end
 
       context "when filtering by price {price: {more_than: 10}" do
@@ -326,11 +358,13 @@ RSpec.describe V1::Admin::Menu::DishesController do
           create(:menu_dish, price: 12)
         end
 
-        it { expect(Menu::Dish.count).to eq 3 }
-        it { expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(8, 10, 12) }
-        it { expect(subject.size).to eq 2 }
-        it { is_expected.to all(include(price: Numeric)) }
-        it { expect(subject.pluck(:price)).to contain_exactly(10, 12) }
+        it do
+          expect(Menu::Dish.count).to eq 3
+          expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(8, 10, 12)
+          expect(subject.size).to eq 2
+          is_expected.to all(include(price: Numeric))
+          expect(subject.pluck(:price)).to contain_exactly(10, 12)
+        end
       end
 
       context "when filtering by price {price: {more_than: 10.1}" do
@@ -346,10 +380,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
           create(:menu_dish, price: 12)
         end
 
-        it { expect(Menu::Dish.count).to eq 3 }
-        it { expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(8, 10, 12) }
-        it { expect(subject.size).to eq 1 }
-        it { is_expected.to all(include(price: 12)) }
+        it do
+          expect(Menu::Dish.count).to eq 3
+          expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(8, 10, 12)
+          expect(subject.size).to eq 1
+          is_expected.to all(include(price: 12))
+        end
       end
 
       context 'when filtering by price {price: {more_than: "10.1"}' do
@@ -365,10 +401,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
           create(:menu_dish, price: 12)
         end
 
-        it { expect(Menu::Dish.count).to eq 3 }
-        it { expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(8, 10, 12) }
-        it { expect(subject.size).to eq 1 }
-        it { is_expected.to all(include(price: 12)) }
+        it do
+          expect(Menu::Dish.count).to eq 3
+          expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(8, 10, 12)
+          expect(subject.size).to eq 1
+          is_expected.to all(include(price: 12))
+        end
       end
 
       context 'when filtering by price {price: {more_than: "10", less_than: "12"}' do
@@ -385,10 +423,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
           create(:menu_dish, price: 14)
         end
 
-        it { expect(Menu::Dish.count).to eq 4 }
-        it { expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(8, 10, 12, 14) }
-        it { expect(subject.size).to eq 2 }
-        it { expect(subject.pluck(:price)).to contain_exactly(10, 12) }
+        it do
+          expect(Menu::Dish.count).to eq 4
+          expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(8, 10, 12, 14)
+          expect(subject.size).to eq 2
+          expect(subject.pluck(:price)).to contain_exactly(10, 12)
+        end
       end
 
       context 'when filtering by price {price: {more_than: "10", less_than: 11.9}' do
@@ -405,10 +445,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
           create(:menu_dish, price: 14)
         end
 
-        it { expect(Menu::Dish.count).to eq 4 }
-        it { expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(8, 10, 12, 14) }
-        it { expect(subject.size).to eq 1 }
-        it { expect(subject.pluck(:price)).to contain_exactly(10) }
+        it do
+          expect(Menu::Dish.count).to eq 4
+          expect(Menu::Dish.pluck(:price).uniq).to contain_exactly(8, 10, 12, 14)
+          expect(subject.size).to eq 1
+          expect(subject.pluck(:price)).to contain_exactly(10)
+        end
       end
 
       context "when a dish is shared by two categories and filtering for that category_id" do
@@ -423,10 +465,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
         end
 
         context "checking mock data" do
-          it { expect(Menu::Dish.count).to eq 2 }
-          it { expect(Menu::Category.count).to eq 3 }
-          it { expect(category0.dishes.count).to eq 1 }
-          it { expect(category1.dishes.count).to eq 1 }
+          it do
+            expect(Menu::Dish.count).to eq 2
+            expect(Menu::Category.count).to eq 3
+            expect(category0.dishes.count).to eq 1
+            expect(category1.dishes.count).to eq 1
+          end
         end
 
         it do
@@ -449,9 +493,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
         end
 
         context "checking mock data" do
-          it { expect(Menu::Dish.count).to eq 4 }
-          it { expect(Menu::Category.count).to eq 3 }
-          it { expect(category.dishes.count).to eq 2 }
+          it do
+            expect(Menu::Dish.count).to eq 4
+            expect(Menu::Category.count).to eq 3
+            expect(category.dishes.count).to eq 2
+          end
         end
 
         it do
@@ -594,9 +640,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
           req(except: dishes.first.id)
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(parsed_response_body).not_to include(message: String) }
-        it { expect(parsed_response_body[:items].pluck(:id)).to match_array(dishes[1..].map(&:id)) }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(parsed_response_body).not_to include(message: String)
+          expect(parsed_response_body[:items].pluck(:id)).to match_array(dishes[1..].map(&:id))
+        end
       end
 
       context "when filtering by {except: <dish_id>,<dish_id>}" do
@@ -606,9 +654,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
           req(except: "#{dishes.first.id},#{dishes.second.id}")
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(parsed_response_body).not_to include(message: String) }
-        it { expect(parsed_response_body[:items].pluck(:id)).to match_array(dishes[2..].map(&:id)) }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(parsed_response_body).not_to include(message: String)
+          expect(parsed_response_body[:items].pluck(:id)).to match_array(dishes[2..].map(&:id))
+        end
       end
 
       context "when filtering by {can_suggest: <dish_id>} will return dishes that can be added as suggestions for the dish with the provided id" do
@@ -619,9 +669,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { req(can_suggest: dish.id) }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(parsed_response_body).not_to include(message: String) }
-        it { expect(parsed_response_body[:items].pluck(:id)).to match_array(not_suggested_yet.map(&:id)) }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(parsed_response_body).not_to include(message: String)
+          expect(parsed_response_body[:items].pluck(:id)).to match_array(not_suggested_yet.map(&:id))
+        end
       end
 
       context "when filtering by {except_in_category: <category_id>}, should return all items except those who are added in the provided category id." do

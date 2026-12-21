@@ -24,10 +24,6 @@ RSpec.describe "PATCH /v1/admin/settings/:key" do
     it do
       req
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end
@@ -37,8 +33,10 @@ RSpec.describe "PATCH /v1/admin/settings/:key" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:forbidden) }
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:forbidden)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when authenticated" do
@@ -49,10 +47,6 @@ RSpec.describe "PATCH /v1/admin/settings/:key" do
       it do
         req
         expect(response).to have_http_status(:unprocessable_entity)
-      end
-
-      it do
-        req
         expect(json).to include(message: String)
       end
     end
@@ -66,8 +60,10 @@ RSpec.describe "PATCH /v1/admin/settings/:key" do
         expect(response).to be_successful
       end
 
-      it { is_expected.to be_a(Hash) }
-      it { is_expected.not_to be_empty }
+      it do
+        is_expected.to be_a(Hash)
+        is_expected.not_to be_empty
+      end
     end
 
     context "when setting default_language to 'en'" do
@@ -78,18 +74,11 @@ RSpec.describe "PATCH /v1/admin/settings/:key" do
         Setting.find_by(key: :default_language).update!(value: :it)
       end
 
-      it { expect { req }.to(change { Setting.find_by(key: :default_language).value }.from("it").to("en")) }
-      it { expect { req }.to(change { Setting.find_by(key: :default_language).updated_at }) }
-
-      it { expect { req }.not_to(change { Setting.where.not(key: :default_language).order(:id).pluck(:updated_at) }) }
-
       it do
-        req
+        expect { req }.to change { Setting.find_by(key: :default_language).value }.from("it").to("en")
+          .and(change { Setting.find_by(key: :default_language).updated_at })
+          .and(not_change { Setting.where.not(key: :default_language).order(:id).pluck(:updated_at) })
         expect(json["value"]).to eq("en")
-      end
-
-      it do
-        req
         expect(json["key"]).to eq("default_language")
       end
 
@@ -107,18 +96,11 @@ RSpec.describe "PATCH /v1/admin/settings/:key" do
         Setting.find_by(key: :default_language).update!(value: :en)
       end
 
-      it { expect { req }.to(change { Setting.find_by(key: :default_language).value }.from("en").to("it")) }
-      it { expect { req }.to(change { Setting.find_by(key: :default_language).updated_at }) }
-
-      it { expect { req }.not_to(change { Setting.where.not(key: :default_language).order(:id).pluck(:updated_at) }) }
-
       it do
-        req
+        expect { req }.to change { Setting.find_by(key: :default_language).value }.from("en").to("it")
+          .and(change { Setting.find_by(key: :default_language).updated_at })
+          .and(not_change { Setting.where.not(key: :default_language).order(:id).pluck(:updated_at) })
         expect(json["value"]).to eq("it")
-      end
-
-      it do
-        req
         expect(json["key"]).to eq("default_language")
       end
 
@@ -134,10 +116,6 @@ RSpec.describe "PATCH /v1/admin/settings/:key" do
       it do
         req
         expect(response).to have_http_status(:not_found)
-      end
-
-      it do
-        req
         expect(json).to include(message: String)
       end
     end
@@ -146,10 +124,8 @@ RSpec.describe "PATCH /v1/admin/settings/:key" do
       let(:value) { "https://forms.gle/some-feedback-form" }
       let(:key) { "feedback_url" }
 
-      it { expect { req }.to(change { Setting.find_by(key: :feedback_url).value }.to(value)) }
-
       it do
-        req
+        expect { req }.to change { Setting.find_by(key: :feedback_url).value }.to(value)
         expect(response).to be_successful
         expect(json["value"]).to eq(value)
       end
@@ -162,10 +138,6 @@ RSpec.describe "PATCH /v1/admin/settings/:key" do
       it do
         req
         expect(response).to have_http_status(:unprocessable_entity)
-      end
-
-      it do
-        req
         expect(json).to include(message: String)
       end
     end

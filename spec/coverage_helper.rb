@@ -19,6 +19,7 @@ SimpleCov.start "rails" do
   add_filter "/app/interactions/dev"
   add_filter "app/interactions/cleanup_database"
   add_filter "app/jobs/clear_cache_job.rb"
+  add_filter "lib/routes_basic_auth.rb"
 
 
   # Exclude files with less than 5 lines:

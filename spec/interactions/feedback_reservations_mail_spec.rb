@@ -26,31 +26,21 @@ RSpec.describe FeedbackReservationsMail do
     end
 
     it do
-      expect { described_class.run! }.not_to raise_error
-    end
-
-    it do
-      expect { described_class.run! }.to(change { Reservation.where.not(fb_asked_at: nil).count }.by(2))
-    end
-
-    it do
-      expect { described_class.run! }.to change { ActionMailer::Base.deliveries.count }.by(2)
-    end
-
-    it do
-      expect { described_class.run! }.to(change { Log::ReservationEvent.where(event_type: "delivered_feedback_request").count }.by(2))
-    end
-
-    it do
       expect(eligible.length).to eq(2)
       expect(eligible.map(&:id)).to match_array(reservations[0..1].map(&:id))
+
+      expect { described_class.run! }.to change { Reservation.where.not(fb_asked_at: nil).count }.by(2)
+        .and(change { ActionMailer::Base.deliveries.count }.by(2))
+        .and(change { Log::ReservationEvent.where(event_type: "delivered_feedback_request").count }.by(2))
     end
 
     context "when actually calling mailer", :perform_enqueued_jobs do
       before { CreateMissingImages.run! }
 
-      it { expect { described_class.run! }.to change { ActionMailer::Base.deliveries.count }.by(2) }
-      it { expect { described_class.run! }.to change { Log::DeliveredEmail.count }.by(2) }
+      it do
+        expect { described_class.run! }.to change { ActionMailer::Base.deliveries.count }.by(2)
+          .and(change { Log::DeliveredEmail.count }.by(2))
+      end
 
       [nil, "", " "].each do |blank_email|
         context "when a reservation does not have email (email = #{blank_email.inspect}), won't send email for that reservation." do
@@ -58,8 +48,10 @@ RSpec.describe FeedbackReservationsMail do
             reservations[0].update!(email: blank_email)
           end
 
-          it { expect { described_class.run! }.to change { ActionMailer::Base.deliveries.count }.by(1) }
-          it { expect { described_class.run! }.to change { Log::DeliveredEmail.count }.by(1) }
+          it do
+            expect { described_class.run! }.to change { ActionMailer::Base.deliveries.count }.by(1)
+              .and(change { Log::DeliveredEmail.count }.by(1))
+          end
         end
       end
 
@@ -67,9 +59,12 @@ RSpec.describe FeedbackReservationsMail do
         before { described_class.run! }
 
         it { expect { described_class.run! }.not_to have_enqueued_job(ActionMailer::MailDeliveryJob) }
-        it { expect { described_class.run! }.not_to(change { Log::DeliveredEmail.count }) }
-        it { expect { described_class.run! }.not_to(change { ActionMailer::Base.deliveries.count }) }
-        it { expect(described_class.new.eligible).to be_empty }
+
+        it do
+          expect(described_class.new.eligible).to be_empty
+          expect { described_class.run! }.to not_change { Log::DeliveredEmail.count }
+            .and(not_change { ActionMailer::Base.deliveries.count })
+        end
       end
     end
   end
@@ -83,11 +78,8 @@ RSpec.describe FeedbackReservationsMail do
       before { create(:reservation, status:, datetime: 1.day.ago) }
 
       it do
-        expect { described_class.run! }.not_to raise_error
-      end
-
-      it do
         expect(eligible).to be_empty
+        expect { described_class.run! }.not_to raise_error
       end
     end
   end

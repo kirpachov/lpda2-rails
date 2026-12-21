@@ -4,36 +4,20 @@ require "rails_helper"
 
 RSpec.shared_examples "failed request DELETE /v1/admin/table_types/<table-type-id>" do
   it do
-    req
+    expect { req }.to(not_change { TableType.all.as_json })
     expect(response).not_to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(response).not_to have_http_status(:internal_server_error)
-  end
-
-  it do
-    req
     expect(json).to include(message: String)
   end
-
-  it { expect { req }.not_to(change { TableType.all.as_json }) }
 end
 
 RSpec.shared_examples "successful request DELETE /v1/admin/table_types/<table-type-id>" do
   it do
-    req
+    expect { req }.to not_change(TableType, :count)
+      .and(change { TableType.all.pluck(:status) })
     expect(response).to have_http_status(:no_content)
-  end
-
-  it do
-    req
     expect(json).not_to include(message: String)
   end
-
-  it { expect { req }.not_to(change(TableType, :count)) }
-  it { expect { req }.to(change { TableType.all.pluck(:status) }) }
 end
 
 RSpec.describe "DELETE /v1/admin/table_types/<table-type-id>" do
@@ -77,8 +61,10 @@ RSpec.describe "DELETE /v1/admin/table_types/<table-type-id>" do
   context "when creating a basic table type" do
     it_behaves_like "successful request DELETE /v1/admin/table_types/<table-type-id>"
 
-    it { expect { req }.to(change { table_type.reload.status }.from("active").to("deleted")) }
-    it { expect { req }.to(change { TableType.visible.count }.by(-1)) }
+    it do
+      expect { req }.to change { table_type.reload.status }.from("active").to("deleted")
+        .and(change { TableType.visible.count }.by(-1))
+    end
   end
 
   context "when providing non-existent table type id" do
@@ -105,7 +91,9 @@ RSpec.describe "DELETE /v1/admin/table_types/<table-type-id>" do
 
     it_behaves_like "failed request DELETE /v1/admin/table_types/<table-type-id>"
 
-    it { expect { req }.not_to(change { TableType.all.as_json }) }
-    it { expect { req }.not_to(change { TableTypeToPreorderReservationGroup.all.as_json }) }
+    it do
+      expect { req }.to not_change { TableType.all.as_json }
+        .and(not_change { TableTypeToPreorderReservationGroup.all.as_json })
+    end
   end
 end

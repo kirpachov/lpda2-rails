@@ -81,13 +81,15 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
 
         before { req }
 
-        it { expect(file.sheets).to contain_exactly("Prenotazioni") }
-        it { expect(file.sheet("Prenotazioni").row(1)).to include("datetime") }
-        it { expect(file.sheet("Prenotazioni").row(1)).to include("id") }
-        it { expect(file.sheet("Prenotazioni").row(1)).to include("secret") }
-        it { expect(file.sheet("Prenotazioni").row(1)).to include("payment_value") }
-        it { expect(file.sheet("Prenotazioni").row(1)).to include("payment_status") }
-        it { expect(file.sheet("Prenotazioni").row(1)).to include("payment_hpp_url") }
+        it do
+          expect(file.sheets).to contain_exactly("Prenotazioni")
+          expect(file.sheet("Prenotazioni").row(1)).to include("datetime")
+          expect(file.sheet("Prenotazioni").row(1)).to include("id")
+          expect(file.sheet("Prenotazioni").row(1)).to include("secret")
+          expect(file.sheet("Prenotazioni").row(1)).to include("payment_value")
+          expect(file.sheet("Prenotazioni").row(1)).to include("payment_status")
+          expect(file.sheet("Prenotazioni").row(1)).to include("payment_hpp_url")
+        end
 
         it {
           expect(file.sheet("Prenotazioni").column(col_index("id"))).to contain_exactly("id", *reservations.map(&:id))
@@ -191,8 +193,10 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
         let(:date_from) { 1.day.ago.strftime("%Y-%m-%d") }
         let(:date_to) { 2.days.from_now.strftime("%Y-%m-%d") }
 
-        it { expect(col_values("datetime").count).to eq 2 }
-        it { expect(col_values("id")).to match_array(reservations[1..].map(&:id)) }
+        it do
+          expect(col_values("datetime").count).to eq 2
+          expect(col_values("id")).to match_array(reservations[1..].map(&:id))
+        end
       end
 
       context do
@@ -201,8 +205,10 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
         let(:date_from) { 1.year.ago.strftime("%Y-%m-%d") }
         let(:date_to) { 2.days.from_now.strftime("%Y-%m-%d") }
 
-        it { expect(col_values("datetime").count).to eq 3 }
-        it { expect(col_values("id")).to match_array(reservations.map(&:id)) }
+        it do
+          expect(col_values("datetime").count).to eq 3
+          expect(col_values("id")).to match_array(reservations.map(&:id))
+        end
       end
 
       context do
@@ -211,8 +217,10 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
         let(:date_from) { 1.year.ago.strftime("%Y-%m-%d") }
         let(:date_to) { 1.week.ago.strftime("%Y-%m-%d") }
 
-        it { expect(col_values("datetime").count).to eq 1 }
-        it { expect(col_values("id")).to match_array(reservations[0].id) }
+        it do
+          expect(col_values("datetime").count).to eq 1
+          expect(col_values("id")).to match_array(reservations[0].id)
+        end
       end
     end
 

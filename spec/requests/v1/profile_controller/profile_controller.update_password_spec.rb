@@ -19,8 +19,10 @@ RSpec.describe "PATCH /v1/profile/password" do
 
     before { req }
 
-    it { expect(json).to include(message: String) }
-    it { expect(response).to have_http_status(:unauthorized) }
+    it do
+      expect(json).to include(message: String)
+      expect(response).to have_http_status(:unauthorized)
+    end
   end
 
   context "when current password is not correct" do
@@ -28,9 +30,10 @@ RSpec.describe "PATCH /v1/profile/password" do
 
     before { req }
 
-    it { expect(json).to include(message: String) }
-
-    it { expect(response).to have_http_status(:unprocessable_entity) }
+    it do
+      expect(json).to include(message: String)
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
   end
 
   context "when new password is too short" do
@@ -38,9 +41,10 @@ RSpec.describe "PATCH /v1/profile/password" do
 
     before { req }
 
-    it { expect(json).to include(message: String) }
-
-    it { expect(response).to have_http_status(:unprocessable_entity) }
+    it do
+      expect(json).to include(message: String)
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
   end
 
   context "when params are valid. Should update user email and send notification" do

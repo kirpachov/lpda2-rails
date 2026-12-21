@@ -17,8 +17,10 @@ RSpec.context "GET /v1/reservations/valid_dates", type: :request do
       req
     end
 
-    it { expect(response).to have_http_status(:ok) }
-    it { expect(json).to eq [] }
+    it do
+      expect(response).to have_http_status(:ok)
+      expect(json).to eq []
+    end
   end
 
   context "when there are weekly holidays but dont overlap to any turn" do
@@ -40,10 +42,12 @@ RSpec.context "GET /v1/reservations/valid_dates", type: :request do
       end
     end
 
-    it { expect(Holiday.weekly.count).to eq(7 * 3) }
-    it { expect(Holiday.count).to eq(7 * 3) }
-    it { is_expected.to have_http_status(:ok) }
-    it { expect(json).not_to include(message: String) }
+    it do
+      expect(Holiday.weekly.count).to eq(7 * 3)
+      expect(Holiday.count).to eq(7 * 3)
+      is_expected.to have_http_status(:ok)
+      expect(json).not_to include(message: String)
+    end
 
     it do
       expect(json).to eq([
@@ -69,10 +73,12 @@ RSpec.context "GET /v1/reservations/valid_dates", type: :request do
       end
     end
 
-    it { expect(Holiday.weekly.count).to eq(7) }
-    it { expect(Holiday.count).to eq(7) }
-    it { is_expected.to have_http_status(:ok) }
-    it { expect(json).not_to include(message: String) }
+    it do
+      expect(Holiday.weekly.count).to eq(7)
+      expect(Holiday.count).to eq(7)
+      is_expected.to have_http_status(:ok)
+      expect(json).not_to include(message: String)
+    end
 
     it do
       expect(json).to eq([])
@@ -92,8 +98,10 @@ RSpec.context "GET /v1/reservations/valid_dates", type: :request do
       end
     end
 
-    it { is_expected.to have_http_status(:ok) }
-    it { expect(json).not_to include(message: String) }
+    it do
+      is_expected.to have_http_status(:ok)
+      expect(json).not_to include(message: String)
+    end
 
     it do
       expect(json).to eq([
@@ -129,8 +137,10 @@ RSpec.context "GET /v1/reservations/valid_dates", type: :request do
         end
       end
 
-      it { is_expected.to have_http_status(:ok) }
-      it { expect(json).to eq((Time.zone.now.to_date..(Time.zone.now.to_date + 5.days)).map(&:to_s)) }
+      it do
+        is_expected.to have_http_status(:ok)
+        expect(json).to eq((Time.zone.now.to_date..(Time.zone.now.to_date + 5.days)).map(&:to_s))
+      end
     end
 
     context "when setting reservation_min_hours_in_advance is set, should reflect that." do
@@ -142,8 +152,10 @@ RSpec.context "GET /v1/reservations/valid_dates", type: :request do
         end
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+      end
 
       it do
         expect(json[0]).to eq(1.day.from_now.to_date.to_s)
@@ -160,8 +172,10 @@ RSpec.context "GET /v1/reservations/valid_dates", type: :request do
         end
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+      end
 
       it do
         expect(json[0]).to eq(1.day.from_now.to_date.to_s)
@@ -180,8 +194,10 @@ RSpec.context "GET /v1/reservations/valid_dates", type: :request do
         end
       end
 
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(json).not_to include(message: String) }
+      it do
+        expect(response).to have_http_status(:ok)
+        expect(json).not_to include(message: String)
+      end
 
       it do
         expect(json).to contain_exactly(4.days.from_now.to_date.to_s, 5.days.from_now.to_date.to_s)

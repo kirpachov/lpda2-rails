@@ -3,11 +3,9 @@
 require "rails_helper"
 
 RSpec.shared_examples "failed request POST /v1/admin/reservations/<id>/replace_payment" do |status: nil, message: nil|
-  it { expect { req }.not_to(change { ReservationPayment.all.as_json }) }
-  it { expect { req }.not_to(change { Reservation.all.as_json }) }
-
   it do
-    expect { req }.not_to(change { [ReservationPayment.all.as_json, Reservation.all.as_json] })
+    expect { req }.to not_change { ReservationPayment.all.as_json }
+      .and(not_change { Reservation.all.as_json })
 
     expect(json[:message].to_s.downcase).to include(message.to_s.downcase) if message
 
@@ -25,16 +23,14 @@ end
 
 RSpec.shared_examples "successful request POST /v1/admin/reservations/<id>/replace_payment" do
   it do
-    expect { req }.not_to(change do
-                            [Reservation.count, ReservationPayment.count,
-                             ReservationPayment.all.as_json(only: %i[value preorder_type reservation_id])]
-                          end)
+    expect { req }.to not_change {
+      [Reservation.count, ReservationPayment.count,
+       ReservationPayment.all.as_json(only: %i[value preorder_type reservation_id])]
+    }.and(change { Reservation.all.as_json })
+     .and(change { ReservationPayment.all.as_json })
     expect(json).not_to include(message: String)
     expect(response).to have_http_status(:ok)
   end
-
-  it { expect { req }.to(change { Reservation.all.as_json }) }
-  it { expect { req }.to(change { ReservationPayment.all.as_json }) }
 
   it do
     expect do
@@ -85,23 +81,13 @@ RSpec.describe "POST /v1/admin/reservations/<id>/replace_payment" do
   context "when not authenticated" do
     let(:default_headers) { {} }
 
-    include_context "failed request POST /v1/admin/reservations/<id>/replace_payment"
-
-    it do
-      req
-      expect(response).to have_http_status(:unauthorized)
-    end
+    include_context "failed request POST /v1/admin/reservations/<id>/replace_payment", status: :unauthorized
   end
 
   context "when current user is not root" do
     let(:current_user_root_at) { nil }
 
-    include_context "failed request POST /v1/admin/reservations/<id>/replace_payment"
-
-    it do
-      req
-      expect(response).to have_http_status(:forbidden)
-    end
+    include_context "failed request POST /v1/admin/reservations/<id>/replace_payment", status: :forbidden
   end
 
   context "when reservation does not have email it's fine" do

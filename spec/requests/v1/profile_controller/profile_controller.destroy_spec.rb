@@ -17,8 +17,10 @@ RSpec.describe "DELETE /v1/profile" do
 
     before { req }
 
-    it { expect(json).to include(message: String) }
-    it { expect(response).to have_http_status(:unauthorized) }
+    it do
+      expect(json).to include(message: String)
+      expect(response).to have_http_status(:unauthorized)
+    end
   end
 
   context "will update users status" do

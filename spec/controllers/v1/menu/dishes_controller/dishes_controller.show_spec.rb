@@ -26,11 +26,12 @@ RSpec.describe V1::Menu::DishesController do
 
       let(:dish) { create(:menu_dish, name: nil, description: nil) }
 
-      it { expect(dish).to be_valid }
-
-      it { expect(response).to be_successful }
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(subject).to include(id: Integer, name: nil, description: nil) }
+      it do
+        expect(dish).to be_valid
+        expect(response).to be_successful
+        expect(response).to have_http_status(:ok)
+        expect(subject).to include(id: Integer, name: nil, description: nil)
+      end
     end
 
     context "when passing a invalid id" do
@@ -71,9 +72,11 @@ RSpec.describe V1::Menu::DishesController do
 
       before { dish.images = [create(:image, :with_attached_image)] }
 
-      it { expect(dish).to be_valid }
-      it { expect(response).to have_http_status(:ok) }
-      it { expect(subject).to include(images: Array) }
+      it do
+        expect(dish).to be_valid
+        expect(response).to have_http_status(:ok)
+        expect(subject).to include(images: Array)
+      end
     end
 
     context "when dish has name" do
@@ -87,15 +90,15 @@ RSpec.describe V1::Menu::DishesController do
         req(id: dish.id)
       end
 
-      it { expect(dish.name).to eq "test" }
-
-      it { expect(dish).to be_valid }
-      it { expect(response).to have_http_status(:ok) }
-
-      it { is_expected.to include(name: "test") }
-      it { is_expected.to include(translations: Hash) }
-      it { expect(subject[:translations]).to include(name: Hash) }
-      it { expect(subject.dig(:translations, :name)).to include(en: "test") }
+      it do
+        expect(dish.name).to eq "test"
+        expect(dish).to be_valid
+        expect(response).to have_http_status(:ok)
+        is_expected.to include(name: "test")
+        is_expected.to include(translations: Hash)
+        expect(subject[:translations]).to include(name: Hash)
+        expect(subject.dig(:translations, :name)).to include(en: "test")
+      end
     end
 
     context "when dish has description (in another language)" do
@@ -114,12 +117,12 @@ RSpec.describe V1::Menu::DishesController do
         @initial_lang = nil
       end
 
-      it { expect(dish.description).to eq "test-#{I18n.locale}" }
-
-      it { expect(dish).to be_valid }
-      it { expect(response).to have_http_status(:ok) }
-
-      it { is_expected.to include(description: "test-#{I18n.locale}") }
+      it do
+        expect(dish.description).to eq "test-#{I18n.locale}"
+        expect(dish).to be_valid
+        expect(response).to have_http_status(:ok)
+        is_expected.to include(description: "test-#{I18n.locale}")
+      end
     end
   end
 end

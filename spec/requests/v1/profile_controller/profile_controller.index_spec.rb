@@ -17,8 +17,10 @@ RSpec.describe "GET /v1/profile" do
 
     before { req }
 
-    it { expect(json).to include(message: String) }
-    it { expect(response).to have_http_status(:unauthorized) }
+    it do
+      expect(json).to include(message: String)
+      expect(response).to have_http_status(:unauthorized)
+    end
   end
 
   context "when user is authenticated" do
@@ -31,9 +33,11 @@ RSpec.describe "GET /v1/profile" do
                                      can_root: current_user.can_root, created_at: String, updated_at: String)
     }
 
-    it { expect(json[:user]).not_to include(:password) }
-    it { expect(json[:user]).not_to include(:password_digest) }
-    it { expect(json[:user]).not_to include(:enc_otp_key) }
-    it { expect(json[:user]).not_to include(:otp_key) }
+    it do
+      expect(json[:user]).not_to include(:password)
+      expect(json[:user]).not_to include(:password_digest)
+      expect(json[:user]).not_to include(:enc_otp_key)
+      expect(json[:user]).not_to include(:otp_key)
+    end
   end
 end

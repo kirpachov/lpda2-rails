@@ -4,36 +4,20 @@ require "rails_helper"
 
 RSpec.shared_examples "failed request PATCH /v1/admin/table_types/<table-type-id>" do
   it do
-    req
+    expect { req }.to(not_change { TableType.all.as_json })
     expect(response).not_to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(response).not_to have_http_status(:internal_server_error)
-  end
-
-  it do
-    req
     expect(json).to include(message: String)
   end
-
-  it { expect { req }.not_to(change { TableType.all.as_json }) }
 end
 
 RSpec.shared_examples "successful request PATCH /v1/admin/table_types/<table-type-id>" do
   it do
-    req
+    expect { req }.to change { TableType.all.as_json }
+      .and(not_change { TableType.count })
     expect(response).to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(json).not_to include(message: String)
   end
-
-  it { expect { req }.to(change { TableType.all.as_json }) }
-  it { expect { req }.not_to(change { TableType.count }) }
 end
 
 RSpec.describe "PATCH /v1/admin/table_types/<table-type-id>" do

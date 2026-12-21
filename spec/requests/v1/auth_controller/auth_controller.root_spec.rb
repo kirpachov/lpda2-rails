@@ -18,10 +18,6 @@ RSpec.describe "POST /v1/auth/login" do
     it do
       req
       expect(response).to have_http_status(:forbidden)
-    end
-
-    it do
-      req
       expect(json).to include(message: I18n.t("errors.messages.user_cannot_root"))
     end
   end
@@ -29,22 +25,11 @@ RSpec.describe "POST /v1/auth/login" do
   context "when correct password is provided receives 200" do
     before { current_user.update!(can_root: true) }
 
-    it { expect { req }.to(change { current_user.reload.root_at }.from(nil)) }
-
-    it { expect { req }.to(change { current_user.reload.root? }.from(false)) }
-
     it do
-      req
+      expect { req }.to change { current_user.reload.root_at }.from(nil)
+        .and(change { current_user.reload.root? }.from(false))
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json).to include(sucess: true)
-    end
-
-    it do
-      req
       expect(current_user.reload.root?).to be(true)
     end
 
@@ -65,28 +50,13 @@ RSpec.describe "POST /v1/auth/login" do
       current_user.update!(can_root: true)
     end
 
-    it { expect { req }.not_to(change { current_user.reload.root_at }) }
-
-    it { expect { req }.not_to(change { current_user.reload.root? }) }
-
     it do
-      req
+      expect { req }.to not_change { current_user.reload.root_at }
+        .and(not_change { current_user.reload.root? })
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json).to include(details: Hash)
-    end
-
-    it do
-      req
       expect(json.dig(:details,
                       :password)).to be_present.and(be_a(Array)).and(include(I18n.t("errors.messages.invalid_password")))
-    end
-
-    it do
-      req
       expect(current_user.reload.root?).to be(false)
     end
   end
@@ -94,22 +64,11 @@ RSpec.describe "POST /v1/auth/login" do
   context "when the current user cannot root" do
     before { current_user.update!(can_root: false) }
 
-    it { expect { req }.not_to(change { current_user.reload.root_at }) }
-
-    it { expect { req }.not_to(change { current_user.reload.root? }) }
-
     it do
-      req
+      expect { req }.to not_change { current_user.reload.root_at }
+        .and(not_change { current_user.reload.root? })
       expect(response).to have_http_status(:forbidden)
-    end
-
-    it do
-      req
       expect(json).to include(details: Hash)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end

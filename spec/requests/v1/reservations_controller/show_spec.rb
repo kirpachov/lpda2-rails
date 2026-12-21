@@ -21,20 +21,22 @@ RSpec.describe "GET /v1/reservations/:secret" do
   end
 
   context "normally should not need stripe APIs" do
-    it { expect { req }.not_to(change(Log::StripeEvent, :count)) }
-    it { expect(req).to eq(200) }
-    it { expect { req }.not_to(change { reservation.reload.as_json }) }
-    it { expect { req }.not_to(change { payment.reload.as_json }) }
+    it "responds with 200 without changing anything" do
+      expect { expect(req).to eq(200) }.to not_change(Log::StripeEvent, :count)
+        .and(not_change { reservation.reload.as_json })
+        .and(not_change { payment.reload.as_json })
+    end
   end
 
   context "when providing ?reload_payment=true" do
     let(:default_params) { { reload_payment: true } }
     let(:payment) { create(:reservation_payment, :stripe_authorization, status: "todo", reservation:) }
 
-    it { expect(req).to eq(200) }
     # it { expect { req }.to(change(Log::StripeEvent, :count)) }
-    it { expect { req }.not_to(change { reservation.reload.as_json }) }
-    it { expect { req }.to(change { payment.reload.status }.from("todo").to("authorized")) }
+    it "responds with 200 and authorizes the payment" do
+      expect { expect(req).to eq(200) }.to not_change { reservation.reload.as_json }
+        .and(change { payment.reload.status }.from("todo").to("authorized"))
+    end
   end
 
   context "when providing ?reload_payment=true" do
@@ -49,9 +51,10 @@ RSpec.describe "GET /v1/reservations/:secret" do
       )
     end
 
-    it { expect(req).to eq(200) }
     # it { expect { req }.to(change(Log::StripeEvent, :count)) }
-    it { expect { req }.not_to(change { reservation.reload.as_json }) }
-    it { expect { req }.to(change { payment.reload.status }.from("todo").to("paid")) }
+    it "responds with 200 and marks the payment as paid" do
+      expect { expect(req).to eq(200) }.to not_change { reservation.reload.as_json }
+        .and(change { payment.reload.status }.from("todo").to("paid"))
+    end
   end
 end

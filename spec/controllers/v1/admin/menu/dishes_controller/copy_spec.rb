@@ -73,14 +73,18 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { dish.images = images }
 
-        it { expect(dish.images.map(&:id)).to match_array(images.map(&:id)) }
-        it { expect(dish.images.count).to be_positive }
+        it do
+          expect(dish.images.map(&:id)).to match_array(images.map(&:id))
+          expect(dish.images.count).to be_positive
+        end
 
         context 'and providing {copy_images: "full"}' do
           subject { req(dish.id, { copy_images: "full" }) }
 
-          it { is_expected.to be_successful }
-          it { is_expected.to have_http_status(:ok) }
+          it do
+            is_expected.to be_successful
+            is_expected.to have_http_status(:ok)
+          end
 
           it { expect { subject }.to change(Image, :count).by(images.count) }
           it { expect { subject }.to change(ImageToRecord, :count).by(images.count) }
@@ -90,9 +94,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
             let(:result) { Menu::Dish.find(parsed_response_body.dig(:item, :id)) }
 
-            it { expect(parsed_response_body).to include(item: Hash) }
-            it { expect(result.images.count).to eq(images.count) }
-            it { expect(result.images.map(&:id)).not_to match_array(images.map(&:id)) }
+            it do
+              expect(parsed_response_body).to include(item: Hash)
+              expect(result.images.count).to eq(images.count)
+              expect(result.images.map(&:id)).not_to match_array(images.map(&:id))
+            end
           end
         end
 
@@ -132,14 +138,18 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { dish.ingredients = ingredients }
 
-        it { expect(dish.ingredients.map(&:id)).to match_array(ingredients.map(&:id)) }
-        it { expect(dish.ingredients.count).to be_positive }
+        it do
+          expect(dish.ingredients.map(&:id)).to match_array(ingredients.map(&:id))
+          expect(dish.ingredients.count).to be_positive
+        end
 
         context 'and providing {copy_ingredients: "full"}' do
           subject { req(dish.id, { copy_ingredients: "full" }) }
 
-          it { is_expected.to be_successful }
-          it { is_expected.to have_http_status(:ok) }
+          it do
+            is_expected.to be_successful
+            is_expected.to have_http_status(:ok)
+          end
 
           it { expect { subject }.to change(Menu::Ingredient, :count).by(ingredients.count) }
           it { expect { subject }.to change(Menu::IngredientsInDish, :count).by(ingredients.count) }
@@ -149,9 +159,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
             let(:result) { Menu::Dish.find(parsed_response_body.dig(:item, :id)) }
 
-            it { expect(parsed_response_body).to include(item: Hash) }
-            it { expect(result.ingredients.count).to eq(ingredients.count) }
-            it { expect(result.ingredients.map(&:id)).not_to match_array(ingredients.map(&:id)) }
+            it do
+              expect(parsed_response_body).to include(item: Hash)
+              expect(result.ingredients.count).to eq(ingredients.count)
+              expect(result.ingredients.map(&:id)).not_to match_array(ingredients.map(&:id))
+            end
           end
         end
 
@@ -191,14 +203,18 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { dish.allergens = allergens }
 
-        it { expect(dish.allergens.map(&:id)).to match_array(allergens.map(&:id)) }
-        it { expect(dish.allergens.count).to be_positive }
+        it do
+          expect(dish.allergens.map(&:id)).to match_array(allergens.map(&:id))
+          expect(dish.allergens.count).to be_positive
+        end
 
         context 'and providing {copy_allergens: "full"}' do
           subject { req(dish.id, { copy_allergens: "full" }) }
 
-          it { is_expected.to be_successful }
-          it { is_expected.to have_http_status(:ok) }
+          it do
+            is_expected.to be_successful
+            is_expected.to have_http_status(:ok)
+          end
 
           it { expect { subject }.to change(Menu::Allergen, :count).by(allergens.count) }
           it { expect { subject }.to change(Menu::AllergensInDish, :count).by(allergens.count) }
@@ -208,9 +224,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
             let(:result) { Menu::Dish.find(parsed_response_body.dig(:item, :id)) }
 
-            it { expect(parsed_response_body).to include(item: Hash) }
-            it { expect(result.allergens.count).to eq(allergens.count) }
-            it { expect(result.allergens.map(&:id)).not_to match_array(allergens.map(&:id)) }
+            it do
+              expect(parsed_response_body).to include(item: Hash)
+              expect(result.allergens.count).to eq(allergens.count)
+              expect(result.allergens.map(&:id)).not_to match_array(allergens.map(&:id))
+            end
           end
         end
 
@@ -250,14 +268,18 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
         before { dish.tags = tags }
 
-        it { expect(dish.tags.map(&:id)).to match_array(tags.map(&:id)) }
-        it { expect(dish.tags.count).to be_positive }
+        it do
+          expect(dish.tags.map(&:id)).to match_array(tags.map(&:id))
+          expect(dish.tags.count).to be_positive
+        end
 
         context 'and providing {copy_tags: "full"}' do
           subject { req(dish.id, { copy_tags: "full" }) }
 
-          it { is_expected.to be_successful }
-          it { is_expected.to have_http_status(:ok) }
+          it do
+            is_expected.to be_successful
+            is_expected.to have_http_status(:ok)
+          end
 
           it { expect { subject }.to change(Menu::Tag, :count).by(tags.count) }
           it { expect { subject }.to change(Menu::TagsInDish, :count).by(tags.count) }
@@ -267,9 +289,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
 
             let(:result) { Menu::Dish.find(parsed_response_body.dig(:item, :id)) }
 
-            it { expect(parsed_response_body).to include(item: Hash) }
-            it { expect(result.tags.count).to eq(tags.count) }
-            it { expect(result.tags.map(&:id)).not_to match_array(tags.map(&:id)) }
+            it do
+              expect(parsed_response_body).to include(item: Hash)
+              expect(result.tags.count).to eq(tags.count)
+              expect(result.tags.map(&:id)).not_to match_array(tags.map(&:id))
+            end
           end
         end
 

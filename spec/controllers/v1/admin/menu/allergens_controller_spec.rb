@@ -95,8 +95,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
       context "response" do
         subject { parsed_response_body }
 
-        it { is_expected.to be_a(Hash) }
-        it { is_expected.to include(items: Array, metadata: Hash) }
+        it do
+          is_expected.to be_a(Hash)
+          is_expected.to include(items: Array, metadata: Hash)
+        end
       end
     end
 
@@ -106,8 +108,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
         create_menu_allergens(10)
       end
 
-      it { expect(Menu::Allergen.count).to eq 10 }
-      it { expect(Menu::Allergen.all.pluck(:status)).to all(eq "active") }
+      it do
+        expect(Menu::Allergen.count).to eq 10
+        expect(Menu::Allergen.all.pluck(:status)).to all(eq "active")
+      end
 
       context "without pagination params" do
         subject { parsed_response_body }
@@ -117,13 +121,14 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           req
         end
 
-        it { expect(Menu::Allergen.count).to eq 30 }
-        it { expect(Menu::Allergen.all.pluck(:status)).to all(eq "active") }
-
-        it { expect(subject[:items].size).to eq 10 }
-        it { expect(subject[:metadata][:total_count]).to eq 30 }
-        it { expect(subject[:metadata][:current_page]).to eq 1 }
-        it { expect(subject[:metadata][:per_page]).to eq 10 }
+        it do
+          expect(Menu::Allergen.count).to eq 30
+          expect(Menu::Allergen.all.pluck(:status)).to all(eq "active")
+          expect(subject[:items].size).to eq 10
+          expect(subject[:metadata][:total_count]).to eq 30
+          expect(subject[:metadata][:current_page]).to eq 1
+          expect(subject[:metadata][:per_page]).to eq 10
+        end
       end
 
       context "page 1" do
@@ -131,10 +136,12 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
         before { req(page: 1, per_page: 3) }
 
-        it { expect(subject[:items].size).to eq 3 }
-        it { expect(subject[:metadata][:total_count]).to eq 10 }
-        it { expect(subject[:metadata][:current_page]).to eq 1 }
-        it { expect(subject[:metadata][:per_page]).to eq 3 }
+        it do
+          expect(subject[:items].size).to eq 3
+          expect(subject[:metadata][:total_count]).to eq 10
+          expect(subject[:metadata][:current_page]).to eq 1
+          expect(subject[:metadata][:per_page]).to eq 3
+        end
       end
 
       context "page 2" do
@@ -142,10 +149,12 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
         before { req(page: 2, per_page: 3) }
 
-        it { expect(subject[:items].size).to eq 3 }
-        it { expect(subject[:metadata][:total_count]).to eq 10 }
-        it { expect(subject[:metadata][:current_page]).to eq 2 }
-        it { expect(subject[:metadata][:per_page]).to eq 3 }
+        it do
+          expect(subject[:items].size).to eq 3
+          expect(subject[:metadata][:total_count]).to eq 10
+          expect(subject[:metadata][:current_page]).to eq 2
+          expect(subject[:metadata][:per_page]).to eq 3
+        end
 
         context "should equal to offset 1" do
           before do
@@ -163,10 +172,12 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
         before { req(page: 4, per_page: 3) }
 
-        it { expect(subject[:items].size).to eq 1 }
-        it { expect(subject[:metadata][:total_count]).to eq 10 }
-        it { expect(subject[:metadata][:current_page]).to eq 4 }
-        it { expect(subject[:metadata][:per_page]).to eq 3 }
+        it do
+          expect(subject[:items].size).to eq 1
+          expect(subject[:metadata][:total_count]).to eq 10
+          expect(subject[:metadata][:current_page]).to eq 4
+          expect(subject[:metadata][:per_page]).to eq 3
+        end
       end
 
       context "page 10" do
@@ -174,10 +185,12 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
         before { req(page: 10, per_page: 3) }
 
-        it { expect(subject[:items].size).to eq 0 }
-        it { expect(subject[:metadata][:total_count]).to eq 10 }
-        it { expect(subject[:metadata][:current_page]).to eq 10 }
-        it { expect(subject[:metadata][:per_page]).to eq 3 }
+        it do
+          expect(subject[:items].size).to eq 0
+          expect(subject[:metadata][:total_count]).to eq 10
+          expect(subject[:metadata][:current_page]).to eq 10
+          expect(subject[:metadata][:per_page]).to eq 3
+        end
       end
 
       context "when calling all pages to get all allergens" do
@@ -191,9 +204,11 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           @items
         end
 
-        it { expect(subject.length).to eq 10 }
-        it { expect(subject).to all(be_a(Hash)) }
-        it { expect(subject.pluck(:id).uniq.count).to eq 10 }
+        it do
+          expect(subject.length).to eq 10
+          is_expected.to all(be_a(Hash))
+          expect(subject.pluck(:id).uniq.count).to eq 10
+        end
       end
     end
 
@@ -214,10 +229,12 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
         before { req }
 
         context "checking test data" do
-          it { expect(Menu::Allergen.count).to eq 1 }
-          it { expect(subject).to be_a(Hash) }
-          it { expect(Menu::Allergen.find(subject[:id])).to be_a(Menu::Allergen) }
-          it { expect(allergen.image).not_to be_nil }
+          it do
+            expect(Menu::Allergen.count).to eq 1
+            is_expected.to be_a(Hash)
+            expect(Menu::Allergen.find(subject[:id])).to be_a(Menu::Allergen)
+            expect(allergen.image).not_to be_nil
+          end
         end
 
         it_behaves_like ADMIN_MENU_ALLERGEN_ITEM, has_name: false, has_description: false, has_image: true
@@ -231,12 +248,14 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
         end
 
         context "checking test data" do
-          it { expect(Menu::Allergen.count).to eq 5 }
-          it { expect(Menu::Allergen.all).to all(be_valid) }
-          it { expect(Menu::Allergen.all.map(&:name)).to all(be_present) }
-          it { expect(Menu::Allergen.all.map(&:name)).to all(be_a String) }
-          it { expect(Menu::Allergen.all.map(&:description)).to all(be_present) }
-          it { expect(Menu::Allergen.all.map(&:description)).to all(be_a String) }
+          it do
+            expect(Menu::Allergen.count).to eq 5
+            expect(Menu::Allergen.all).to all(be_valid)
+            expect(Menu::Allergen.all.map(&:name)).to all(be_present)
+            expect(Menu::Allergen.all.map(&:name)).to all(be_a String)
+            expect(Menu::Allergen.all.map(&:description)).to all(be_present)
+            expect(Menu::Allergen.all.map(&:description)).to all(be_a String)
+          end
         end
 
         context "when querying with {query: ''} should return all items" do
@@ -245,8 +264,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
             parsed_response_body[:items]
           end
 
-          it { expect(subject.count).to eq 5 }
-          it { expect(subject.pluck(:id).uniq.count).to eq 5 }
+          it do
+            expect(subject.count).to eq 5
+            expect(subject.pluck(:id).uniq.count).to eq 5
+          end
         end
 
         context "when querying with {query: nil} should return all items" do
@@ -255,8 +276,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
             parsed_response_body[:items]
           end
 
-          it { expect(subject.count).to eq 5 }
-          it { expect(subject.pluck(:id).uniq.count).to eq 5 }
+          it do
+            expect(subject.count).to eq 5
+            expect(subject.pluck(:id).uniq.count).to eq 5
+          end
         end
 
         context "when querying with {query: 'Allergen #1'} should return just the first item" do
@@ -265,9 +288,11 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
             parsed_response_body[:items]
           end
 
-          it { expect(subject.count).to eq 1 }
-          it { expect(subject.pluck(:id).uniq.count).to eq 1 }
-          it { expect(subject.first[:name]).to eq "Allergen #1!!!" }
+          it do
+            expect(subject.count).to eq 1
+            expect(subject.pluck(:id).uniq.count).to eq 1
+            expect(subject.first[:name]).to eq "Allergen #1!!!"
+          end
         end
 
         context "when querying with {query: 'Description for #1'} should return just the first item" do
@@ -276,10 +301,12 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
             parsed_response_body[:items]
           end
 
-          it { expect(subject.count).to eq 1 }
-          it { expect(subject.pluck(:id).uniq.count).to eq 1 }
-          it { expect(subject.first[:name]).to eq "Allergen #1!!!" }
-          it { expect(subject.first[:description]).to eq "Description for #1!!!" }
+          it do
+            expect(subject.count).to eq 1
+            expect(subject.pluck(:id).uniq.count).to eq 1
+            expect(subject.first[:name]).to eq "Allergen #1!!!"
+            expect(subject.first[:description]).to eq "Description for #1!!!"
+          end
         end
 
         context "when querying with {query: 'Description for #5'} should return just the first item" do
@@ -288,10 +315,12 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
             parsed_response_body[:items]
           end
 
-          it { expect(subject.count).to eq 1 }
-          it { expect(subject.pluck(:id).uniq.count).to eq 1 }
-          it { expect(subject.first[:name]).to eq "Allergen #5!!!" }
-          it { expect(subject.first[:description]).to eq "Description for #5!!!" }
+          it do
+            expect(subject.count).to eq 1
+            expect(subject.pluck(:id).uniq.count).to eq 1
+            expect(subject.first[:name]).to eq "Allergen #5!!!"
+            expect(subject.first[:description]).to eq "Description for #5!!!"
+          end
         end
       end
 
@@ -306,10 +335,12 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           create(:menu_allergen, status: :deleted)
         end
 
-        it { expect(Menu::Allergen.count).to eq 2 }
-        it { expect(Menu::Allergen.visible.count).to eq 1 }
-        it { expect(subject).to all(include(status: "active")) }
-        it { expect(subject.size).to eq 1 }
+        it do
+          expect(Menu::Allergen.count).to eq 2
+          expect(Menu::Allergen.visible.count).to eq 1
+          expect(subject).to all(include(status: "active"))
+          expect(subject.size).to eq 1
+        end
       end
 
       context "when providing {avoid_associated_dish_id: <DishId>}" do
@@ -322,9 +353,11 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           create(:menu_dish).allergens = Menu::Allergen.all
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(parsed_response_body).not_to include(message: String) }
-        it { expect(parsed_response_body[:items].count).to eq 2 }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(parsed_response_body).not_to include(message: String)
+          expect(parsed_response_body[:items].count).to eq 2
+        end
       end
 
       context "when providing {associated_dish_id: <DishId>}" do
@@ -337,10 +370,12 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           create(:menu_dish).allergens = Menu::Allergen.all
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(parsed_response_body).not_to include(message: String) }
-        it { expect(parsed_response_body[:items].count).to eq 1 }
-        it { expect(parsed_response_body.dig(:items, 0, :id)).to eq dish.allergens.first.id }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(parsed_response_body).not_to include(message: String)
+          expect(parsed_response_body[:items].count).to eq 1
+          expect(parsed_response_body.dig(:items, 0, :id)).to eq dish.allergens.first.id
+        end
       end
     end
   end
@@ -372,10 +407,11 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
         let(:allergen) { create(:menu_allergen, name: nil, description: nil) }
 
-        it { expect(allergen).to be_valid }
-
-        it { expect(response).to be_successful }
-        it { expect(response).to have_http_status(:ok) }
+        it do
+          expect(allergen).to be_valid
+          expect(response).to be_successful
+          expect(response).to have_http_status(:ok)
+        end
 
         it_behaves_like ADMIN_MENU_ALLERGEN_ITEM, has_name: false, has_description: false, has_image: false
       end
@@ -406,8 +442,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
         before { allergen.image = create(:image, :with_attached_image) }
 
-        it { expect(allergen).to be_valid }
-        it { expect(response).to have_http_status(:ok) }
+        it do
+          expect(allergen).to be_valid
+          expect(response).to have_http_status(:ok)
+        end
 
         it_behaves_like ADMIN_MENU_ALLERGEN_ITEM, has_name: false, has_description: false, has_image: true
       end
@@ -423,16 +461,19 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           req(id: allergen.id)
         end
 
-        it { expect(allergen.name).to eq "test" }
-
-        it { expect(allergen).to be_valid }
-        it { expect(response).to have_http_status(:ok) }
+        it do
+          expect(allergen.name).to eq "test"
+          expect(allergen).to be_valid
+          expect(response).to have_http_status(:ok)
+        end
 
         it_behaves_like ADMIN_MENU_ALLERGEN_ITEM, has_name: true, has_description: false, has_image: false
-        it { is_expected.to include(name: "test") }
-        it { is_expected.to include(translations: Hash) }
-        it { expect(subject[:translations]).to include(name: Hash) }
-        it { expect(subject.dig(:translations, :name)).to include(en: "test") }
+        it do
+          is_expected.to include(name: "test")
+          is_expected.to include(translations: Hash)
+          expect(subject[:translations]).to include(name: Hash)
+          expect(subject.dig(:translations, :name)).to include(en: "test")
+        end
       end
 
       context "when allergen has description (in another language)" do
@@ -451,10 +492,11 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           @initial_lang = nil
         end
 
-        it { expect(allergen.description).to eq "test-#{I18n.locale}" }
-
-        it { expect(allergen).to be_valid }
-        it { expect(response).to have_http_status(:ok) }
+        it do
+          expect(allergen.description).to eq "test-#{I18n.locale}"
+          expect(allergen).to be_valid
+          expect(response).to have_http_status(:ok)
+        end
 
         it_behaves_like ADMIN_MENU_ALLERGEN_ITEM, has_name: true, has_description: true
         it { is_expected.to include(description: "test-#{I18n.locale}") }
@@ -487,8 +529,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           parsed_response_body[:item]
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+        end
 
         it_behaves_like ADMIN_MENU_ALLERGEN_ITEM, has_name: false, has_description: false, has_image: false
       end
@@ -504,8 +548,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           expect(Menu::Allergen.count).to eq 1
         end
 
-        it { is_expected.to have_http_status(:ok) }
-        it { is_expected.to be_successful }
+        it do
+          is_expected.to have_http_status(:ok)
+          is_expected.to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -595,8 +641,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           expect(Menu::Allergen.count).to eq 1
         end
 
-        it { is_expected.to have_http_status(:ok) }
-        it { is_expected.to be_successful }
+        it do
+          is_expected.to have_http_status(:ok)
+          is_expected.to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -621,8 +669,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           expect(Menu::Allergen.count).to eq 1
         end
 
-        it { is_expected.to have_http_status(:ok) }
-        it { is_expected.to be_successful }
+        it do
+          is_expected.to have_http_status(:ok)
+          is_expected.to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -648,8 +698,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           expect(Menu::Allergen.count).to eq 1
         end
 
-        it { is_expected.to have_http_status(:ok) }
-        it { is_expected.to be_successful }
+        it do
+          is_expected.to have_http_status(:ok)
+          is_expected.to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -686,8 +738,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           expect(Menu::Allergen.count).to eq 1
         end
 
-        it { is_expected.to have_http_status(:ok) }
-        it { is_expected.to be_successful }
+        it do
+          is_expected.to have_http_status(:ok)
+          is_expected.to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -724,8 +778,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           expect(Menu::Allergen.count).to eq 0
         end
 
-        it { is_expected.to have_http_status(:unprocessable_entity) }
-        it { is_expected.not_to be_successful }
+        it do
+          is_expected.to have_http_status(:unprocessable_entity)
+          is_expected.not_to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -742,8 +798,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
             parsed_response_body[:message]
           end
 
-          it { is_expected.to be_a(String) }
-          it { is_expected.to include(I18n.t("errors.messages.invalid_locale", lang: :invalid_locale)) }
+          it do
+            is_expected.to be_a(String)
+            is_expected.to include(I18n.t("errors.messages.invalid_locale", lang: :invalid_locale))
+          end
         end
 
         context "response[:details]" do
@@ -752,9 +810,11 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
             parsed_response_body[:details]
           end
 
-          it { is_expected.to be_a(Hash) }
-          it { is_expected.to include(:name) }
-          it { is_expected.to include(name: Array) }
+          it do
+            is_expected.to be_a(Hash)
+            is_expected.to include(:name)
+            is_expected.to include(name: Array)
+          end
         end
 
         context "after call" do
@@ -769,10 +829,12 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
             parsed_response_body[:details][:name]
           end
 
-          it { is_expected.to be_a(Array) }
-          it { is_expected.not_to be_empty }
-          it { is_expected.to all(be_a(Hash)) }
-          it { is_expected.to all(include(:attribute, :raw_type, :type, :options, :message)) }
+          it do
+            is_expected.to be_a(Array)
+            is_expected.not_to be_empty
+            is_expected.to all(be_a(Hash))
+            is_expected.to all(include(:attribute, :raw_type, :type, :options, :message))
+          end
         end
       end
     end
@@ -806,8 +868,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
         let!(:allergen) { create(:menu_allergen) }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+        end
 
         it_behaves_like ADMIN_MENU_ALLERGEN_ITEM, has_name: true, has_description: false, has_image: false
       end
@@ -828,8 +892,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
         let!(:allergen) { create(:menu_allergen, name: nil, description: nil) }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+        end
 
         it_behaves_like ADMIN_MENU_ALLERGEN_ITEM, has_name: true, has_description: false
         it { is_expected.to include(name: "Hello") }
@@ -891,8 +957,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
         let!(:allergen) { create(:menu_allergen, name: nil, description: nil) }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+        end
 
         it_behaves_like ADMIN_MENU_ALLERGEN_ITEM, has_name: false, has_description: true
         it { is_expected.to include(description: "Hello") }
@@ -906,8 +974,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
         let!(:allergen) { create(:menu_allergen, description: nil) }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+        end
 
         it_behaves_like ADMIN_MENU_ALLERGEN_ITEM, has_name: true, has_description: false, has_image: false
         it { is_expected.to include(name: "Hello") }
@@ -921,9 +991,12 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           it { Mobility.with_locale(:it) { expect(subject.description).to eq nil } }
           it { Mobility.with_locale(:en) { expect(subject.name).to eq "Hello" } }
           it { Mobility.with_locale(:en) { expect(subject.description).to eq nil } }
-          it { expect(subject.name).to eq "Hello" }
-          it { expect(subject.name_it).to eq "Ciao" }
-          it { expect(subject.name_en).to eq "Hello" }
+
+          it do
+            expect(subject.name).to eq "Hello"
+            expect(subject.name_it).to eq "Ciao"
+            expect(subject.name_en).to eq "Hello"
+          end
         end
       end
 
@@ -935,8 +1008,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
         let!(:allergen) { create(:menu_allergen, name: nil, description: nil) }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+        end
 
         it_behaves_like ADMIN_MENU_ALLERGEN_ITEM, has_name: false, has_description: true, has_image: false
 
@@ -947,9 +1022,11 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
           before { req(id: allergen.id, description: { it: "Ciao", en: "Hello" }) }
 
-          it { expect(subject.description).to eq "Hello" }
-          it { expect(subject.description_it).to eq "Ciao" }
-          it { expect(subject.description_en).to eq "Hello" }
+          it do
+            expect(subject.description).to eq "Hello"
+            expect(subject.description_it).to eq "Ciao"
+            expect(subject.description_en).to eq "Hello"
+          end
         end
       end
 
@@ -967,8 +1044,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
           expect(Menu::Allergen.count).to eq 1
         end
 
-        it { is_expected.to have_http_status(:unprocessable_entity) }
-        it { is_expected.not_to be_successful }
+        it do
+          is_expected.to have_http_status(:unprocessable_entity)
+          is_expected.not_to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -985,8 +1064,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
             parsed_response_body[:message]
           end
 
-          it { is_expected.to be_a(String) }
-          it { is_expected.to include(I18n.t("errors.messages.invalid_locale", lang: :invalid_locale)) }
+          it do
+            is_expected.to be_a(String)
+            is_expected.to include(I18n.t("errors.messages.invalid_locale", lang: :invalid_locale))
+          end
         end
 
         context "response[:details]" do
@@ -995,9 +1076,11 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
             parsed_response_body[:details]
           end
 
-          it { is_expected.to be_a(Hash) }
-          it { is_expected.to include(:name) }
-          it { is_expected.to include(name: Array) }
+          it do
+            expect(subject).to be_a(Hash)
+            is_expected.to include(:name)
+            is_expected.to include(name: Array)
+          end
         end
 
         context "response[:details][:name]" do
@@ -1006,10 +1089,12 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
             parsed_response_body[:details][:name]
           end
 
-          it { is_expected.to be_a(Array) }
-          it { is_expected.not_to be_empty }
-          it { is_expected.to all(be_a(Hash)) }
-          it { is_expected.to all(include(:attribute, :raw_type, :type, :options, :message)) }
+          it do
+            is_expected.to be_a(Array)
+            is_expected.not_to be_empty
+            expect(subject).to all(be_a(Hash))
+            is_expected.to all(include(:attribute, :raw_type, :type, :options, :message))
+          end
         end
       end
 
@@ -1028,23 +1113,29 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
         end
 
         context "checking mock data" do
-          it { expect(allergen.name).to eq "test-en" }
-          it { expect(allergen.name_en).to eq "test-en" }
-          it { expect(allergen.name_it).to eq "test-it" }
+          it do
+            expect(allergen.name).to eq "test-en"
+            expect(allergen.name_en).to eq "test-en"
+            expect(allergen.name_it).to eq "test-it"
+          end
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
-        it { expect(subject[:name]).to eq nil }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+          expect(subject[:name]).to eq nil
+        end
 
         context "after request" do
           subject { allergen.reload }
 
           before { req(id: allergen.id, name: nil) }
 
-          it { expect(subject.name).to eq nil }
-          it { expect(subject.name_en).to eq nil }
-          it { expect(subject.name_it).to eq "test-it" }
+          it do
+            expect(subject.name).to eq nil
+            expect(subject.name_en).to eq nil
+            expect(subject.name_it).to eq "test-it"
+          end
         end
       end
 
@@ -1063,23 +1154,29 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
         end
 
         context "checking mock data" do
-          it { expect(allergen.name).to eq "test-en" }
-          it { expect(allergen.name_en).to eq "test-en" }
-          it { expect(allergen.name_it).to eq "test-it" }
+          it do
+            expect(allergen.name).to eq "test-en"
+            expect(allergen.name_en).to eq "test-en"
+            expect(allergen.name_it).to eq "test-it"
+          end
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
-        it { expect(subject[:name]).to eq nil }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+          expect(subject[:name]).to eq nil
+        end
 
         context "after request" do
           subject { allergen.reload }
 
           before { req(id: allergen.id, name: { it: nil, en: nil }) }
 
-          it { expect(subject.name).to eq nil }
-          it { expect(subject.name_en).to eq nil }
-          it { expect(subject.name_it).to eq nil }
+          it do
+            expect(subject.name).to eq nil
+            expect(subject.name_en).to eq nil
+            expect(subject.name_it).to eq nil
+          end
         end
       end
 
@@ -1137,8 +1234,11 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
         let!(:allergen) { create(:menu_allergen) }
 
         it { expect { subject }.to change { Menu::Allergen.visible.count }.by(-1) }
-        it { is_expected.to have_http_status(:no_content) }
-        it { is_expected.to be_successful }
+
+        it do
+          is_expected.to have_http_status(:no_content)
+          is_expected.to be_successful
+        end
       end
 
       context "when cannot delete record" do
@@ -1152,8 +1252,11 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
         before { allow_any_instance_of(Menu::Allergen).to receive(:deleted!).and_return(false) }
 
         it { expect { subject }.not_to(change { Menu::Allergen.visible.count }) }
-        it { is_expected.to have_http_status(:unprocessable_entity) }
-        it { is_expected.not_to be_successful }
+
+        it do
+          is_expected.to have_http_status(:unprocessable_entity)
+          is_expected.not_to be_successful
+        end
       end
 
       context "when record deletion raises error" do
@@ -1167,8 +1270,11 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
         before { allow_any_instance_of(Menu::Allergen).to receive(:deleted!).and_raise(ActiveRecord::RecordInvalid) }
 
         it { expect { subject }.not_to(change { Menu::Allergen.visible.count }) }
-        it { is_expected.to have_http_status(:unprocessable_entity) }
-        it { is_expected.not_to be_successful }
+
+        it do
+          is_expected.to have_http_status(:unprocessable_entity)
+          is_expected.not_to be_successful
+        end
       end
 
       context "if cannot find allergen by id" do
@@ -1208,8 +1314,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
         authenticate_request(user: create(:user))
       end
 
-      it { is_expected.to be_successful }
-      it { is_expected.to have_http_status(:ok) }
+      it do
+        is_expected.to be_successful
+        is_expected.to have_http_status(:ok)
+      end
 
       it { expect { subject }.to change { Menu::Allergen.count }.by(1) }
 
@@ -1226,14 +1334,18 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
         before { allergen.image = image }
 
-        it { expect(allergen.image&.id).to eq(image.id) }
-        it { expect(allergen.image&.id).to be_present }
+        it do
+          expect(allergen.image&.id).to eq(image.id)
+          expect(allergen.image&.id).to be_present
+        end
 
         context 'and providing {copy_image: "full"}' do
           subject { req(allergen.id, { copy_image: "full" }) }
 
-          it { is_expected.to be_successful }
-          it { is_expected.to have_http_status(:ok) }
+          it do
+            is_expected.to be_successful
+            is_expected.to have_http_status(:ok)
+          end
 
           it { expect { subject }.to change { Image.count }.by(1) }
           it { expect { subject }.to change { ImageToRecord.count }.by(1) }
@@ -1243,9 +1355,11 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
             let(:result) { Menu::Allergen.find(parsed_response_body.dig(:item, :id)) }
 
-            it { expect(parsed_response_body).to include(item: Hash) }
-            it { expect(result.image).to be_present }
-            it { expect(result.image&.id).not_to eq(image.id) }
+            it do
+              expect(parsed_response_body).to include(item: Hash)
+              expect(result.image).to be_present
+              expect(result.image&.id).not_to eq(image.id)
+            end
           end
         end
 
@@ -1260,9 +1374,11 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
             let(:result) { Menu::Allergen.find(parsed_response_body.dig(:item, :id)) }
 
-            it { expect(result.image).to be_present }
-            it { expect(result.image.id).to eq image.id }
-            it { expect(result.image.id).to eq allergen.image.id }
+            it do
+              expect(result.image).to be_present
+              expect(result.image.id).to eq image.id
+              expect(result.image.id).to eq allergen.image.id
+            end
           end
         end
 
@@ -1277,8 +1393,10 @@ RSpec.describe V1::Admin::Menu::AllergensController, type: :controller do
 
             let(:result) { Menu::Allergen.find(parsed_response_body.dig(:item, :id)) }
 
-            it { expect(result.image).to be_nil }
-            it { expect(allergen.image).to be_present }
+            it do
+              expect(result.image).to be_nil
+              expect(allergen.image).to be_present
+            end
           end
         end
       end

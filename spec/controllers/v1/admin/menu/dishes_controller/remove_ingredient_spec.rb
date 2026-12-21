@@ -41,8 +41,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
         authenticate_request(user: create(:user))
       end
 
-      it { is_expected.to be_successful }
-      it { is_expected.to have_http_status(:ok) }
+      it do
+        is_expected.to be_successful
+        is_expected.to have_http_status(:ok)
+      end
+
       it { expect { subject }.to change { dish.reload.ingredients.count }.by(-1) }
       it { expect { subject }.to change { Menu::IngredientsInDish.count }.by(-1) }
 

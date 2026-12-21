@@ -20,8 +20,10 @@ RSpec.describe UserMailer do
       expect(mail.subject).to eq I18n.t("user_mailer.welcome_staffer.subject")
     end
 
-    it { expect(mail.body.encoded).to include(token) }
-    it { expect(mail.body.encoded).to include("http") }
+    it do
+      expect(mail.body.encoded).to include(token)
+      expect(mail.body.encoded).to include("http")
+    end
 
     context "when checking text part body" do
       subject(:body) { mail.text_part.body.encoded }

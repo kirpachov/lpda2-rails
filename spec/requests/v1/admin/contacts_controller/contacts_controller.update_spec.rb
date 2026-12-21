@@ -20,10 +20,6 @@ RSpec.describe "PATCH /v1/admin/contacts" do
     it do
       req
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end
@@ -31,9 +27,10 @@ RSpec.describe "PATCH /v1/admin/contacts" do
   context "when contact does not exist" do
     it { expect(Contact.count).to eq 0 }
 
-    it { expect { req }.to(change(Contact, :count).by(1)) }
-
-    it { expect { req }.to change { Contact.where(key:, value:).count }.from(0).to(1) }
+    it do
+      expect { req }.to change(Contact, :count).by(1)
+        .and(change { Contact.where(key:, value:).count }.from(0).to(1))
+    end
 
     it "if making same request again, will not create again a contact" do
       req
@@ -62,21 +59,15 @@ RSpec.describe "PATCH /v1/admin/contacts" do
 
       let(:value) { nil }
 
-      it { expect(Contact.where(key: contact_key).count).to eq(1) }
-
-      it { expect(contact.reload.value).to be_present }
-
       it do
-        req
+        expect(Contact.where(key: contact_key).count).to eq(1)
         expect(contact.reload.value).to be_present
       end
 
-      it { expect { req }.not_to(change(Contact, :count)) }
-
-      it { expect { req }.not_to(change { contact.reload.value }) }
-
       it do
-        req
+        expect { req }.to not_change(Contact, :count)
+          .and(not_change { contact.reload.value })
+        expect(contact.reload.value).to be_present
         expect(json).to include(message: String)
         expect(response).to have_http_status(:unprocessable_entity)
       end
@@ -102,16 +93,14 @@ RSpec.describe "PATCH /v1/admin/contacts" do
 
       let(:value) { nil }
 
-      it { expect(Contact.where(key: contact_key).count).to eq(1) }
-
-      it { expect(contact.reload.value).to be_present }
-
-      it { expect { req }.not_to(change(Contact, :count)) }
-
-      it { expect { req }.to change { contact.reload.value }.to(nil) }
+      it do
+        expect(Contact.where(key: contact_key).count).to eq(1)
+        expect(contact.reload.value).to be_present
+      end
 
       it do
-        req
+        expect { req }.to not_change(Contact, :count)
+          .and(change { contact.reload.value }.to(nil))
         expect(json).not_to include(message: String)
         expect(response).to have_http_status(:ok)
       end
@@ -150,20 +139,10 @@ RSpec.describe "PATCH /v1/admin/contacts" do
         "#{s}#{base}#{s}"
       end
 
-      it { expect { req }.to(change { Contact.where(key:, value: config[:value]).count }.by(1)) }
-
       it do
-        req
+        expect { req }.to change { Contact.where(key:, value: config[:value]).count }.by(1)
         expect(Contact.find_by(key:).value).not_to include(" ")
-      end
-
-      it do
-        req
         expect(json).not_to include(message: String)
-      end
-
-      it do
-        req
         expect(response).to have_http_status(:ok)
       end
     end
@@ -174,25 +153,11 @@ RSpec.describe "PATCH /v1/admin/contacts" do
     let(:clean_value) { value.strip }
     let(:value) { "  Calle Larga XXII Marzo, 2398, 30124 San Marco, Venezia VE, Italy   " }
 
-    it { expect { req }.to(change { Contact.where(key:, value: clean_value).count }.by(1)) }
-
     it do
-      req
+      expect { req }.to change { Contact.where(key:, value: clean_value).count }.by(1)
       expect(Contact.find_by(key:).value).to include(" ")
-    end
-
-    it do
-      req
       expect(Contact.find_by(key:).value).to eq(clean_value)
-    end
-
-    it do
-      req
       expect(json).not_to include(message: String)
-    end
-
-    it do
-      req
       expect(response).to have_http_status(:ok)
     end
   end

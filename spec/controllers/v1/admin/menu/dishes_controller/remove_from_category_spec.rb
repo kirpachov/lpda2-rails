@@ -57,11 +57,13 @@ RSpec.describe V1::Admin::Menu::DishesController do
       context "when category has dishes" do
         before { category }
 
-        it { expect { req }.not_to(change { Menu::Dish.count }) }
-        it { expect { req }.not_to(change { Menu::Dish.visible.count }) }
-        it { expect { req }.not_to(change { dish.reload.status }) }
-        it { expect { req }.to change { category.dishes.count }.by(-1) }
-        it { expect { req }.to change { Menu::DishesInCategory.count }.by(-1) }
+        it do
+          expect { req }.to not_change { Menu::Dish.count }
+            .and(not_change { Menu::Dish.visible.count })
+            .and(not_change { dish.reload.status })
+            .and(change { category.dishes.count }.by(-1))
+            .and(change { Menu::DishesInCategory.count }.by(-1))
+        end
       end
 
       context "when dish is root" do
@@ -72,10 +74,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
         end
 
         context "checking mock data" do
-          it { expect(dish.categories.count).to eq 0 }
-          it { expect(Menu::Category.count).to eq 1 }
-          it { expect(Menu::DishesInCategory.count).to eq 1 }
-          it { expect(Menu::DishesInCategory.where(dish:, category: nil).count).to eq 1 }
+          it do
+            expect(dish.categories.count).to eq 0
+            expect(Menu::Category.count).to eq 1
+            expect(Menu::DishesInCategory.count).to eq 1
+            expect(Menu::DishesInCategory.where(dish:, category: nil).count).to eq 1
+          end
         end
 
         it { expect { req(dish.id, nil) }.to change { Menu::DishesInCategory.count }.by(-1) }

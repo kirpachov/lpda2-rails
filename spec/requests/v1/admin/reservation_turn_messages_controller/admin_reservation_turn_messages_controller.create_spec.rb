@@ -4,35 +4,19 @@ require "rails_helper"
 
 RSpec.shared_examples "failed request /v1/admin/reservation_turn_messages" do
   it do
-    req
+    expect { req }.to(not_change { ReservationTurnMessage.count })
     expect(response).not_to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(response).not_to have_http_status(:internal_server_error)
-  end
-
-  it do
-    req
     expect(json).to include(message: String)
   end
-
-  it { expect { req }.not_to(change { ReservationTurnMessage.count }) }
 end
 
 RSpec.shared_examples "successful request /v1/admin/reservation_turn_messages" do
   it do
-    req
+    expect { req }.to(change { ReservationTurnMessage.count })
     expect(response).to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(json).not_to include(message: String)
   end
-
-  it { expect { req }.to(change { ReservationTurnMessage.count }) }
 end
 
 RSpec.describe "POST /v1/admin/reservation_turn_messages" do
@@ -85,10 +69,6 @@ RSpec.describe "POST /v1/admin/reservation_turn_messages" do
     it do
       req
       expect(ReservationTurnMessage.last.message_it).to eq("message it")
-    end
-
-    it do
-      req
       expect(ReservationTurnMessage.last.message_en).to eq("message en")
     end
   end
@@ -115,9 +95,11 @@ RSpec.describe "POST /v1/admin/reservation_turn_messages" do
 
     it_behaves_like "successful request /v1/admin/reservation_turn_messages"
 
-    it { expect { req }.to(change { ReservationTurnMessage.where(to_date:).count }.by(1)) }
-    it { expect { req }.to(change { ReservationTurnMessage.where(from_date:).count }.by(1)) }
-    it { expect { req }.to(change { ReservationTurnMessage.where(from_date:, to_date:).count }.by(1)) }
+    it do
+      expect { req }.to change { ReservationTurnMessage.where(to_date:).count }.by(1)
+        .and(change { ReservationTurnMessage.where(from_date:).count }.by(1))
+        .and(change { ReservationTurnMessage.where(from_date:, to_date:).count }.by(1))
+    end
   end
 
   context "when from_date > to_date" do

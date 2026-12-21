@@ -19,10 +19,6 @@ RSpec.describe "PATCH /v1/admin/contacts" do
     it do
       req
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end
@@ -30,15 +26,9 @@ RSpec.describe "PATCH /v1/admin/contacts" do
   context "when contact does not exist" do
     it { expect(Contact.count).to eq(0) }
 
-    it { expect { req }.not_to(change(Contact, :count)) }
-
     it do
-      req
+      expect { req }.to not_change(Contact, :count)
       expect(json).not_to include(message: String)
-    end
-
-    it do
-      req
       expect(json).to include(key:, value: Contact::DEFAULTS.dig(key, :value))
     end
   end
@@ -50,15 +40,9 @@ RSpec.describe "PATCH /v1/admin/contacts" do
 
     it { expect(Contact.count).to be_positive }
 
-    it { expect { req }.not_to(change(Contact, :count)) }
-
     it do
-      req
+      expect { req }.to not_change(Contact, :count)
       expect(json).not_to include(message: String)
-    end
-
-    it do
-      req
       expect(json).to include(key: contact.key, value: contact.value)
     end
   end

@@ -17,9 +17,10 @@ RSpec.describe "GET /v1/admin/public_messages" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:unauthorized) }
-
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:unauthorized)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when making basic request" do
@@ -32,16 +33,17 @@ RSpec.describe "GET /v1/admin/public_messages" do
       req
     end
 
-    it { expect(response).to be_successful }
-    it { expect(json).not_to include(message: String) }
-
-    it { expect(json).to be_a(Hash) }
-    it { expect(json).to include(items: Array) }
-    it { expect(json[:items].size).to eq(3) }
-    it { expect(json[:items]).to all(include(key: String, text: String, translations: Hash)) }
-    it { expect(json[:items].sample[:translations]).to include(text: Hash) }
-    it { expect(json[:items].sample[:id]).to be_blank }
-    it { expect(json[:items].sample["id"]).to be_blank }
+    it do
+      expect(response).to be_successful
+      expect(json).not_to include(message: String)
+      expect(json).to be_a(Hash)
+      expect(json).to include(items: Array)
+      expect(json[:items].size).to eq(3)
+      expect(json[:items]).to all(include(key: String, text: String, translations: Hash))
+      expect(json[:items].sample[:translations]).to include(text: Hash)
+      expect(json[:items].sample[:id]).to be_blank
+      expect(json[:items].sample["id"]).to be_blank
+    end
   end
 
   [nil, "", " "].each do |blank|
@@ -55,12 +57,13 @@ RSpec.describe "GET /v1/admin/public_messages" do
         req
       end
 
-      it { expect(response).to be_successful }
-      it { expect(json).not_to include(message: String) }
-
-      it { expect(json).to be_a(Hash) }
-      it { expect(json).to include(items: Array) }
-      it { expect(json[:items].size).to eq(3) }
+      it do
+        expect(response).to be_successful
+        expect(json).not_to include(message: String)
+        expect(json).to be_a(Hash)
+        expect(json).to include(items: Array)
+        expect(json[:items].size).to eq(3)
+      end
     end
   end
 
@@ -76,12 +79,13 @@ RSpec.describe "GET /v1/admin/public_messages" do
       req(key:)
     end
 
-    it { expect(response).to be_successful }
-    it { expect(json).not_to include(message: String) }
-
-    it { expect(json).to be_a(Hash) }
-    it { expect(json).to include(items: Array) }
-    it { expect(json[:items].size).to eq(1) }
-    it { expect(json[:items].first).to include(key:) }
+    it do
+      expect(response).to be_successful
+      expect(json).not_to include(message: String)
+      expect(json).to be_a(Hash)
+      expect(json).to include(items: Array)
+      expect(json[:items].size).to eq(1)
+      expect(json[:items].first).to include(key:)
+    end
   end
 end

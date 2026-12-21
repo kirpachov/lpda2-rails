@@ -25,10 +25,6 @@ RSpec.describe "POST /v1/auth/login" do
     it do
       req
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json).to include(jwt: String)
     end
   end
@@ -45,10 +41,6 @@ RSpec.describe "POST /v1/auth/login" do
     it do
       req
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json).to include(jwt: String)
     end
   end
@@ -65,10 +57,6 @@ RSpec.describe "POST /v1/auth/login" do
     it do
       req
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json).to include(jwt: String)
     end
   end
@@ -85,10 +73,6 @@ RSpec.describe "POST /v1/auth/login" do
     it do
       req
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json).to include(jwt: String)
     end
   end
@@ -110,10 +94,6 @@ RSpec.describe "POST /v1/auth/login" do
     it do
       req
       expect(response).to have_http_status(:ok)
-    end
-
-    it do
-      req
       expect(json).to include(jwt: String)
     end
 
@@ -143,10 +123,6 @@ RSpec.describe "POST /v1/auth/login" do
     it do
       req
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json[:message]).to be_a(String)
       expect(json[:message]).to include("Email or password")
     end
@@ -164,10 +140,6 @@ RSpec.describe "POST /v1/auth/login" do
     it do
       req
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json[:message]).to be_a(String)
       expect(json[:message]).to include("Email or password")
     end
@@ -187,8 +159,10 @@ RSpec.describe "POST /v1/auth/login" do
 
     let(:msg) { json[:message] }
 
-    it { expect(msg).to be_a(String) }
-    it { expect(msg).to be_present }
+    it do
+      expect(msg).to be_a(String)
+      expect(msg).to be_present
+    end
 
     it do
       req(params: default_params.merge(password: SecureRandom.hex))
@@ -221,18 +195,10 @@ RSpec.describe "POST /v1/auth/login" do
       end
     end
 
-    it do
-      req
-      expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
-      expect(json[:message]).to include("locked")
-    end
-
     it "messages includes 'try again'" do
       req
+      expect(response).to have_http_status(:unauthorized)
+      expect(json[:message]).to include("locked")
       expect(json[:message]).to include("try again")
     end
 
@@ -268,8 +234,10 @@ RSpec.describe "POST /v1/auth/login" do
 
     let(:default_params) { { email:, password: SecureRandom.hex } }
 
-    it { expect(user.failed_attempts).to eq 0 }
-    it { expect(user.locked_at).to be_nil }
+    it do
+      expect(user.failed_attempts).to eq 0
+      expect(user.locked_at).to be_nil
+    end
 
     it do
       (Rails.configuration.app[:max_login_attempts].to_i - 1).times do

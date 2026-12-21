@@ -46,14 +46,18 @@ RSpec.describe V1::Admin::Menu::DishesController do
       context "when adding twice same ingredient" do
         before { req }
 
-        it { expect { req }.not_to(change { dish.reload.ingredients.count }) }
-        it { expect { req }.not_to(change { Menu::IngredientsInDish.count }) }
+        it do
+          expect { req }.to not_change { dish.reload.ingredients.count }
+            .and(not_change { Menu::IngredientsInDish.count })
+        end
 
         context "[after second request]" do
           before { req }
 
-          it { is_expected.to have_http_status(:unprocessable_entity) }
-          it { expect(parsed_response_body).to include(message: String) }
+          it do
+            is_expected.to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body).to include(message: String)
+          end
         end
       end
 
@@ -98,10 +102,12 @@ RSpec.describe V1::Admin::Menu::DishesController do
         context "[after request]" do
           before { subject }
 
-          it { expect(parsed_response_body).not_to include(message: String) }
-          it { expect(parsed_response_body).to include(item: Hash) }
-          it { expect(dish.reload.ingredients.count).to eq 1 }
-          it { expect(dish.reload.ingredients.first.id).not_to eq ingredient.id }
+          it do
+            expect(parsed_response_body).not_to include(message: String)
+            expect(parsed_response_body).to include(item: Hash)
+            expect(dish.reload.ingredients.count).to eq 1
+            expect(dish.reload.ingredients.first.id).not_to eq ingredient.id
+          end
         end
 
         context "when addition fails, should return 422 and not create any new record" do
@@ -110,8 +116,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
             req(dish.id, ingredient.id, copy: true)
           end
 
-          it { is_expected.to have_http_status(:unprocessable_entity) }
-          it { expect(parsed_response_body).to include(message: String) }
+          it do
+            is_expected.to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body).to include(message: String)
+          end
+
           it { expect { subject }.not_to(change { dish.reload.ingredients.count }) }
           it { expect { subject }.not_to(change { Menu::IngredientsInDish.count }) }
           it { expect { subject }.not_to(change { Menu::Ingredient.count }) }

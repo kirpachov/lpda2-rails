@@ -18,10 +18,6 @@ RSpec.describe "GET /v1/admin/contacts" do
     it do
       req
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end
@@ -32,12 +28,13 @@ RSpec.describe "GET /v1/admin/contacts" do
 
       before { req }
 
-      it { expect(Contact.count).to eq 0 }
-
-      it { expect(response).to be_successful }
-      it { is_expected.to be_a(Hash) }
-      it { expect(json[:items]).to be_a(Array) }
-      it { expect(json[:items]).not_to be_empty }
+      it do
+        expect(Contact.count).to eq 0
+        expect(response).to be_successful
+        is_expected.to be_a(Hash)
+        expect(json[:items]).to be_a(Array)
+        expect(json[:items]).not_to be_empty
+      end
 
       it do
         expect(json[:items]).to all(include(:key, :value))
@@ -51,14 +48,15 @@ RSpec.describe "GET /v1/admin/contacts" do
 
       before { req }
 
-      it { expect(Contact.count).to eq 1 }
-      it { expect(Contact.last.key).to eq contact.key }
-      it { expect(Contact.last.value).to eq contact.value }
-
-      it { expect(response).to be_successful }
-      it { is_expected.to be_a(Hash) }
-      it { expect(json[:items]).to be_a(Array) }
-      it { expect(json[:items]).not_to be_empty }
+      it do
+        expect(Contact.count).to eq 1
+        expect(Contact.last.key).to eq contact.key
+        expect(Contact.last.value).to eq contact.value
+        expect(response).to be_successful
+        is_expected.to be_a(Hash)
+        expect(json[:items]).to be_a(Array)
+        expect(json[:items]).not_to be_empty
+      end
 
       it do
         expect(json[:items]).to all(include(:key, :value))

@@ -68,9 +68,10 @@ RSpec.describe "GET /v1/admin/menu/export" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:unauthorized) }
-
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:unauthorized)
+      expect(json).to include(message: String)
+    end
   end
 
   context "when making basic request" do
@@ -79,114 +80,65 @@ RSpec.describe "GET /v1/admin/menu/export" do
       req
     end
 
-    it { expect(Menu::Category.deleted.count).to be_positive }
-    it { expect(Menu::Ingredient.deleted.count).to be_positive }
-    it { expect(Menu::Dish.deleted.count).to be_positive }
-    it { expect(Menu::Allergen.deleted.count).to be_positive }
-    it { expect(Menu::Tag.deleted.count).to be_positive }
-
-    it { expect(Menu::Category.count).to be_positive }
-    it { expect(Menu::Ingredient.count).to be_positive }
-    it { expect(Menu::Dish.count).to be_positive }
-    it { expect(Menu::Tag.count).to be_positive }
-    it { expect(Menu::TagsInDish.count).to be_positive }
-    it { expect(Menu::DishesInCategory.count).to be_positive }
-    it { expect(Menu::Allergen.count).to be_positive }
-
-    it { expect(response).to have_http_status(:ok) }
-
     it do
+      expect(Menu::Category.deleted.count).to be_positive
+      expect(Menu::Ingredient.deleted.count).to be_positive
+      expect(Menu::Dish.deleted.count).to be_positive
+      expect(Menu::Allergen.deleted.count).to be_positive
+      expect(Menu::Tag.deleted.count).to be_positive
+      expect(Menu::Category.count).to be_positive
+      expect(Menu::Ingredient.count).to be_positive
+      expect(Menu::Dish.count).to be_positive
+      expect(Menu::Tag.count).to be_positive
+      expect(Menu::TagsInDish.count).to be_positive
+      expect(Menu::DishesInCategory.count).to be_positive
+      expect(Menu::Allergen.count).to be_positive
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "exports a xlsx file with all the sheets" do
       expect(response.headers["Content-Type"]).to eq "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      expect(file.sheets).to match_array(%w[All Allergens Dishes Ingredients Menu Tags])
     end
 
-    it { expect(file.sheets).to match_array(%w[All Allergens Dishes Ingredients Menu Tags]) }
+    it "Allergens, Ingredients, Tags and Menu sheets should have all the columns" do
+      columns = %w[id name.it name.en description.it description.en status created_at updated_at]
 
-    %w[id name.it name.en description.it description.en status created_at updated_at].each do |col|
-      it "Allergens sheet should have column #{col.inspect}" do
-        expect(file.sheet("Allergens").row(1)).to include(col)
-      end
-    end
-
-    %w[id name.it name.en description.it description.en status created_at updated_at].each do |col|
-      it "Ingredients sheet should have column #{col.inspect}" do
-        expect(file.sheet("Ingredients").row(1)).to include(col)
+      %w[Allergens Ingredients Tags Menu].each do |sheet|
+        expect(file.sheet(sheet).row(1)).to include(*columns)
       end
     end
 
-    %w[id name.it name.en description.it description.en status created_at updated_at].each do |col|
-      it "Tags sheet should have column #{col.inspect}" do
-        expect(file.sheet("Tags").row(1)).to include(col)
+    it "each sheet should list all the non-deleted records" do
+      {
+        "Allergens" => Menu::Allergen.where.not(status: :deleted),
+        "Ingredients" => Menu::Ingredient.where.not(status: :deleted),
+        "Tags" => Menu::Tag.where.not(status: :deleted),
+        "Menu" => Menu::Category.where.not(status: :deleted).without_parent
+      }.each do |sheet, records|
+        expect(file.sheet(sheet).column(col_index(sheet, "id"))).to contain_exactly("id", *records.map(&:id))
       end
     end
 
-    %w[id name.it name.en description.it description.en status created_at updated_at].each do |col|
-      it "Menu sheet should have column #{col.inspect}" do
-        expect(file.sheet("Menu").row(1)).to include(col)
-      end
-    end
-
-    it {
-      expect(file.sheet("Allergens").column(col_index("Allergens",
-                                                      "id"))).to contain_exactly("id",
-                                                                                 *Menu::Allergen.where.not(status: :deleted).map(&:id))
-    }
-
-    it {
-      expect(file.sheet("Ingredients").column(col_index("Ingredients",
-                                                        "id"))).to contain_exactly("id",
-                                                                                   *Menu::Ingredient.where.not(status: :deleted).map(&:id))
-    }
-
-    it {
-      expect(file.sheet("Tags").column(col_index("Tags",
-                                                 "id"))).to contain_exactly("id",
-                                                                            *Menu::Tag.where.not(status: :deleted).map(&:id))
-    }
-
-    it {
-      expect(file.sheet("Menu").column(col_index("Menu",
-                                                 "id"))).to contain_exactly("id",
-                                                                            *Menu::Category.where.not(status: :deleted).without_parent.map(&:id))
-    }
-
-    %w[created_at updated_at].each do |col|
-      it "checking Dishes sheet #{col.inspect}" do
-        expect(file.sheet("Dishes").column(col_index("Dishes",
-                                                     col))).to contain_exactly(col, *Menu::Dish.where.not(status: :deleted).map do |t|
-                                                                                      t.send(col).strftime("%Y-%m-%d %H:%M")
-                                                                                    end)
-      end
-
-      it "checking Allergens sheet #{col.inspect}" do
-        expect(file.sheet("Allergens").column(col_index("Allergens",
-                                                        col))).to contain_exactly(col, *Menu::Allergen.where.not(status: :deleted).map do |t|
-                                                                                         t.send(col).strftime("%Y-%m-%d %H:%M")
-                                                                                       end)
-      end
-
-      it "checking Tags sheet #{col.inspect}" do
-        expect(file.sheet("Tags").column(col_index("Tags",
-                                                   col))).to contain_exactly(col, *Menu::Tag.where.not(status: :deleted).map do |t|
-                                                                                    t.send(col).strftime("%Y-%m-%d %H:%M")
-                                                                                  end)
-      end
-
-      it "checking Menu sheet #{col.inspect}" do
-        expect(file.sheet("Menu").column(col_index("Menu",
-                                                   col))).to contain_exactly(col, *Menu::Category.where.not(status: :deleted).where(parent_id: nil).map do |t|
-                                                                                    t.send(col).strftime("%Y-%m-%d %H:%M")
-                                                                                  end)
+    it "checking created_at and updated_at of each sheet" do
+      {
+        "Dishes" => Menu::Dish.where.not(status: :deleted),
+        "Allergens" => Menu::Allergen.where.not(status: :deleted),
+        "Tags" => Menu::Tag.where.not(status: :deleted),
+        "Menu" => Menu::Category.where.not(status: :deleted).where(parent_id: nil)
+      }.each do |sheet, records|
+        %w[created_at updated_at].each do |col|
+          expect(file.sheet(sheet).column(col_index(sheet, col)))
+            .to contain_exactly(col, *records.map { |t| t.send(col).strftime("%Y-%m-%d %H:%M") })
+        end
       end
     end
 
     context "when checking dishes" do
-      it {
-        expect(file.sheet("Dishes").column(col_index("Dishes",
-                                                     "id"))).to contain_exactly("id",
-                                                                                *Menu::Dish.where.not(status: :deleted).map(&:id))
-      }
-
       it do
+        expect(file.sheet("Dishes").column(col_index("Dishes", "id")))
+          .to contain_exactly("id", *Menu::Dish.where.not(status: :deleted).map(&:id))
+
         expect(Menu::Dish.visible.count).to be_positive
         row = file.sheet("Dishes").row(2)
         expect(row[col_index("Dishes", "id") - 1]).to be_present

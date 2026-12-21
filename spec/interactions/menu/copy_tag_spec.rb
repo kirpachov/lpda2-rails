@@ -107,9 +107,10 @@ RSpec.describe Menu::CopyTag, type: :interaction do
 
       before { tag.image = image }
 
-      it { expect(subject.result.image).to be_present }
-
-      it { expect(subject.errors).to be_empty }
+      it do
+        expect(subject.result.image).to be_present
+        expect(subject.errors).to be_empty
+      end
 
       it { expect { subject }.to change { Image.count }.by(1) }
       it { expect { subject }.to change { ActiveStorage::Blob.count }.by(1) }
@@ -135,16 +136,19 @@ RSpec.describe Menu::CopyTag, type: :interaction do
 
       before { tag.image = image }
 
-      it { expect(subject.result.image).to be_present }
-
-      it { expect(subject.errors).to be_empty }
+      it do
+        expect(subject.result.image).to be_present
+        expect(subject.errors).to be_empty
+      end
 
       it { expect { subject }.not_to(change { Image.count }) }
       it { expect { subject }.not_to(change { ActiveStorage::Blob.count }) }
       it { expect { subject }.not_to(change { ActiveStorage::Attachment.count }) }
 
-      it { expect(subject.result.image.url).to eq tag.image.url }
-      it { expect(subject.result.image.id).to eq tag.image.id }
+      it do
+        expect(subject.result.image.url).to eq tag.image.url
+        expect(subject.result.image.id).to eq tag.image.id
+      end
     end
 
     context 'when tag has image and providing {copy_image: "none"}' do
@@ -153,8 +157,10 @@ RSpec.describe Menu::CopyTag, type: :interaction do
 
       before { tag.image = image }
 
-      it { expect(subject.result.image).to be_nil }
-      it { expect(subject.result.reload.image).to be_nil }
+      it do
+        expect(subject.result.image).to be_nil
+        expect(subject.result.reload.image).to be_nil
+      end
 
       it { expect { subject }.not_to(change { Image.count }) }
       it { expect { subject }.not_to(change { ActiveStorage::Blob.count }) }

@@ -57,12 +57,14 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           reservation.tags = [tag]
         end
 
-        it { expect { req }.to change { TagInReservation.count }.by(-1) }
-        it { expect { req }.not_to(change { Reservation.count }) }
-        it { expect { req }.not_to(change { ReservationTag.count }) }
-        it { expect { req }.to change { reservation.reload.tags.count }.from(1).to(0) }
-        it { expect { req }.not_to(change { tag.reload.as_json }) }
-        it { expect { req }.not_to(change { reservation.reload.as_json }) }
+        it do
+          expect { req }.to change { TagInReservation.count }.by(-1)
+            .and(not_change { Reservation.count })
+            .and(not_change { ReservationTag.count })
+            .and(change { reservation.reload.tags.count }.from(1).to(0))
+            .and(not_change { tag.reload.as_json })
+            .and(not_change { reservation.reload.as_json })
+        end
 
         it "is successful" do
           req
@@ -89,12 +91,14 @@ RSpec.describe V1::Admin::ReservationsController, type: :controller do
           reservation.tags = tags
         end
 
-        it { expect { req }.to change { TagInReservation.count }.by(-1) }
-        it { expect { req }.not_to(change { Reservation.count }) }
-        it { expect { req }.not_to(change { ReservationTag.count }) }
-        it { expect { req }.to change { reservation.reload.tags.count }.from(3).to(2) }
-        it { expect { req }.not_to(change { tag.reload.as_json }) }
-        it { expect { req }.not_to(change { reservation.reload.as_json }) }
+        it do
+          expect { req }.to change { TagInReservation.count }.by(-1)
+            .and(not_change { Reservation.count })
+            .and(not_change { ReservationTag.count })
+            .and(change { reservation.reload.tags.count }.from(3).to(2))
+            .and(not_change { tag.reload.as_json })
+            .and(not_change { reservation.reload.as_json })
+        end
 
         it "is successful" do
           req

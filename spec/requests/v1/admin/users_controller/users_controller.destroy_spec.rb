@@ -20,17 +20,17 @@ RSpec.describe "DELETE /v1/admin/users/2" do
 
     before { req }
 
-    it { expect(response).to have_http_status(:forbidden) }
-    it { expect(json).to include(message: String) }
+    it do
+      expect(response).to have_http_status(:forbidden)
+      expect(json).to include(message: String)
+    end
   end
 
   describe "when making a basic request" do
     it do
-      req
+      expect { req }.to change { user.reload.status }.to("deleted")
       expect(response).to have_http_status(:no_content)
     end
-
-    it { expect { req }.to(change { user.reload.status }.to("deleted")) }
   end
 
   context "when user is already deleted" do
@@ -63,12 +63,10 @@ RSpec.describe "DELETE /v1/admin/users/2" do
     end
 
     it do
-      req
+      expect { req }.to not_change(User, :count)
+        .and(not_change { User.order(:id).pluck(:status) })
+        .and(not_change { User.order(:id).pluck(:updated_at) })
       expect(response).to have_http_status(:unauthorized)
     end
-
-    it { expect { req }.not_to change(User, :count) }
-    it { expect { req }.not_to(change { User.order(:id).pluck(:status) }) }
-    it { expect { req }.not_to(change { User.order(:id).pluck(:updated_at) }) }
   end
 end

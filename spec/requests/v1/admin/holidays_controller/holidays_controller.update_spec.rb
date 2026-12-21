@@ -36,15 +36,9 @@ RSpec.describe "PATCH /v1/admin/holidays/<id>" do
   context "when not authenticated" do
     let(:default_headers) { {} }
 
-    it { expect { req }.not_to(change { Holiday.all.as_json }) }
-
     it do
-      req
+      expect { req }.to(not_change { Holiday.all.as_json })
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end
@@ -74,10 +68,8 @@ RSpec.describe "PATCH /v1/admin/holidays/<id>" do
       }
     end
 
-    it { expect { req }.not_to(change { Holiday.all.as_json }) }
-
     it do
-      req
+      expect { req }.to(not_change { Holiday.all.as_json })
       expect(response).to have_http_status(:unprocessable_entity)
     end
   end
@@ -91,10 +83,8 @@ RSpec.describe "PATCH /v1/admin/holidays/<id>" do
 
     let(:weekday) { 1 }
 
-    it { expect { req }.not_to(change { Holiday.all.as_json }) }
-
     it do
-      req
+      expect { req }.to(not_change { Holiday.all.as_json })
       expect(response).to have_http_status(:unprocessable_entity)
     end
   end
@@ -108,10 +98,8 @@ RSpec.describe "PATCH /v1/admin/holidays/<id>" do
 
     let(:weekly_from) { "10:00" }
 
-    it { expect { req }.not_to(change { Holiday.all.as_json }) }
-
     it do
-      req
+      expect { req }.to(not_change { Holiday.all.as_json })
       expect(response).to have_http_status(:unprocessable_entity)
     end
   end
@@ -125,10 +113,8 @@ RSpec.describe "PATCH /v1/admin/holidays/<id>" do
 
     let(:weekly_from) { "10:00" }
 
-    it { expect { req }.not_to(change { Holiday.all.as_json }) }
-
     it do
-      req
+      expect { req }.to(not_change { Holiday.all.as_json })
       expect(response).to have_http_status(:unprocessable_entity)
     end
   end
@@ -146,12 +132,10 @@ RSpec.describe "PATCH /v1/admin/holidays/<id>" do
     let(:weekly_to) { "12:00" }
     let(:weekday) { 1 }
 
-    it { expect { req }.to(change { Holiday.all.as_json }) }
-    it { expect { req }.not_to change(Holiday, :count) }
-    it { expect { req }.to(change { Holiday.where(weekday:).count }.by(1)) }
-
     it do
-      req
+      expect { req }.to change { Holiday.all.as_json }
+        .and(not_change(Holiday, :count))
+        .and(change { Holiday.where(weekday:).count }.by(1))
       expect(response).to have_http_status(:ok)
       expect(json).to include(item: Hash)
       expect(json[:item].symbolize_keys).to include(id: holiday.id)

@@ -23,21 +23,25 @@ RSpec.describe "GET /v1/admin/users" do
       response
     end
 
-    it { is_expected.to have_http_status(:ok) }
-    it { expect(json).to include(items: Array, metadata: Hash) }
-    it { expect(json[:items]).not_to be_empty }
+    it do
+      is_expected.to have_http_status(:ok)
+      expect(json).to include(items: Array, metadata: Hash)
+      expect(json[:items]).not_to be_empty
+    end
 
     it {
       expect(json[:items]).to all(include(id: Integer, email: String, fullname: String, created_at: String,
                                           updated_at: String))
     }
 
-    it { expect(json[:items][0]).not_to include(:enc_otp_key) }
-    it { expect(json[:items][0]).not_to include(:password) }
-    it { expect(json[:items][0]).not_to include(:password_digest) }
-    it { expect(json[:items][0]).not_to include(:username) }
-    it { expect(json[:items][0]).not_to include(:failed_attempts) }
-    it { expect(json[:items][0]).not_to include(:root_at) }
+    it do
+      expect(json[:items][0]).not_to include(:enc_otp_key)
+      expect(json[:items][0]).not_to include(:password)
+      expect(json[:items][0]).not_to include(:password_digest)
+      expect(json[:items][0]).not_to include(:username)
+      expect(json[:items][0]).not_to include(:failed_attempts)
+      expect(json[:items][0]).not_to include(:root_at)
+    end
   end
 
   context "when filtering by query" do

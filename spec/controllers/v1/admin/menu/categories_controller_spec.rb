@@ -47,8 +47,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
       context "response" do
         subject { parsed_response_body }
 
-        it { is_expected.to be_a(Hash) }
-        it { is_expected.to include(items: Array, metadata: Hash) }
+        it do
+          is_expected.to be_a(Hash)
+          is_expected.to include(items: Array, metadata: Hash)
+        end
       end
     end
 
@@ -59,8 +61,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
         create_menu_categories(5, status: :inactive)
       end
 
-      it { expect(Menu::Category.count).to eq 10 }
-      it { expect(Menu::Category.all.pluck(:status).uniq).to match_array(%w[active inactive]) }
+      it do
+        expect(Menu::Category.count).to eq 10
+        expect(Menu::Category.all.pluck(:status).uniq).to match_array(%w[active inactive])
+      end
 
       context "without pagination params" do
         subject { parsed_response_body }
@@ -70,13 +74,14 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           req
         end
 
-        it { expect(Menu::Category.count).to eq 30 }
-        it { expect(Menu::Category.all.pluck(:status).uniq).to match_array(%w[active inactive]) }
-
-        it { expect(subject[:items].size).to eq 10 }
-        it { expect(subject[:metadata][:total_count]).to eq 30 }
-        it { expect(subject[:metadata][:current_page]).to eq 1 }
-        it { expect(subject[:metadata][:per_page]).to eq 10 }
+        it do
+          expect(Menu::Category.count).to eq 30
+          expect(Menu::Category.all.pluck(:status).uniq).to match_array(%w[active inactive])
+          expect(subject[:items].size).to eq 10
+          expect(subject[:metadata][:total_count]).to eq 30
+          expect(subject[:metadata][:current_page]).to eq 1
+          expect(subject[:metadata][:per_page]).to eq 10
+        end
       end
 
       context "page 1" do
@@ -84,10 +89,12 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
         before { req(page: 1, per_page: 3) }
 
-        it { expect(subject[:items].size).to eq 3 }
-        it { expect(subject[:metadata][:total_count]).to eq 10 }
-        it { expect(subject[:metadata][:current_page]).to eq 1 }
-        it { expect(subject[:metadata][:per_page]).to eq 3 }
+        it do
+          expect(subject[:items].size).to eq 3
+          expect(subject[:metadata][:total_count]).to eq 10
+          expect(subject[:metadata][:current_page]).to eq 1
+          expect(subject[:metadata][:per_page]).to eq 3
+        end
       end
 
       context "page 2" do
@@ -95,10 +102,12 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
         before { req(page: 2, per_page: 3) }
 
-        it { expect(subject[:items].size).to eq 3 }
-        it { expect(subject[:metadata][:total_count]).to eq 10 }
-        it { expect(subject[:metadata][:current_page]).to eq 2 }
-        it { expect(subject[:metadata][:per_page]).to eq 3 }
+        it do
+          expect(subject[:items].size).to eq 3
+          expect(subject[:metadata][:total_count]).to eq 10
+          expect(subject[:metadata][:current_page]).to eq 2
+          expect(subject[:metadata][:per_page]).to eq 3
+        end
 
         context "should equal to offset 1" do
           before do
@@ -116,10 +125,12 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
         before { req(page: 4, per_page: 3) }
 
-        it { expect(subject[:items].size).to eq 1 }
-        it { expect(subject[:metadata][:total_count]).to eq 10 }
-        it { expect(subject[:metadata][:current_page]).to eq 4 }
-        it { expect(subject[:metadata][:per_page]).to eq 3 }
+        it do
+          expect(subject[:items].size).to eq 1
+          expect(subject[:metadata][:total_count]).to eq 10
+          expect(subject[:metadata][:current_page]).to eq 4
+          expect(subject[:metadata][:per_page]).to eq 3
+        end
       end
 
       context "page 10" do
@@ -127,10 +138,12 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
         before { req(page: 10, per_page: 3) }
 
-        it { expect(subject[:items].size).to eq 0 }
-        it { expect(subject[:metadata][:total_count]).to eq 10 }
-        it { expect(subject[:metadata][:current_page]).to eq 10 }
-        it { expect(subject[:metadata][:per_page]).to eq 3 }
+        it do
+          expect(subject[:items].size).to eq 0
+          expect(subject[:metadata][:total_count]).to eq 10
+          expect(subject[:metadata][:current_page]).to eq 10
+          expect(subject[:metadata][:per_page]).to eq 3
+        end
       end
 
       context "when calling all pages to get all categories" do
@@ -144,9 +157,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           @items
         end
 
-        it { expect(subject.length).to eq 10 }
-        it { expect(subject).to all(be_a(Hash)) }
-        it { expect(subject.pluck(:id).uniq.count).to eq 10 }
+        it do
+          expect(subject.length).to eq 10
+          is_expected.to all(be_a(Hash))
+          expect(subject.pluck(:id).uniq.count).to eq 10
+        end
       end
     end
 
@@ -156,19 +171,23 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
       context "returned items should be ordered by :index by default" do
         before { create_menu_categories(2) }
 
-        it { expect(Menu::Category.count).to eq 2 }
-        it { expect(Menu::Category.all.pluck(:status)).to all(eq "active") }
-        it { expect(Menu::Category.all.pluck(:index).sort!).to eq [0, 1].sort! }
+        it do
+          expect(Menu::Category.count).to eq 2
+          expect(Menu::Category.all.pluck(:status)).to all(eq "active")
+          expect(Menu::Category.all.pluck(:index).sort!).to eq [0, 1].sort!
+        end
 
         context "simple case - no params" do
           subject { parsed_response_body[:items] }
 
           before { req }
 
-          it { expect(subject).to be_a(Array) }
-          it { expect(subject.count).to eq 2 }
-          it { expect(subject[0][:index]).to eq 0 }
-          it { expect(subject[1][:index]).to eq 1 }
+          it do
+            is_expected.to be_a(Array)
+            expect(subject.count).to eq 2
+            expect(subject[0][:index]).to eq 0
+            expect(subject[1][:index]).to eq 1
+          end
         end
 
         context "by switching indexes" do
@@ -186,10 +205,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             req
           end
 
-          it { expect(Menu::Category.count).to eq 4 }
-
-          it { expect(subject).to be_a(Array) }
-          it { expect(subject.pluck(:id)).to eq Menu::Category.order(:index).pluck(:id) }
+          it do
+            expect(Menu::Category.count).to eq 4
+            is_expected.to be_a(Array)
+            expect(subject.pluck(:id)).to eq Menu::Category.order(:index).pluck(:id)
+          end
         end
       end
 
@@ -202,12 +222,13 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           req(except: @excluded.id)
         end
 
-        it { expect(Menu::Category.count).to eq 2 }
-        it { expect(Menu::Category.all.pluck(:status)).to all(eq "active") }
-
-        it { expect(subject.count).to eq 1 }
-        it { expect(subject.pluck(:id).uniq.count).to eq 1 }
-        it { expect(subject.first[:id]).to eq Menu::Category.last.id }
+        it do
+          expect(Menu::Category.count).to eq 2
+          expect(Menu::Category.all.pluck(:status)).to all(eq "active")
+          expect(subject.count).to eq 1
+          expect(subject.pluck(:id).uniq.count).to eq 1
+          expect(subject.first[:id]).to eq Menu::Category.last.id
+        end
       end
 
       context "returned items should contain all relevant information" do
@@ -224,12 +245,14 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
         before { req }
 
         context "checking test data" do
-          it { expect(Menu::Category.count).to eq 1 }
-          it { expect(subject).to be_a(Hash) }
-          it { expect(Menu::Category.find(subject[:id])).to be_a(Menu::Category) }
-          it { expect(category.visibility).to be_present }
-          it { expect(category.images).not_to be_empty }
-          it { expect(category.images.count).to be_positive }
+          it do
+            expect(Menu::Category.count).to eq 1
+            is_expected.to be_a(Hash)
+            expect(Menu::Category.find(subject[:id])).to be_a(Menu::Category)
+            expect(category.visibility).to be_present
+            expect(category.images).not_to be_empty
+            expect(category.images.count).to be_positive
+          end
         end
 
         it_behaves_like ADMIN_MENU_CATEGORY
@@ -253,9 +276,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
         end
 
         context "checking test data" do
-          it { expect(Menu::Category.count).to eq 2 + 2 + 1 }
-          it { expect(Menu::Category.where(parent_id: nil).count).to eq 2 + 1 }
-          it { expect(Menu::Category.where.not(parent_id: nil).count).to eq 2 }
+          it do
+            expect(Menu::Category.count).to eq 2 + 2 + 1
+            expect(Menu::Category.where(parent_id: nil).count).to eq 2 + 1
+            expect(Menu::Category.where.not(parent_id: nil).count).to eq 2
+          end
         end
 
         context "<id>: after request" do
@@ -264,8 +289,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           context "response" do
             subject { parsed_response_body[:items] }
 
-            it { expect(subject.count).to eq 2 }
-            it { expect(subject.pluck(:id).uniq.count).to eq 2 }
+            it do
+              expect(subject.count).to eq 2
+              expect(subject.pluck(:id).uniq.count).to eq 2
+            end
 
             it {
               expect(Menu::Category.where(id: subject.pluck(:id).uniq).pluck(:id)).to match_array(Menu::Category.where(parent: @parent).pluck(:id))
@@ -275,11 +302,13 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           context "metadata" do
             subject { parsed_response_body[:metadata] }
 
-            it { expect(subject[:total_count]).to eq 2 }
-            it { expect(subject[:current_page]).to eq 1 }
-            it { expect(subject[:per_page]).to eq 10 }
-            it { expect(subject[:params]).to be_a(Hash) }
-            it { expect(subject[:params]).to include("parent_id" => @parent.id) }
+            it do
+              expect(subject[:total_count]).to eq 2
+              expect(subject[:current_page]).to eq 1
+              expect(subject[:per_page]).to eq 10
+              expect(subject[:params]).to be_a(Hash)
+              expect(subject[:params]).to include("parent_id" => @parent.id)
+            end
           end
         end
 
@@ -289,8 +318,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           context "response" do
             subject { parsed_response_body[:items] }
 
-            it { expect(subject.count).to eq 3 }
-            it { expect(subject.pluck(:id).uniq.count).to eq 3 }
+            it do
+              expect(subject.count).to eq 3
+              expect(subject.pluck(:id).uniq.count).to eq 3
+            end
 
             it {
               expect(Menu::Category.where(id: subject.pluck(:id).uniq).pluck(:id)).to match_array(Menu::Category.where(parent_id: nil).pluck(:id))
@@ -300,11 +331,13 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           context "metadata" do
             subject { parsed_response_body[:metadata] }
 
-            it { expect(subject[:total_count]).to eq 3 }
-            it { expect(subject[:current_page]).to eq 1 }
-            it { expect(subject[:per_page]).to eq 10 }
-            it { expect(subject[:params]).to be_a(Hash) }
-            it { expect(subject[:params]).to include("parent_id" => "") }
+            it do
+              expect(subject[:total_count]).to eq 3
+              expect(subject[:current_page]).to eq 1
+              expect(subject[:per_page]).to eq 10
+              expect(subject[:params]).to be_a(Hash)
+              expect(subject[:params]).to include("parent_id" => "")
+            end
           end
         end
       end
@@ -321,12 +354,14 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
         end
 
         context "checking test data" do
-          it { expect(Menu::Category.count).to eq 5 }
-          it { expect(Menu::Category.all).to all(be_valid) }
-          it { expect(Menu::Category.all.map(&:name)).to all(be_present) }
-          it { expect(Menu::Category.all.map(&:name)).to all(be_a String) }
-          it { expect(Menu::Category.all.map(&:description)).to all(be_present) }
-          it { expect(Menu::Category.all.map(&:description)).to all(be_a String) }
+          it do
+            expect(Menu::Category.count).to eq 5
+            expect(Menu::Category.all).to all(be_valid)
+            expect(Menu::Category.all.map(&:name)).to all(be_present)
+            expect(Menu::Category.all.map(&:name)).to all(be_a String)
+            expect(Menu::Category.all.map(&:description)).to all(be_present)
+            expect(Menu::Category.all.map(&:description)).to all(be_a String)
+          end
         end
 
         context "when querying with {query: ''} should return all items" do
@@ -335,8 +370,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:items]
           end
 
-          it { expect(subject.count).to eq 5 }
-          it { expect(subject.pluck(:id).uniq.count).to eq 5 }
+          it do
+            expect(subject.count).to eq 5
+            expect(subject.pluck(:id).uniq.count).to eq 5
+          end
         end
 
         context "when querying with {query: nil} should return all items" do
@@ -345,8 +382,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:items]
           end
 
-          it { expect(subject.count).to eq 5 }
-          it { expect(subject.pluck(:id).uniq.count).to eq 5 }
+          it do
+            expect(subject.count).to eq 5
+            expect(subject.pluck(:id).uniq.count).to eq 5
+          end
         end
 
         context "when querying with {query: 'Category #1'} should return just the first item" do
@@ -355,9 +394,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:items]
           end
 
-          it { expect(subject.count).to eq 1 }
-          it { expect(subject.pluck(:id).uniq.count).to eq 1 }
-          it { expect(subject.first[:name]).to eq "Category #1!!!" }
+          it do
+            expect(subject.count).to eq 1
+            expect(subject.pluck(:id).uniq.count).to eq 1
+            expect(subject.first[:name]).to eq "Category #1!!!"
+          end
         end
 
         context "when querying with {query: 'Description for #1'} should return just the first item" do
@@ -366,10 +407,12 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:items]
           end
 
-          it { expect(subject.count).to eq 1 }
-          it { expect(subject.pluck(:id).uniq.count).to eq 1 }
-          it { expect(subject.first[:name]).to eq "Category #1!!!" }
-          it { expect(subject.first[:description]).to eq "Description for #1!!!" }
+          it do
+            expect(subject.count).to eq 1
+            expect(subject.pluck(:id).uniq.count).to eq 1
+            expect(subject.first[:name]).to eq "Category #1!!!"
+            expect(subject.first[:description]).to eq "Description for #1!!!"
+          end
         end
 
         context "when querying with {query: 'Description for #5'} should return just the first item" do
@@ -378,10 +421,12 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:items]
           end
 
-          it { expect(subject.count).to eq 1 }
-          it { expect(subject.pluck(:id).uniq.count).to eq 1 }
-          it { expect(subject.first[:name]).to eq "Category #5!!!" }
-          it { expect(subject.first[:description]).to eq "Description for #5!!!" }
+          it do
+            expect(subject.count).to eq 1
+            expect(subject.pluck(:id).uniq.count).to eq 1
+            expect(subject.first[:name]).to eq "Category #5!!!"
+            expect(subject.first[:description]).to eq "Description for #5!!!"
+          end
         end
       end
 
@@ -413,17 +458,21 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           context "items" do
             subject { parsed_response_body[:items] }
 
-            it { expect(subject.count).to eq 5 }
-            it { expect(subject.pluck(:id).uniq.count).to eq 5 }
-            it { expect(subject.pluck(:price).uniq).to all(be_positive) }
-            it { expect(subject.pluck(:price).uniq).to all(be_a(Numeric)) }
+            it do
+              expect(subject.count).to eq 5
+              expect(subject.pluck(:id).uniq.count).to eq 5
+              expect(subject.pluck(:price).uniq).to all(be_positive)
+              expect(subject.pluck(:price).uniq).to all(be_a(Numeric))
+            end
           end
 
           context "metadata" do
             subject { parsed_response_body[:metadata] }
 
-            it { is_expected.to be_a(Hash) }
-            it { is_expected.to include(params: { fixed_price: true }) }
+            it do
+              is_expected.to be_a(Hash)
+              is_expected.to include(params: { fixed_price: true })
+            end
           end
         end
       end
@@ -456,16 +505,20 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           context "items" do
             subject { parsed_response_body[:items] }
 
-            it { expect(subject.count).to eq 5 }
-            it { expect(subject.pluck(:id).uniq.count).to eq 5 }
-            it { expect(subject.pluck(:price).uniq).to eq [nil] }
+            it do
+              expect(subject.count).to eq 5
+              expect(subject.pluck(:id).uniq.count).to eq 5
+              expect(subject.pluck(:price).uniq).to eq [nil]
+            end
           end
 
           context "metadata" do
             subject { parsed_response_body[:metadata] }
 
-            it { is_expected.to be_a(Hash) }
-            it { is_expected.to include(params: { fixed_price: false }) }
+            it do
+              is_expected.to be_a(Hash)
+              is_expected.to include(params: { fixed_price: false })
+            end
           end
         end
       end
@@ -482,8 +535,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           context "items" do
             subject { parsed_response_body[:items] }
 
-            it { expect(subject.count).to eq 1 }
-            it { expect(subject.pluck(:status)).to contain_exactly(filter_status) }
+            it do
+              expect(subject.count).to eq 1
+              expect(subject.pluck(:status)).to contain_exactly(filter_status)
+            end
           end
         end
       end
@@ -500,10 +555,12 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           create(:menu_category, status: :deleted)
         end
 
-        it { expect(Menu::Category.count).to eq 3 }
-        it { expect(Menu::Category.visible.count).to eq 2 }
-        it { expect(subject.pluck(:status)).to match_array(%w[active inactive]) }
-        it { expect(subject.size).to eq 2 }
+        it do
+          expect(Menu::Category.count).to eq 3
+          expect(Menu::Category.visible.count).to eq 2
+          expect(subject.pluck(:status)).to match_array(%w[active inactive])
+          expect(subject.size).to eq 2
+        end
       end
 
       context "when checking public_visible value for each item" do
@@ -568,17 +625,18 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           req
         end
 
-        it { expect(Menu::Category.count).to eq 7 }
-        it { expect(Menu::Category.visible.count).to eq 7 }
-
-        it { expect(json[:items].count).to eq(7) }
-        it { expect(public_visible_by_id[root_visible.id]).to eq true }
-        it { expect(public_visible_by_id[root_inactive.id]).to eq nil }
-        it { expect(public_visible_by_id[root_not_public.id]).to eq nil }
-        it { expect(public_visible_by_id[root_empty.id]).to eq nil }
-        it { expect(public_visible_by_id[not_root_inactive.id]).to eq nil }
-        it { expect(public_visible_by_id[not_root_active.id]).to eq true }
-        it { expect(public_visible_by_id[not_root_empty.id]).to eq nil }
+        it do
+          expect(Menu::Category.count).to eq 7
+          expect(Menu::Category.visible.count).to eq 7
+          expect(json[:items].count).to eq(7)
+          expect(public_visible_by_id[root_visible.id]).to eq true
+          expect(public_visible_by_id[root_inactive.id]).to eq nil
+          expect(public_visible_by_id[root_not_public.id]).to eq nil
+          expect(public_visible_by_id[root_empty.id]).to eq nil
+          expect(public_visible_by_id[not_root_inactive.id]).to eq nil
+          expect(public_visible_by_id[not_root_active.id]).to eq true
+          expect(public_visible_by_id[not_root_empty.id]).to eq nil
+        end
       end
     end
   end
@@ -609,11 +667,12 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           parsed_response_body[:item]
         end
 
-        it { expect(category).to be_valid }
-        it { expect(category.visibility).to be_persisted }
-
-        it { expect(response).to be_successful }
-        it { expect(response).to have_http_status(:ok) }
+        it do
+          expect(category).to be_valid
+          expect(category.visibility).to be_persisted
+          expect(response).to be_successful
+          expect(response).to have_http_status(:ok)
+        end
 
         it_behaves_like ADMIN_MENU_CATEGORY
         it {
@@ -671,8 +730,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
         before { category.images << create_list(:image, 2, :with_attached_image) }
 
-        it { expect(category).to be_valid }
-        it { expect(response).to have_http_status(:ok) }
+        it do
+          expect(category).to be_valid
+          expect(response).to have_http_status(:ok)
+        end
 
         it_behaves_like ADMIN_MENU_CATEGORY
         it {
@@ -696,9 +757,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
         let(:parent) { create(:menu_category) }
         let(:category) { create(:menu_category, parent:, visibility: nil) }
 
-        it { expect(category).to be_valid }
-        it { expect(category.parent).to be_a(Menu::Category) }
-        it { expect(response).to have_http_status(:ok) }
+        it do
+          expect(category).to be_valid
+          expect(category.parent).to be_a(Menu::Category)
+          expect(response).to have_http_status(:ok)
+        end
 
         it_behaves_like ADMIN_MENU_CATEGORY, skip_visibility: true
         it {
@@ -721,10 +784,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           req(id: category.id)
         end
 
-        it { expect(category.name).to eq "test" }
-
-        it { expect(category).to be_valid }
-        it { expect(response).to have_http_status(:ok) }
+        it do
+          expect(category.name).to eq "test"
+          expect(category).to be_valid
+          expect(response).to have_http_status(:ok)
+        end
 
         it_behaves_like ADMIN_MENU_CATEGORY
         it { is_expected.to include(name: "test") }
@@ -742,10 +806,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
         after { I18n.locale = I18n.default_locale }
 
-        it { expect(category.description).to eq "test-#{I18n.locale}" }
-
-        it { expect(category).to be_valid }
-        it { expect(response).to have_http_status(:ok) }
+        it do
+          expect(category.description).to eq "test-#{I18n.locale}"
+          expect(category).to be_valid
+          expect(response).to have_http_status(:ok)
+        end
 
         it_behaves_like ADMIN_MENU_CATEGORY
         it { is_expected.to include(description: "test-#{I18n.locale}") }
@@ -814,8 +879,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           req(id: @child.id)
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(subject).not_to include(message: String) }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(subject).not_to include(message: String)
+        end
 
         it do
           expect(subject).to include(breadcrumbs: Array)
@@ -855,8 +922,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           parsed_response_body[:item]
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+        end
 
         it_behaves_like ADMIN_MENU_CATEGORY
         it {
@@ -888,8 +957,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           expect(Menu::Category.without_parent.count).to eq 1
         end
 
-        it { is_expected.to have_http_status(:ok) }
-        it { is_expected.to be_successful }
+        it do
+          is_expected.to have_http_status(:ok)
+          is_expected.to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -955,8 +1026,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           expect(Menu::Category.without_parent.count).to eq 1
         end
 
-        it { is_expected.to have_http_status(:ok) }
-        it { is_expected.to be_successful }
+        it do
+          is_expected.to have_http_status(:ok)
+          is_expected.to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -992,8 +1065,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           expect(Menu::Category.without_parent.count).to eq 1
         end
 
-        it { is_expected.to have_http_status(:ok) }
-        it { is_expected.to be_successful }
+        it do
+          is_expected.to have_http_status(:ok)
+          is_expected.to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -1029,8 +1104,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           expect(Menu::Category.without_parent.count).to eq 1
         end
 
-        it { is_expected.to have_http_status(:ok) }
-        it { is_expected.to be_successful }
+        it do
+          is_expected.to have_http_status(:ok)
+          is_expected.to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -1068,8 +1145,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           expect(Menu::Category.without_parent.count).to eq 1
         end
 
-        it { is_expected.to have_http_status(:ok) }
-        it { is_expected.to be_successful }
+        it do
+          is_expected.to have_http_status(:ok)
+          is_expected.to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -1105,8 +1184,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           expect(Menu::Category.without_parent.count).to eq 1
         end
 
-        it { is_expected.to have_http_status(:ok) }
-        it { is_expected.to be_successful }
+        it do
+          is_expected.to have_http_status(:ok)
+          is_expected.to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -1142,8 +1223,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           expect(Menu::Category.without_parent.count).to eq 1
         end
 
-        it { is_expected.to have_http_status(:ok) }
-        it { is_expected.to be_successful }
+        it do
+          is_expected.to have_http_status(:ok)
+          is_expected.to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -1177,8 +1260,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           expect(Menu::Category.count).to eq 0
         end
 
-        it { is_expected.to have_http_status(:unprocessable_entity) }
-        it { is_expected.not_to be_successful }
+        it do
+          is_expected.to have_http_status(:unprocessable_entity)
+          is_expected.not_to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -1195,8 +1280,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:message]
           end
 
-          it { is_expected.to be_a(String) }
-          it { is_expected.to include(I18n.t("errors.messages.invalid_locale", lang: :invalid_locale)) }
+          it do
+            is_expected.to be_a(String)
+            is_expected.to include(I18n.t("errors.messages.invalid_locale", lang: :invalid_locale))
+          end
         end
 
         context "response[:details]" do
@@ -1205,9 +1292,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:details]
           end
 
-          it { is_expected.to be_a(Hash) }
-          it { is_expected.to include(:name) }
-          it { is_expected.to include(name: Array) }
+          it do
+            is_expected.to be_a(Hash)
+            is_expected.to include(:name)
+            is_expected.to include(name: Array)
+          end
         end
 
         context "response[:details][:name]" do
@@ -1216,10 +1305,12 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:details][:name]
           end
 
-          it { is_expected.to be_a(Array) }
-          it { is_expected.not_to be_empty }
-          it { is_expected.to all(be_a(Hash)) }
-          it { is_expected.to all(include(:attribute, :raw_type, :type, :options, :message)) }
+          it do
+            is_expected.to be_a(Array)
+            is_expected.not_to be_empty
+            is_expected.to all(be_a(Hash))
+            is_expected.to all(include(:attribute, :raw_type, :type, :options, :message))
+          end
         end
       end
     end
@@ -1254,8 +1345,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
         let!(:category) { create(:menu_category) }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+        end
 
         it_behaves_like ADMIN_MENU_CATEGORY
         it {
@@ -1331,8 +1424,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
         let!(:category) { create(:menu_category) }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+        end
 
         it_behaves_like ADMIN_MENU_CATEGORY
         it {
@@ -1354,8 +1449,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
         let!(:category) { create(:menu_category) }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+        end
 
         it_behaves_like ADMIN_MENU_CATEGORY
         it {
@@ -1398,8 +1495,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
         let!(:category) { create(:menu_category) }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+        end
 
         it_behaves_like ADMIN_MENU_CATEGORY
         it {
@@ -1421,8 +1520,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
         let!(:category) { create(:menu_category) }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+        end
 
         it_behaves_like ADMIN_MENU_CATEGORY
         it {
@@ -1444,8 +1545,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
         let!(:category) { create(:menu_category) }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+        end
 
         it_behaves_like ADMIN_MENU_CATEGORY
         it {
@@ -1463,9 +1566,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
           before { req(id: category.id, name: { it: "Ciao", en: "Hello" }) }
 
-          it { expect(subject.name).to eq "Hello" }
-          it { expect(subject.name_it).to eq "Ciao" }
-          it { expect(subject.name_en).to eq "Hello" }
+          it do
+            expect(subject.name).to eq "Hello"
+            expect(subject.name_it).to eq "Ciao"
+            expect(subject.name_en).to eq "Hello"
+          end
         end
       end
 
@@ -1477,8 +1582,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
         let!(:category) { create(:menu_category) }
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+        end
 
         it_behaves_like ADMIN_MENU_CATEGORY
         it {
@@ -1496,9 +1603,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
           before { req(id: category.id, description: { it: "Ciao", en: "Hello" }) }
 
-          it { expect(subject.description).to eq "Hello" }
-          it { expect(subject.description_it).to eq "Ciao" }
-          it { expect(subject.description_en).to eq "Hello" }
+          it do
+            expect(subject.description).to eq "Hello"
+            expect(subject.description_it).to eq "Ciao"
+            expect(subject.description_en).to eq "Hello"
+          end
         end
       end
 
@@ -1514,8 +1623,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
         it { expect { subject }.not_to change(Menu::Category, :count) }
         it { expect { subject }.to change { category.reload.parent }.from(nil).to(parent) }
         it { expect { subject }.to change { category.reload.visibility_id }.from(category.visibility_id).to(nil) }
-        it { is_expected.to have_http_status(:ok) }
-        it { is_expected.to be_successful }
+
+        it do
+          is_expected.to have_http_status(:ok)
+          is_expected.to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -1556,8 +1668,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
 
         it { expect { subject }.not_to change(Menu::Category, :count) }
         it { expect { subject }.to change { category.reload.parent }.from(parent).to(nil) }
-        it { is_expected.to have_http_status(:ok) }
-        it { is_expected.to be_successful }
+
+        it do
+          is_expected.to have_http_status(:ok)
+          is_expected.to be_successful
+        end
 
         it "does not have a message" do
           subject
@@ -1606,8 +1721,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           expect(Menu::Category.count).to eq 1
         end
 
-        it { is_expected.to have_http_status(:unprocessable_entity) }
-        it { is_expected.not_to be_successful }
+        it do
+          is_expected.to have_http_status(:unprocessable_entity)
+          is_expected.not_to be_successful
+        end
 
         context "response[:item]" do
           subject do
@@ -1624,8 +1741,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:message]
           end
 
-          it { is_expected.to be_a(String) }
-          it { is_expected.to include(I18n.t("errors.messages.invalid_locale", lang: :invalid_locale)) }
+          it do
+            is_expected.to be_a(String)
+            is_expected.to include(I18n.t("errors.messages.invalid_locale", lang: :invalid_locale))
+          end
         end
 
         context "response[:details]" do
@@ -1634,9 +1753,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:details]
           end
 
-          it { is_expected.to be_a(Hash) }
-          it { is_expected.to include(:name) }
-          it { is_expected.to include(name: Array) }
+          it do
+            is_expected.to be_a(Hash)
+            is_expected.to include(:name)
+            is_expected.to include(name: Array)
+          end
         end
 
         context "response[:details][:name]" do
@@ -1645,10 +1766,12 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:details][:name]
           end
 
-          it { is_expected.to be_a(Array) }
-          it { is_expected.not_to be_empty }
-          it { is_expected.to all(be_a(Hash)) }
-          it { is_expected.to all(include(:attribute, :raw_type, :type, :options, :message)) }
+          it do
+            is_expected.to be_a(Array)
+            is_expected.not_to be_empty
+            is_expected.to all(be_a(Hash))
+            is_expected.to all(include(:attribute, :raw_type, :type, :options, :message))
+          end
         end
       end
 
@@ -1673,8 +1796,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
           expect(category.description).to eq nil
         end
 
-        it { is_expected.to have_http_status(:unprocessable_entity) }
-        it { is_expected.not_to be_successful }
+        it do
+          is_expected.to have_http_status(:unprocessable_entity)
+          is_expected.not_to be_successful
+        end
 
         context "response[:details][:description]" do
           subject do
@@ -1682,10 +1807,12 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:details][:description]
           end
 
-          it { is_expected.to be_a(Array) }
-          it { is_expected.not_to be_empty }
-          it { is_expected.to all(be_a(Hash)) }
-          it { is_expected.to all(include(:attribute, :raw_type, :type, :options, :message)) }
+          it do
+            expect(subject).to be_a(Array)
+            is_expected.not_to be_empty
+            is_expected.to all(be_a(Hash))
+            is_expected.to all(include(:attribute, :raw_type, :type, :options, :message))
+          end
         end
       end
 
@@ -1713,8 +1840,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:message]
           end
 
-          it { is_expected.to be_a(String) }
-          it { is_expected.to include(I18n.t("errors.messages.invalid_locale", lang: :invalid_locale)) }
+          it do
+            is_expected.to be_a(String)
+            is_expected.to include(I18n.t("errors.messages.invalid_locale", lang: :invalid_locale))
+          end
         end
 
         context "response[:details]" do
@@ -1723,9 +1852,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:details]
           end
 
-          it { is_expected.to be_a(Hash) }
-          it { is_expected.to include(:name) }
-          it { is_expected.to include(name: Array) }
+          it do
+            expect(subject).to be_a(Hash)
+            is_expected.to include(:name)
+            is_expected.to include(name: Array)
+          end
         end
 
         context "response[:details][:name]" do
@@ -1734,10 +1865,12 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             parsed_response_body[:details][:name]
           end
 
-          it { is_expected.to be_a(Array) }
-          it { is_expected.not_to be_empty }
-          it { is_expected.to all(be_a(Hash)) }
-          it { is_expected.to all(include(:attribute, :raw_type, :type, :options, :message)) }
+          it do
+            expect(subject).to be_a(Array)
+            is_expected.not_to be_empty
+            expect(subject).to all(be_a(Hash))
+            is_expected.to all(include(:attribute, :raw_type, :type, :options, :message))
+          end
         end
       end
 
@@ -1756,23 +1889,29 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
         end
 
         context "checking mock data" do
-          it { expect(category.name).to eq "test-en" }
-          it { expect(category.name_en).to eq "test-en" }
-          it { expect(category.name_it).to eq "test-it" }
+          it do
+            expect(category.name).to eq "test-en"
+            expect(category.name_en).to eq "test-en"
+            expect(category.name_it).to eq "test-it"
+          end
         end
 
-        it { expect(response).to have_http_status(:ok) }
-        it { expect(response).to be_successful }
-        it { expect(subject[:name]).to eq nil }
+        it do
+          expect(response).to have_http_status(:ok)
+          expect(response).to be_successful
+          expect(subject[:name]).to eq nil
+        end
 
         context "after request" do
           subject { category.reload }
 
           before { req(id: category.id, name: nil) }
 
-          it { expect(subject.name).to eq nil }
-          it { expect(subject.name_en).to eq nil }
-          it { expect(subject.name_it).to eq "test-it" }
+          it do
+            expect(subject.name).to eq nil
+            expect(subject.name_en).to eq nil
+            expect(subject.name_it).to eq "test-it"
+          end
         end
       end
 
@@ -1830,8 +1969,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
         let!(:category) { create(:menu_category, status: %w[active inactive].sample) }
 
         it { expect { subject }.to change { Menu::Category.visible.count }.by(-1) }
-        it { is_expected.to have_http_status(:no_content) }
-        it { is_expected.to be_successful }
+
+        it do
+          is_expected.to have_http_status(:no_content)
+          is_expected.to be_successful
+        end
       end
 
       context "when cannot delete record" do
@@ -1845,8 +1987,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
         before { allow_any_instance_of(Menu::Category).to receive(:deleted!).and_return(false) }
 
         it { expect { subject }.not_to(change { Menu::Category.visible.count }) }
-        it { is_expected.to have_http_status(:unprocessable_entity) }
-        it { is_expected.not_to be_successful }
+
+        it do
+          is_expected.to have_http_status(:unprocessable_entity)
+          is_expected.not_to be_successful
+        end
       end
 
       context "when record deletion raises error" do
@@ -1860,8 +2005,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
         before { allow_any_instance_of(Menu::Category).to receive(:deleted!).and_raise(ActiveRecord::RecordInvalid) }
 
         it { expect { subject }.not_to(change { Menu::Category.visible.count }) }
-        it { is_expected.to have_http_status(:unprocessable_entity) }
-        it { is_expected.not_to be_successful }
+
+        it do
+          is_expected.to have_http_status(:unprocessable_entity)
+          is_expected.not_to be_successful
+        end
       end
 
       context "if cannot find category by id" do
@@ -1902,13 +2050,15 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
       let(:category) { create(:menu_category, visibility:) }
 
       context "checking mock data" do
-        it { expect(category.visibility).to be_present }
-        it { expect(category.visibility.id).to eq visibility.id }
-        it { expect(category).not_to be_public_visible }
-        it { expect(category).not_to be_private_visible }
-        it { expect(category.visibility.public_visible).to eq false }
-        it { expect(category.visibility.private_visible).to eq false }
-        it { expect(category.dishes.count).to eq 0 }
+        it do
+          expect(category.visibility).to be_present
+          expect(category.visibility.id).to eq visibility.id
+          expect(category).not_to be_public_visible
+          expect(category).not_to be_private_visible
+          expect(category.visibility.public_visible).to eq false
+          expect(category.visibility.private_visible).to eq false
+          expect(category.dishes.count).to eq 0
+        end
       end
 
       context "should allow to update daily_from and daily_to values" do
@@ -1925,10 +2075,12 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
         context "response should contain new daily_from and daily_to values" do
           before { subject }
 
-          it { expect(parsed_response_body.dig(:item, :visibility)).to include("daily_to" => String) }
-          it { expect(parsed_response_body.dig(:item, :visibility)).to include("daily_from" => String) }
-          it { expect(parsed_response_body.dig(:item, :visibility, :daily_from)).to include "12:00" }
-          it { expect(parsed_response_body.dig(:item, :visibility, :daily_to)).to include "15:00" }
+          it do
+            expect(parsed_response_body.dig(:item, :visibility)).to include("daily_to" => String)
+            expect(parsed_response_body.dig(:item, :visibility)).to include("daily_from" => String)
+            expect(parsed_response_body.dig(:item, :visibility, :daily_from)).to include "12:00"
+            expect(parsed_response_body.dig(:item, :visibility, :daily_to)).to include "15:00"
+          end
         end
 
         #   TODO test
@@ -2297,14 +2449,18 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
       context "when adding twice same dish" do
         before { req }
 
-        it { expect { req }.not_to(change { category.reload.dishes.count }) }
-        it { expect { req }.not_to(change { Menu::DishesInCategory.count }) }
+        it do
+          expect { req }.to not_change { category.reload.dishes.count }
+            .and(not_change { Menu::DishesInCategory.count })
+        end
 
         context "[after second request]" do
           before { req }
 
-          it { is_expected.to have_http_status(:unprocessable_entity) }
-          it { expect(parsed_response_body).to include(message: String) }
+          it do
+            is_expected.to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body).to include(message: String)
+          end
         end
       end
 
@@ -2349,10 +2505,12 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
         context "[after request]" do
           before { subject }
 
-          it { expect(parsed_response_body).not_to include(message: String) }
-          it { expect(parsed_response_body).to include(item: Hash) }
-          it { expect(category.reload.dishes.count).to eq 1 }
-          it { expect(category.reload.dishes.first.id).not_to eq dish.id }
+          it do
+            expect(parsed_response_body).not_to include(message: String)
+            expect(parsed_response_body).to include(item: Hash)
+            expect(category.reload.dishes.count).to eq 1
+            expect(category.reload.dishes.first.id).not_to eq dish.id
+          end
         end
 
         context "when addition fails, should return 422 and not create any new record" do
@@ -2361,8 +2519,11 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
             req(category.id, dish.id, copy: true)
           end
 
-          it { is_expected.to have_http_status(:unprocessable_entity) }
-          it { expect(parsed_response_body).to include(message: String) }
+          it do
+            is_expected.to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body).to include(message: String)
+          end
+
           it { expect { subject }.not_to(change { category.reload.dishes.count }) }
           it { expect { subject }.not_to(change { Menu::DishesInCategory.count }) }
           it { expect { subject }.not_to(change { Menu::Dish.count }) }
@@ -2496,8 +2657,10 @@ RSpec.describe V1::Admin::Menu::CategoriesController, type: :controller do
         authenticate_request(user: create(:user))
       end
 
-      it { is_expected.to be_successful }
-      it { is_expected.to have_http_status(:ok) }
+      it do
+        is_expected.to be_successful
+        is_expected.to have_http_status(:ok)
+      end
 
       it {
         req

@@ -45,8 +45,11 @@ RSpec.describe V1::Admin::Menu::DishesController do
         it_behaves_like NOT_FOUND
       end
 
-      it { is_expected.to be_successful }
-      it { is_expected.to have_http_status(:ok) }
+      it do
+        is_expected.to be_successful
+        is_expected.to have_http_status(:ok)
+      end
+
       it { expect { subject }.to change { dish.reload.status }.from("active").to("inactive") }
       it { expect { subject }.to(change { dish.reload.updated_at }) }
 

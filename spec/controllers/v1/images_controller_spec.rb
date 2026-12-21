@@ -30,10 +30,12 @@ RSpec.describe V1::ImagesController, type: :controller do
         req
       end
 
-      it { expect(parsed_response_body).to include(items: Array, metadata: Hash) }
-      it { expect(parsed_response_body[:items]).to all(be_a(Hash)) }
-      it { expect(parsed_response_body[:items]).to all(include(id: Integer, url: String)) }
-      it { expect(parsed_response_body[:items].count).to eq 3 }
+      it do
+        expect(parsed_response_body).to include(items: Array, metadata: Hash)
+        expect(parsed_response_body[:items]).to all(be_a(Hash))
+        expect(parsed_response_body[:items]).to all(include(id: Integer, url: String))
+        expect(parsed_response_body[:items].count).to eq 3
+      end
     end
 
     context "when filtering for record_type and record_id" do
@@ -57,8 +59,10 @@ RSpec.describe V1::ImagesController, type: :controller do
           # let(:record) { [Menu::Category.all.sample, TableType.all.sample].sample }
           before { req(record_type: record.class, record_id: record.id) }
 
-          it { expect(response).to have_http_status(:ok) }
-          it { expect(parsed_response_body[:items].count).to eq 1 }
+          it do
+            expect(response).to have_http_status(:ok)
+            expect(parsed_response_body[:items].count).to eq 1
+          end
         end
 
         context "should fix record_type as valid class" do
@@ -98,8 +102,10 @@ RSpec.describe V1::ImagesController, type: :controller do
 
           before { req(record_type: "Menu::Category", record_id: Menu::Category.all.sample.id) }
 
-          it { expect(response).to have_http_status(:ok) }
-          it { expect(subject.length).to eq 3 }
+          it do
+            expect(response).to have_http_status(:ok)
+            expect(subject.length).to eq 3
+          end
         end
       end
     end
@@ -120,22 +126,18 @@ RSpec.describe V1::ImagesController, type: :controller do
 
     context "when not authenticated" do
       it "returns 401" do
-        req
+        expect { req }.to(not_change { Image.count })
         expect(response).to have_http_status(:unauthorized)
       end
-
-      it { expect { req }.not_to(change { Image.count }) }
     end
 
     context "when authenticated" do
       before { authenticate_request }
 
       it "returns 200" do
-        req
+        expect { req }.to(not_change { ImageToRecord.count })
         expect(response).to have_http_status(:ok)
       end
-
-      it { expect { req }.not_to(change { ImageToRecord.count }) }
 
       [
         { record_type: "Menu::Category", fixture: :menu_category },
@@ -150,14 +152,12 @@ RSpec.describe V1::ImagesController, type: :controller do
           let(:record_id) { record.id }
 
           it do
-            req
+            expect { req }.to change { record.reload.images.count }.from(0).to(1)
+              .and(change { Image.count }.from(0).to(1))
+              .and(change { ImageToRecord.count }.from(0).to(1))
             expect(json).not_to include(:message)
             expect(response).to have_http_status(:ok)
           end
-
-          it { expect { req }.to change { record.reload.images.count }.from(0).to(1) }
-          it { expect { req }.to change { Image.count }.from(0).to(1) }
-          it { expect { req }.to change { ImageToRecord.count }.from(0).to(1) }
         end
       end
 
@@ -206,11 +206,9 @@ RSpec.describe V1::ImagesController, type: :controller do
 
     context "when not authenticated" do
       it "returns 401" do
-        req
+        expect { req }.to(not_change { Image.count })
         expect(response).to have_http_status(:unauthorized)
       end
-
-      it { expect { req }.not_to(change { Image.count }) }
     end
 
     context "when authenticated" do
@@ -223,12 +221,10 @@ RSpec.describe V1::ImagesController, type: :controller do
         expect(response).to have_http_status(:ok)
       end
 
-      it { expect { req }.not_to(change { ImageToRecord.count }) }
-      it { expect { req }.not_to(change { Image.count }) }
-      it { expect { req }.to(change { image.reload.attached_image.blob.id }) }
-
       it do
-        req
+        expect { req }.to not_change { ImageToRecord.count }
+          .and(not_change { Image.count })
+          .and(change { image.reload.attached_image.blob.id })
         expect(image.reload.attached_image.download).to eq attachment.read
       end
     end
@@ -263,8 +259,10 @@ RSpec.describe V1::ImagesController, type: :controller do
 
       before { req }
 
-      it { is_expected.to include(id: Integer) }
-      it { is_expected.to include(url: String) }
+      it do
+        is_expected.to include(id: Integer)
+        is_expected.to include(url: String)
+      end
     end
   end
 
@@ -291,11 +289,9 @@ RSpec.describe V1::ImagesController, type: :controller do
 
     context "when not authenticated" do
       it "returns 401" do
-        req
+        expect { req }.to(not_change { record.reload.images.count })
         expect(response).to have_http_status(:unauthorized)
       end
-
-      it { expect { req }.not_to(change { record.reload.images.count }) }
     end
 
     context "when authenticated" do
@@ -309,10 +305,8 @@ RSpec.describe V1::ImagesController, type: :controller do
       context "if record could not be found" do
         let(:record_id) { 999_999_999 }
 
-        it { expect { req }.not_to(change { record.reload.images.count }) }
-
         it do
-          req
+          expect { req }.to(not_change { record.reload.images.count })
           expect(parsed_response_body).to include(message: String, details: Hash)
           expect(response).to have_http_status(:not_found)
         end
@@ -321,10 +315,8 @@ RSpec.describe V1::ImagesController, type: :controller do
       context "if invaild record_type" do
         let(:record_type) { "some-invalid-class" }
 
-        it { expect { req }.not_to(change { record.reload.images.count }) }
-
         it do
-          req
+          expect { req }.to(not_change { record.reload.images.count })
           expect(parsed_response_body).to include(message: String, details: Hash)
           expect(response).to have_http_status(:not_found)
         end
@@ -344,12 +336,10 @@ RSpec.describe V1::ImagesController, type: :controller do
           it { expect(record.reload.images.count).to be_positive }
         end
 
-        it { expect { req }.not_to(change { record.reload.images.count }) }
-        it { expect { req }.not_to(change { ImageToRecord.count }) }
-        it { expect { req }.to(change { ImageToRecord.all.pluck(:id) }) }
-
         it do
-          req
+          expect { req }.to not_change { record.reload.images.count }
+            .and(not_change { ImageToRecord.count })
+            .and(change { ImageToRecord.all.pluck(:id) })
           expect(record.reload.images.pluck(:id)).not_to eq @order_before
           expect(record.reload.images.pluck(:id)).to match_array(@order_before)
         end
@@ -367,11 +357,9 @@ RSpec.describe V1::ImagesController, type: :controller do
           it { expect(record.reload.images.count).to be_positive }
         end
 
-        it { expect { req }.to(change { record.reload.images.count }.to(0)) }
-        it { expect { req }.to(change { ImageToRecord.count }) }
-
         it do
-          req
+          expect { req }.to change { record.reload.images.count }.to(0)
+            .and(change { ImageToRecord.count })
           expect(response).to have_http_status(:ok)
         end
       end
@@ -386,10 +374,12 @@ RSpec.describe V1::ImagesController, type: :controller do
         let(:image_ids) { all_images.filter { |img| img.id != to_remove } }
 
         context "mock data" do
-          it { expect(record.reload.images.count).to eq all_images.count }
-          it { expect(record.reload.images.count).to be_positive }
-          it { expect(image_ids.count).to eq(all_images.count - 1) }
-          it { expect(Image.where(id: to_remove).count).to eq 1 }
+          it do
+            expect(record.reload.images.count).to eq all_images.count
+            expect(record.reload.images.count).to be_positive
+            expect(image_ids.count).to eq(all_images.count - 1)
+            expect(Image.where(id: to_remove).count).to eq 1
+          end
         end
 
         it { expect { req }.to(change { record.reload.images.count }.by(-1)) }
@@ -433,11 +423,9 @@ RSpec.describe V1::ImagesController, type: :controller do
       before { authenticate_request }
 
       it "returns 200" do
-        req
+        expect { req }.to change { record.reload.images.count }.by(-1)
         expect(response).to have_http_status(:ok)
       end
-
-      it { expect { req }.to(change { record.reload.images.count }.by(-1)) }
 
       it do
         expect { req }.to change {
@@ -509,8 +497,10 @@ RSpec.describe V1::ImagesController, type: :controller do
         req(image.id)
       end
 
-      it { expect(response).to have_http_status(:internal_server_error) }
-      it { expect(parsed_response_body).to include(message: String) }
+      it do
+        expect(response).to have_http_status(:internal_server_error)
+        expect(parsed_response_body).to include(message: String)
+      end
     end
   end
 

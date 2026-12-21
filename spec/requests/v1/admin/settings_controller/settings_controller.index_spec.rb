@@ -20,10 +20,6 @@ RSpec.describe "GET /v1/admin/settings" do
     it do
       req
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end
@@ -38,12 +34,13 @@ RSpec.describe "GET /v1/admin/settings" do
         expect(response).to be_successful
       end
 
-      it { is_expected.to be_a(Hash) }
-      it { is_expected.not_to be_empty }
-
-      it { expect(json[:items]).to be_a(Array) }
-      it { expect(json[:items]).not_to be_empty }
-      it { expect(json[:items]).to all(be_a(Hash)) }
+      it do
+        is_expected.to be_a(Hash)
+        is_expected.not_to be_empty
+        expect(json[:items]).to be_a(Array)
+        expect(json[:items]).not_to be_empty
+        expect(json[:items]).to all(be_a(Hash))
+      end
 
       it do
         expect(json[:items]).to all(include(:key, :value, :updated_at, :updated_at))

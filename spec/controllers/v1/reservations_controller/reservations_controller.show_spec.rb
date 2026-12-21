@@ -32,21 +32,21 @@ RSpec.describe V1::ReservationsController, type: :controller do
           req
         end
 
-        it { expect(response).to have_http_status(:not_found) }
-        it { expect(json).not_to include(:item) }
-        it { expect(json).to include(message: String) }
+        it do
+          expect(response).to have_http_status(:not_found)
+          expect(json).not_to include(:item)
+          expect(json).to include(message: String)
+        end
       end
     end
 
     context "basic" do
       context "should return a reservation" do
         it do
-          req
+          expect { req }.to(not_change { reservation.reload.as_json })
           expect(parsed_response_body).to include(item: Hash)
           expect(response).to have_http_status(:ok)
         end
-
-        it { expect { req }.not_to(change { reservation.reload.as_json }) }
 
         context "checking data structure" do
           subject { parsed_response_body[:item] }
@@ -76,9 +76,11 @@ RSpec.describe V1::ReservationsController, type: :controller do
             req
           end
 
-          it { expect(json[:item]).to include("payment" => Hash) }
-          it { expect(json[:item]["payment"]).to include("status" => reservation.reload.payment.status) }
-          it { expect(json[:item]["payment"]).to include("value" => reservation.reload.payment.value) }
+          it do
+            expect(json[:item]).to include("payment" => Hash)
+            expect(json[:item]["payment"]).to include("status" => reservation.reload.payment.status)
+            expect(json[:item]["payment"]).to include("value" => reservation.reload.payment.value)
+          end
         end
 
         context "when has stripe authorization associated" do
@@ -87,12 +89,14 @@ RSpec.describe V1::ReservationsController, type: :controller do
             req
           end
 
-          it { expect(json[:item]).to include("payment" => Hash) }
-          it { expect(json[:item]["payment"]).to include("status" => "authorized") }
-          it { expect(json[:item]["payment"]).to include("preorder_type" => "stripe_authorization") }
-          it { expect(json[:item]["payment"]).to include("hpp_url" => reservation.reload.payment.do_payment_url) }
-          it { expect(json[:item]["payment"]["hpp_url"]).to include("#{reservation.secret}/do_payment") }
-          it { expect(json[:item]["payment"]["hpp_url"]).not_to include("https://checkout.stripe.com") }
+          it do
+            expect(json[:item]).to include("payment" => Hash)
+            expect(json[:item]["payment"]).to include("status" => "authorized")
+            expect(json[:item]["payment"]).to include("preorder_type" => "stripe_authorization")
+            expect(json[:item]["payment"]).to include("hpp_url" => reservation.reload.payment.do_payment_url)
+            expect(json[:item]["payment"]["hpp_url"]).to include("#{reservation.secret}/do_payment")
+            expect(json[:item]["payment"]["hpp_url"]).not_to include("https://checkout.stripe.com")
+          end
         end
 
         context "when has stripe payment associated" do
@@ -101,11 +105,13 @@ RSpec.describe V1::ReservationsController, type: :controller do
             req
           end
 
-          it { expect(json[:item]).to include("payment" => Hash) }
-          it { expect(json[:item]["payment"]).to include("status" => "paid") }
-          it { expect(json[:item]["payment"]).to include("preorder_type" => "stripe_payment") }
-          it { expect(json[:item]["payment"]).to include("hpp_url" => reservation.reload.payment.do_payment_url) }
-          it { expect(json[:item]["payment"]["hpp_url"]).not_to include("https://checkout.stripe.com") }
+          it do
+            expect(json[:item]).to include("payment" => Hash)
+            expect(json[:item]["payment"]).to include("status" => "paid")
+            expect(json[:item]["payment"]).to include("preorder_type" => "stripe_payment")
+            expect(json[:item]["payment"]).to include("hpp_url" => reservation.reload.payment.do_payment_url)
+            expect(json[:item]["payment"]["hpp_url"]).not_to include("https://checkout.stripe.com")
+          end
         end
       end
 

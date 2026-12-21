@@ -41,11 +41,13 @@ RSpec.describe V1::Admin::ReservationTurnsController, type: :controller do
         context "response" do
           subject { parsed_response_body }
 
-          it { is_expected.to be_a(Hash) }
-          it { is_expected.to include(items: Array) }
-          it { expect(parsed_response_body[:items].count).to eq 1 }
-          it { expect(parsed_response_body).to include(metadata: Hash) }
-          it { expect(parsed_response_body.dig(:metadata, :offset)).to eq 0 }
+          it do
+            is_expected.to be_a(Hash)
+            is_expected.to include(items: Array)
+            expect(parsed_response_body[:items].count).to eq 1
+            expect(parsed_response_body).to include(metadata: Hash)
+            expect(parsed_response_body.dig(:metadata, :offset)).to eq 0
+          end
         end
       end
 
@@ -62,8 +64,10 @@ RSpec.describe V1::Admin::ReservationTurnsController, type: :controller do
 
           before { req(weekday: weekday_param) }
 
-          it { expect(subject.dig(:metadata, :total_count)).to eq 1 }
-          it { expect(subject[:items]).to all(include(weekday: weekday_param)) }
+          it do
+            expect(subject.dig(:metadata, :total_count)).to eq 1
+            expect(subject[:items]).to all(include(weekday: weekday_param))
+          end
         end
       end
 
@@ -88,8 +92,10 @@ RSpec.describe V1::Admin::ReservationTurnsController, type: :controller do
           req(query: "First")
         end
 
-        it { expect(subject.dig(:metadata, :total_count)).to eq 1 }
-        it { expect(subject[:items]).to all(include(name: "First")) }
+        it do
+          expect(subject.dig(:metadata, :total_count)).to eq 1
+          expect(subject[:items]).to all(include(name: "First"))
+        end
       end
     end
   end
@@ -196,8 +202,10 @@ RSpec.describe V1::Admin::ReservationTurnsController, type: :controller do
         context "when trying to create a reservation turn with the same name and weekday" do
           before { req }
 
-          it { is_expected.to have_http_status(:unprocessable_entity) }
-          it { expect(parsed_response_body).to include(details: Hash, message: String) }
+          it do
+            is_expected.to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body).to include(details: Hash, message: String)
+          end
         end
       end
 
@@ -219,8 +227,10 @@ RSpec.describe V1::Admin::ReservationTurnsController, type: :controller do
         context "when trying to create a reservation turn with the same name and weekday" do
           before { req }
 
-          it { is_expected.to have_http_status(:unprocessable_entity) }
-          it { expect(parsed_response_body).to include(details: Hash, message: String) }
+          it do
+            is_expected.to have_http_status(:unprocessable_entity)
+            expect(parsed_response_body).to include(details: Hash, message: String)
+          end
         end
       end
     end

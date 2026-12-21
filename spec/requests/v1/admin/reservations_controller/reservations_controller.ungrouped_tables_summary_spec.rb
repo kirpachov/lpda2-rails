@@ -8,10 +8,6 @@ RSpec.shared_examples "successul request" do |additions|
   it do
     req
     expect(response).to have_http_status(:ok)
-  end
-
-  it do
-    req
     expect(json).not_to include(message: String)
   end
 
@@ -41,10 +37,6 @@ RSpec.describe "GET /v1/admin/reservations/ungrouped_tables_summary" do
     it do
       req
       expect(response).to have_http_status(:unauthorized)
-    end
-
-    it do
-      req
       expect(json).to include(message: String)
     end
   end

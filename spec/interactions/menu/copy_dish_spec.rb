@@ -109,9 +109,10 @@ RSpec.describe Menu::CopyDish, type: :interaction do
 
       before { dish.images = [image] }
 
-      it { expect(subject.result.images).not_to be_empty }
-
-      it { expect(subject.errors).to be_empty }
+      it do
+        expect(subject.result.images).not_to be_empty
+        expect(subject.errors).to be_empty
+      end
 
       it { expect { subject }.to change { Image.count }.by(1) }
       it { expect { subject }.to change { ActiveStorage::Blob.count }.by(1) }
@@ -137,9 +138,10 @@ RSpec.describe Menu::CopyDish, type: :interaction do
 
       before { dish.images = images }
 
-      it { expect(subject.result.images).not_to be_empty }
-
-      it { expect(subject.errors).to be_empty }
+      it do
+        expect(subject.result.images).not_to be_empty
+        expect(subject.errors).to be_empty
+      end
 
       it { expect { subject }.to change { Image.count }.by(3) }
       it { expect { subject }.to change { ActiveStorage::Blob.count }.by(3) }
@@ -173,16 +175,19 @@ RSpec.describe Menu::CopyDish, type: :interaction do
 
       before { dish.images = [image] }
 
-      it { expect(subject.result.images).not_to be_empty }
-
-      it { expect(subject.errors).to be_empty }
+      it do
+        expect(subject.result.images).not_to be_empty
+        expect(subject.errors).to be_empty
+      end
 
       it { expect { subject }.not_to(change { Image.count }) }
       it { expect { subject }.not_to(change { ActiveStorage::Blob.count }) }
       it { expect { subject }.not_to(change { ActiveStorage::Attachment.count }) }
 
-      it { expect(subject.result.images.first.url).to eq dish.images.first.url }
-      it { expect(subject.result.images.first.id).to eq dish.images.first.id }
+      it do
+        expect(subject.result.images.first.url).to eq dish.images.first.url
+        expect(subject.result.images.first.id).to eq dish.images.first.id
+      end
     end
 
     context 'when dish has MANY images and providing {copy_images: "link"}' do
@@ -191,18 +196,21 @@ RSpec.describe Menu::CopyDish, type: :interaction do
 
       before { dish.images = images }
 
-      it { expect(subject.result.images).not_to be_empty }
-      it { expect(subject.result.images.count).to eq dish.images.count }
-
-      it { expect(subject.errors).to be_empty }
+      it do
+        expect(subject.result.images).not_to be_empty
+        expect(subject.result.images.count).to eq dish.images.count
+        expect(subject.errors).to be_empty
+      end
 
       it { expect { subject }.not_to(change { Image.count }) }
       it { expect { subject }.not_to(change { ActiveStorage::Blob.count }) }
       it { expect { subject }.not_to(change { ActiveStorage::Attachment.count }) }
 
-      it { expect(subject.result.images.first.url).to eq dish.images.first.url }
-      it { expect(subject.result.images.first.id).to eq dish.images.first.id }
-      it { expect(subject.result.images.map { |img| img.url }).to eq(dish.images.map { |img| img.url }) }
+      it do
+        expect(subject.result.images.first.url).to eq dish.images.first.url
+        expect(subject.result.images.first.id).to eq dish.images.first.id
+        expect(subject.result.images.map { |img| img.url }).to eq(dish.images.map { |img| img.url })
+      end
     end
 
     context 'when dish has images and providing {copy_images: "none"}' do
@@ -211,8 +219,10 @@ RSpec.describe Menu::CopyDish, type: :interaction do
 
       before { dish.images = [image] }
 
-      it { expect(subject.result.images).to be_empty }
-      it { expect(subject.result.reload.images).to be_empty }
+      it do
+        expect(subject.result.images).to be_empty
+        expect(subject.result.reload.images).to be_empty
+      end
 
       it { expect { subject }.not_to(change { Image.count }) }
       it { expect { subject }.not_to(change { ActiveStorage::Blob.count }) }
@@ -225,8 +235,10 @@ RSpec.describe Menu::CopyDish, type: :interaction do
       before { dish.ingredients = ingredients }
 
       context "checking mock data" do
-        it { expect(dish.ingredients.count).to eq ingredients.count }
-        it { expect(dish.ingredients.count).to be_positive }
+        it do
+          expect(dish.ingredients.count).to eq ingredients.count
+          expect(dish.ingredients.count).to be_positive
+        end
       end
 
       context 'when providing {copy_ingredients: "full"}' do
@@ -234,8 +246,11 @@ RSpec.describe Menu::CopyDish, type: :interaction do
 
         it { expect { subject }.to change { Menu::Ingredient.count }.by(ingredients.count) }
         it { expect { subject }.to change { Menu::IngredientsInDish.count }.by(ingredients.count) }
-        it { expect(subject.result.ingredients.map(&:id)).not_to match_array(ingredients.map(&:id)) }
-        it { expect(subject.result.ingredients.map(&:id)).not_to match_array(old.ingredients.map(&:id)) }
+
+        it do
+          expect(subject.result.ingredients.map(&:id)).not_to match_array(ingredients.map(&:id))
+          expect(subject.result.ingredients.map(&:id)).not_to match_array(old.ingredients.map(&:id))
+        end
 
         context "when ingredients have images" do
           let(:ingredients) { create_list(:menu_ingredient, 3, :with_image_with_attachment) }
@@ -250,9 +265,12 @@ RSpec.describe Menu::CopyDish, type: :interaction do
       context 'when providing {copy_ingredients: "link"}' do
         let(:params) { { old:, current_user:, copy_ingredients: "link" } }
 
-        it { expect(subject.result.ingredients).not_to be_empty }
-        it { expect(subject.result.ingredients.map(&:id)).to match_array(ingredients.map(&:id)) }
-        it { expect(subject.result.ingredients.map(&:id)).to match_array(old.ingredients.map(&:id)) }
+        it do
+          expect(subject.result.ingredients).not_to be_empty
+          expect(subject.result.ingredients.map(&:id)).to match_array(ingredients.map(&:id))
+          expect(subject.result.ingredients.map(&:id)).to match_array(old.ingredients.map(&:id))
+        end
+
         it { expect { subject }.not_to(change { Menu::Ingredient.count }) }
         it { expect { subject }.to change { Menu::IngredientsInDish.count }.by(ingredients.count) }
 
@@ -280,8 +298,10 @@ RSpec.describe Menu::CopyDish, type: :interaction do
       before { dish.tags = tags }
 
       context "checking mock data" do
-        it { expect(dish.tags.count).to eq tags.count }
-        it { expect(dish.tags.count).to be_positive }
+        it do
+          expect(dish.tags.count).to eq tags.count
+          expect(dish.tags.count).to be_positive
+        end
       end
 
       context 'when providing {copy_tags: "full"}' do
@@ -289,8 +309,11 @@ RSpec.describe Menu::CopyDish, type: :interaction do
 
         it { expect { subject }.to change { Menu::Tag.count }.by(tags.count) }
         it { expect { subject }.to change { Menu::TagsInDish.count }.by(tags.count) }
-        it { expect(subject.result.tags.map(&:id)).not_to match_array(tags.map(&:id)) }
-        it { expect(subject.result.tags.map(&:id)).not_to match_array(old.tags.map(&:id)) }
+
+        it do
+          expect(subject.result.tags.map(&:id)).not_to match_array(tags.map(&:id))
+          expect(subject.result.tags.map(&:id)).not_to match_array(old.tags.map(&:id))
+        end
 
         context "when tags have images" do
           let(:tags) { create_list(:menu_tag, 3, :with_image_with_attachment) }
@@ -306,17 +329,23 @@ RSpec.describe Menu::CopyDish, type: :interaction do
 
           it { expect { subject }.to change { Menu::Tag.count }.by(tags.count) }
           it { expect { subject }.to change { Menu::TagsInDish.count }.by(tags.count) }
-          it { expect(subject.result.tags.map(&:color)).to match_array(old.tags.map(&:color)) }
-          it { expect(subject.result.tags.map(&:color)).to match_array(tags.map(&:color)) }
+
+          it do
+            expect(subject.result.tags.map(&:color)).to match_array(old.tags.map(&:color))
+            expect(subject.result.tags.map(&:color)).to match_array(tags.map(&:color))
+          end
         end
       end
 
       context 'when providing {copy_tags: "link"}' do
         let(:params) { { old:, current_user:, copy_tags: "link" } }
 
-        it { expect(subject.result.tags).not_to be_empty }
-        it { expect(subject.result.tags.map(&:id)).to match_array(tags.map(&:id)) }
-        it { expect(subject.result.tags.map(&:id)).to match_array(old.tags.map(&:id)) }
+        it do
+          expect(subject.result.tags).not_to be_empty
+          expect(subject.result.tags.map(&:id)).to match_array(tags.map(&:id))
+          expect(subject.result.tags.map(&:id)).to match_array(old.tags.map(&:id))
+        end
+
         it { expect { subject }.not_to(change { Menu::Tag.count }) }
         it { expect { subject }.to change { Menu::TagsInDish.count }.by(tags.count) }
 
@@ -334,8 +363,11 @@ RSpec.describe Menu::CopyDish, type: :interaction do
 
           it { expect { subject }.not_to(change { Menu::Tag.count }) }
           it { expect { subject }.to change { Menu::TagsInDish.count }.by(tags.count) }
-          it { expect(subject.result.tags.map(&:color)).to match_array(old.tags.map(&:color)) }
-          it { expect(subject.result.tags.map(&:color)).to match_array(tags.map(&:color)) }
+
+          it do
+            expect(subject.result.tags.map(&:color)).to match_array(old.tags.map(&:color))
+            expect(subject.result.tags.map(&:color)).to match_array(tags.map(&:color))
+          end
         end
       end
 
@@ -354,8 +386,10 @@ RSpec.describe Menu::CopyDish, type: :interaction do
       before { dish.allergens = allergens }
 
       context "checking mock data" do
-        it { expect(dish.allergens.count).to eq allergens.count }
-        it { expect(dish.allergens.count).to be_positive }
+        it do
+          expect(dish.allergens.count).to eq allergens.count
+          expect(dish.allergens.count).to be_positive
+        end
       end
 
       context 'when providing {copy_allergens: "full"}' do
@@ -363,8 +397,11 @@ RSpec.describe Menu::CopyDish, type: :interaction do
 
         it { expect { subject }.to change { Menu::Allergen.count }.by(allergens.count) }
         it { expect { subject }.to change { Menu::AllergensInDish.count }.by(allergens.count) }
-        it { expect(subject.result.allergens.map(&:id)).not_to match_array(allergens.map(&:id)) }
-        it { expect(subject.result.allergens.map(&:id)).not_to match_array(old.allergens.map(&:id)) }
+
+        it do
+          expect(subject.result.allergens.map(&:id)).not_to match_array(allergens.map(&:id))
+          expect(subject.result.allergens.map(&:id)).not_to match_array(old.allergens.map(&:id))
+        end
 
         context "when allergens have images" do
           let(:allergens) { create_list(:menu_allergen, 3, :with_image_with_attachment) }
@@ -379,9 +416,12 @@ RSpec.describe Menu::CopyDish, type: :interaction do
       context 'when providing {copy_allergens: "link"}' do
         let(:params) { { old:, current_user:, copy_allergens: "link" } }
 
-        it { expect(subject.result.allergens).not_to be_empty }
-        it { expect(subject.result.allergens.map(&:id)).to match_array(allergens.map(&:id)) }
-        it { expect(subject.result.allergens.map(&:id)).to match_array(old.allergens.map(&:id)) }
+        it do
+          expect(subject.result.allergens).not_to be_empty
+          expect(subject.result.allergens.map(&:id)).to match_array(allergens.map(&:id))
+          expect(subject.result.allergens.map(&:id)).to match_array(old.allergens.map(&:id))
+        end
+
         it { expect { subject }.not_to(change { Menu::Allergen.count }) }
         it { expect { subject }.to change { Menu::AllergensInDish.count }.by(allergens.count) }
 
@@ -426,9 +466,12 @@ RSpec.describe Menu::CopyDish, type: :interaction do
         it { expect { subject }.not_to(change { Menu::Tag.count }) }
         it { expect { subject }.not_to(change { Menu::Ingredient.count }) }
         it { expect { subject }.not_to(change { Menu::Dish.count }) }
-        it { expect(subject.errors).not_to be_empty }
-        it { expect(subject.errors.full_messages.join(", ")).to include("Cannot copy allergen:") }
-        it { expect(subject).to be_invalid }
+
+        it do
+          expect(subject.errors).not_to be_empty
+          expect(subject.errors.full_messages.join(", ")).to include("Cannot copy allergen:")
+          expect(subject).to be_invalid
+        end
       end
 
       context "tag" do
@@ -442,9 +485,12 @@ RSpec.describe Menu::CopyDish, type: :interaction do
         it { expect { subject }.not_to(change { Menu::Tag.count }) }
         it { expect { subject }.not_to(change { Menu::Ingredient.count }) }
         it { expect { subject }.not_to(change { Menu::Dish.count }) }
-        it { expect(subject.errors).not_to be_empty }
-        it { expect(subject.errors.full_messages.join(", ")).to include("Cannot copy tag:") }
-        it { expect(subject).to be_invalid }
+
+        it do
+          expect(subject.errors).not_to be_empty
+          expect(subject.errors.full_messages.join(", ")).to include("Cannot copy tag:")
+          expect(subject).to be_invalid
+        end
       end
 
       context "ingredient" do
@@ -458,9 +504,12 @@ RSpec.describe Menu::CopyDish, type: :interaction do
         it { expect { subject }.not_to(change { Menu::Tag.count }) }
         it { expect { subject }.not_to(change { Menu::Ingredient.count }) }
         it { expect { subject }.not_to(change { Menu::Dish.count }) }
-        it { expect(subject.errors).not_to be_empty }
-        it { expect(subject.errors.full_messages.join(", ")).to include("Cannot copy ingredient:") }
-        it { expect(subject).to be_invalid }
+
+        it do
+          expect(subject.errors).not_to be_empty
+          expect(subject.errors.full_messages.join(", ")).to include("Cannot copy ingredient:")
+          expect(subject).to be_invalid
+        end
       end
 
       context "dish" do
@@ -475,8 +524,11 @@ RSpec.describe Menu::CopyDish, type: :interaction do
         it { expect { subject }.not_to(change { Menu::Tag.count }) }
         it { expect { subject }.not_to(change { Menu::Ingredient.count }) }
         it { expect { subject }.not_to(change { Menu::Dish.count }) }
-        it { expect(subject.errors).not_to be_empty }
-        it { expect(subject).to be_invalid }
+
+        it do
+          expect(subject.errors).not_to be_empty
+          expect(subject).to be_invalid
+        end
       end
     end
   end
