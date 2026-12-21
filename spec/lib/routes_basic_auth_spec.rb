@@ -83,6 +83,24 @@ RSpec.describe RoutesBasicAuth do
       end
     end
 
+    context "when credentials are blank in production" do
+      subject(:response) { Rack::MockRequest.new(app).get("/") }
+
+      let(:app) { described_class.call(dummy_app, username: nil, password: nil) }
+
+      before { allow(Rails.env).to receive(:production?).and_return(true) }
+
+      it "denies every request" do
+        expect(response.status).to eq(401)
+        expect(response.body).not_to eq("Hello!")
+      end
+
+      it "denies requests even with some credentials" do
+        res = Rack::MockRequest.new(app).get("/", basic_auth_header("", ""))
+        expect(res.status).to eq(401)
+      end
+    end
+
     context "when both username and password are blank" do
       subject(:response) { Rack::MockRequest.new(app).get("/") }
 

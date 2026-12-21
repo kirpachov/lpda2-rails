@@ -37,7 +37,8 @@ module Auth
 
       @find_user_called = true
       result = nil
-      @user = User.find_by(username:) || User.find_by(email: username)
+      # Without this guard, a blank username would match the first user having username = NULL.
+      @user = username.present? ? (User.find_by(username:) || User.find_by(email: username)) : nil
 
       # Check if user exists
       if @user.nil?
@@ -64,13 +65,22 @@ module Auth
       result
     end
 
-    # Check if user is blocked and throw :failed if so
+    # Check if user is blocked. Returns true (and adds errors) if login must be refused.
+    #
+    # SECURITY:
+    # - A temporarily blocked user must be refused BEFORE checking the password. Previously the password was
+    #   still checked: a correct password reset the lock (so the next attempt logged in) and produced a
+    #   different set of errors than a wrong one, letting an attacker keep guessing and detect the right password.
+    # - A deleted user gets the same message as a wrong email/password, so the endpoint doesn't reveal
+    #   which emails belong to (deleted) accounts.
     def user_blocked?(user)
-      # return false unless user.blocked?
-
-      errors.add :temporarily_blocked, I18n.t("errors.messages.account_tmp_locked") if user.temporarily_blocked?
       if user.deleted?
-        errors.add :user_deleted, I18n.t("errors.messages.account_deleted")
+        errors.add :authentication, I18n.t("errors.messages.invalid_email_or_password")
+        return true
+      end
+
+      if user.temporarily_blocked?
+        errors.add :temporarily_blocked, I18n.t("errors.messages.account_tmp_locked")
         return true
       end
 

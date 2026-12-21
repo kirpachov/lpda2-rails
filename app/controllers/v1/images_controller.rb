@@ -10,7 +10,12 @@ module V1
     skip_before_action :authenticate_user, except: %i[create update remove_from_record update_record]
 
     def index
-      call = ::SearchImages.run(params:)
+      # SECURITY: this endpoint is public. Anonymous callers only see active images
+      # (before, `?status=deleted` listed deleted images too). Logged-in staff keep the old behaviour.
+      try_authenticate_user
+      search_params = current_user.present? ? params : params.merge(status: "active")
+
+      call = ::SearchImages.run(params: search_params)
       unless call.valid?
         return render_error(status: 400, details: call.errors.as_json,
                             message: call.errors.full_messages.join(", "))
@@ -77,7 +82,7 @@ module V1
     def update
       @image.attached_image.attach(params[:image]) if params[:image].present?
 
-      render_unprocessable_entity(@image) unless @image.valid? && @image.save
+      return render_unprocessable_entity(@image) unless @image.valid? && @image.save
 
       @image.reload
 
@@ -116,6 +121,12 @@ module V1
 
     def serve_image(image)
       return render_error(status: 500, message: "attached_image is missing") unless image.attached_image.present?
+
+      # SECURITY: images are served inline from the API origin, which is also where the refresh-token cookie lives.
+      # An SVG (or a file with a wrong content type) could run scripts there. These headers make the browser treat
+      # the response as a static, sandboxed document: images still render fine in <img> tags.
+      response.headers["Content-Security-Policy"] = "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox"
+      response.headers["X-Content-Type-Options"] = "nosniff"
 
       send_data image.download, type: image.content_type, disposition: "inline"
     rescue ActiveStorage::FileNotFoundError, ActiveStorage::IntegrityError

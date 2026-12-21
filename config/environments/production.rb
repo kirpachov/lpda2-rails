@@ -39,7 +39,8 @@ Rails.application.configure do
   # config.action_cable.allowed_request_origins = [ "http://example.com", /http:\/\/example.*/ ]
 
   config.action_cable.mount_path = "/cable"
-  config.action_cable.disable_request_forgery_protection = true
+  config.action_cable.disable_request_forgery_protection = false
+  config.action_cable.allowed_request_origins = Config.all[:cors_origins]
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   # config.force_ssl = true
@@ -52,7 +53,13 @@ Rails.application.configure do
   config.log_tags = [:request_id]
 
   # https://api.rubyonrails.org/v8.0/classes/ActiveSupport/Cache/FileStore.html
-  config.cache_store = :file_store, "tmp/file-store-cache-#{Rails.env}"
+  # SECURITY: the previous :file_store had no size limit, and public endpoints cache responses keyed by request
+  # params, so the cache directory could grow forever. :memory_store is bounded (LRU eviction) and shared by all
+  # Puma threads (puma.rb runs a single process). If Puma workers are added, each will have its own cache:
+  # consider a dedicated Redis (with maxmemory + allkeys-lru, NOT the Sidekiq one) at that point.
+  # The old "tmp/file-store-cache-production" directory can be deleted after deploy.
+  # config.cache_store = :file_store, "tmp/file-store-cache-#{Rails.env}"
+  config.cache_store = :memory_store, { size: 64.megabytes }
 
   # Use a real queuing backend for Active Job (and separate queues per environment).
   # config.active_job.queue_adapter     = :resque

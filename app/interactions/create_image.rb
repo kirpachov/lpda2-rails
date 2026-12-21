@@ -53,6 +53,9 @@ class CreateImage < ActiveInteraction::Base
     nil
   end
 
+  # SECURITY note: the uploaded file's content type is not restricted (SVGs are used for allergen/tag icons).
+  # Uploads require a logged-in user, and V1::ImagesController#serve_image sends a sandboxing CSP, so a malicious
+  # SVG can't run scripts on the API origin. If needed, restrict here to image/* content types.
   def image_param
     return @image_param if defined?(@image_param)
 

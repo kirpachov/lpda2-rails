@@ -6,6 +6,7 @@ class PublicCreateReservation < ActiveInteraction::Base
   validate :datetime_is_valid
   validate :datetime_format_is_valid
   validate :datetime_is_not_in_the_past
+  validate :datetime_respects_min_hours_in_advance
   validate :datetime_has_reservation_turn
   validate :datetime_is_in_valid_reservation_turn_step
   validate :datetime_is_not_too_far_in_the_future
@@ -321,6 +322,20 @@ class PublicCreateReservation < ActiveInteraction::Base
     return if reservation_turn
 
     errors.add(:datetime, "is not a valid date: there is no reservation turn for this datetime")
+  end
+
+  # The public form only shows times at least `reservation_min_hours_in_advance` hours from now
+  # (see ReservationTurnValidTimes), but the API must enforce it too: otherwise anybody calling the endpoint
+  # directly could book a table for, e.g., 10 minutes from now. Admins create reservations from another endpoint.
+  def datetime_respects_min_hours_in_advance
+    return if datetime.nil?
+    return if Setting[:reservation_min_hours_in_advance].blank?
+
+    min_hours = Setting[:reservation_min_hours_in_advance].to_f
+    return unless min_hours.positive?
+    return if datetime >= Time.zone.now + min_hours.hours
+
+    errors.add(:datetime, "is too close: reservations must be made at least #{min_hours} hours in advance")
   end
 
   def datetime_is_not_too_far_in_the_future

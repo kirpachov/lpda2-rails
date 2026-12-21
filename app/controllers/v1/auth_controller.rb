@@ -13,6 +13,13 @@ module V1
       if auth.invalid?
         # Always add a delay when user fails to login.
         # https://devblogs.microsoft.com/oldnewthing/20100323-00/?p=14513
+        #
+        # SECURITY (to review): `sleep` blocks one of Puma's threads (16 threads, 1 process). ~16 parallel failed
+        # logins make the whole API unresponsive for 5 seconds, and an attacker can repeat it forever.
+        # Now that the per-user lock is enforced (see Auth::AuthenticateUser#user_blocked?), a better option is
+        # per-IP throttling with Rack::Attack (new gem) on /v1/auth/login, /v1/auth/root, /v1/auth/reset_password
+        # and /v1/auth/require_reset_password, and then removing (or shortening) this sleep. E.g.:
+        #   Rack::Attack.throttle("auth/ip", limit: 10, period: 1.minute) { |req| req.ip if req.path.start_with?("/v1/auth/") && req.post? }
         # Give the DB connection back to the pool first, so the sleeping thread doesn't hold it.
         ActiveRecord::Base.connection_pool.release_connection
         sleep 5 unless Rails.env.test?
@@ -111,6 +118,8 @@ module V1
     # - password: new password for that user.
     #
     # TODO: somebody may bruteforce this endpoint to set a password for some user. May protect with ip / cookies / delay (?)
+    # SECURITY note: secrets are 32 random bytes (urlsafe_base64), so guessing one is not practical. The real
+    # risk is volume (and email spam through require_reset_password): see the Rack::Attack suggestion in #login.
     def reset_password
       do_logout if current_user.present?
 

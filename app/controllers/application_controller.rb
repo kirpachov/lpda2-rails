@@ -19,27 +19,26 @@ class ApplicationController < ActionController::API
     Rails.cache.clear
   end
 
-  def cache_action_response
+  # Cache the response of a public action for a short time.
+  #
+  # SECURITY: the cache key is built from all request params, so anyone can create new entries by adding random
+  # params. That is acceptable only because:
+  # - the store has a size limit and evicts the least recently used entries (see config.cache_store in production.rb);
+  # - entries expire on their own (no more `delete_matched`, which scanned the whole file-store directory on every
+  #   cache miss, and no more "minute" component in the key, which created a new entry every minute).
+  # Admin changes still call #clear_cache, which empties the whole cache right away.
+  CACHE_ACTION_RESPONSE_EXPIRES_IN = 1.minute
+
+  def cache_action_response(&)
     # Something like: "GET:v1/reservations#valid_dates"
     key = "#{request.method}:#{request.params["controller"]}##{request.params["action"]}"
     cache_params = params.permit!.to_h.merge(
       locale: detect_current_locale
     )
 
-    cache_params_key = Digest::SHA1.hexdigest("#{cache_params.merge(
-      invalidate: Time.zone.now.strftime("%Y-%m-%d %k:%M")
-    ).to_hash}")
+    cache_params_key = Digest::SHA1.hexdigest(cache_params.to_a.sort_by { |k, _v| k.to_s }.to_s)
 
-    Rails.cache.fetch("#{cache_params_key}#{key}") do
-      Rails.logger.info("Calculating cache for #{key}: #{cache_params_key}, #{cache_params.inspect}")
-      Rails.cache.delete_matched(key)
-      yield
-      # block.call
-    end
-  rescue Errno::ENOENT => e
-    Rails.cache.clear
-    Rails.logger.error("Error on cache_action_response: #{e.message}")
-    yield
+    Rails.cache.fetch("#{key}:#{cache_params_key}", expires_in: CACHE_ACTION_RESPONSE_EXPIRES_IN, &)
   end
 
   def require_root

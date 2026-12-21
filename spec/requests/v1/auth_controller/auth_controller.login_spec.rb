@@ -247,4 +247,75 @@ RSpec.describe "POST /v1/auth/login" do
       expect { req }.to(change { user.reload.locked_at }.from(nil))
     end
   end
+  context "when the account is temporarily locked (security)" do
+    before do
+      user
+      Rails.configuration.app[:max_login_attempts].to_i.times do
+        req(params: default_params.merge(password: SecureRandom.hex))
+      end
+      expect(user.reload.locked_at).to be_present
+    end
+
+    it "refuses the correct password while locked" do
+      req
+      expect(response).to have_http_status(:unauthorized)
+      expect(json).not_to include(:jwt)
+    end
+
+    it "does not reset the lock when the correct password is provided" do
+      expect { req }.not_to(change { user.reload.locked_at })
+    end
+
+    it "does not reset failed attempts when the correct password is provided" do
+      expect { req }.not_to(change { user.reload.failed_attempts })
+    end
+
+    it "gives the same answer for a correct and a wrong password" do
+      req
+      correct_password_answer = [response.status, json[:message], json[:details]]
+
+      req(params: default_params.merge(password: SecureRandom.hex))
+      wrong_password_answer = [response.status, json[:message], json[:details]]
+
+      expect(correct_password_answer).to eq wrong_password_answer
+    end
+
+    it "does not create refresh tokens" do
+      expect { req }.not_to change(RefreshToken, :count)
+    end
+
+    it "lets the user in once the lock has expired" do
+      travel_to(1.hour.from_now) do
+        req
+        expect(response).to have_http_status(:ok)
+        expect(json).to include(jwt: String)
+      end
+    end
+  end
+
+  context "when the user is deleted (security)" do
+    before { user.update!(status: "deleted") }
+
+    it "gives the same message as a wrong email" do
+      req
+      deleted_answer = [response.status, json[:message]]
+
+      req(params: default_params.merge(email: Faker::Internet.email))
+      expect(deleted_answer).to eq [response.status, json[:message]]
+    end
+  end
+
+  context "when email and username are blank (security)" do
+    before { create(:user, password:, username: nil) }
+
+    it "does not log in a user having no username" do
+      req(params: { password: })
+      expect(response).to have_http_status(:unauthorized)
+      expect(json).not_to include(:jwt)
+    end
+
+    it do
+      expect { req(params: { email: "", username: "", password: }) }.not_to change(RefreshToken, :count)
+    end
+  end
 end

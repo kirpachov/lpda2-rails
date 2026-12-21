@@ -10,6 +10,13 @@ module Lpda2
   class Application < Rails::Application
     config.load_defaults 7.0
 
+    # SECURITY (to review): these regexes match ANY origin, and production.rb also sets
+    # disable_request_forgery_protection = true. ReservationsChannel is not authenticated, so any website can
+    # subscribe and see when reservations are created/updated/cancelled (ids only, no personal data).
+    # Suggested change, once checked that the admin frontend still connects:
+    #   config.action_cable.allowed_request_origins = Config.all[:cors_origins]
+    #   (and remove `disable_request_forgery_protection = true` from production.rb)
+    # plus authenticating the connection with the JWT in ApplicationCable::Connection#connect.
     config.action_cable.allowed_request_origins = [%r{http://*}, %r{https://*}]
 
     config.middleware.insert 0, Rack::UTF8Sanitizer

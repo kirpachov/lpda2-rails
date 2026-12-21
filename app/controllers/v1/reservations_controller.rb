@@ -51,10 +51,13 @@ module V1
                             message: call.errors.full_messages.join(", "))
       end
 
+      # SECURITY: `httponly` (the old `http_only` key is ignored by Rails, so the cookie was readable from JS),
+      # and `secure` like the other cookies, so the reservation secret is never sent over plain HTTP in production.
       cookies[Reservation::PUBLIC_CREATE_COOKIE] = {
         value: call.result.secret,
         expires: 90.days.from_now,
-        http_only: true
+        httponly: true,
+        secure: Config.all[:cookie_secure]
       }
 
       @item = call.result.reload

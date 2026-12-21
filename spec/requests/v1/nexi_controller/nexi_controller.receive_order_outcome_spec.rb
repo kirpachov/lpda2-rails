@@ -2,7 +2,35 @@
 
 require "rails_helper"
 
-RSpec.context "POST /v1/nexi/receive_order_outcome", type: :request do
+RSpec.describe "POST /v1/nexi/receive_order_outcome (disabled)", type: :request do
+  let!(:reservation) { create(:reservation) }
+  let!(:payment) { create(:reservation_payment, reservation:, preorder_type: :html_nexi_payment) }
+
+  def req
+    post nexi_receive_order_outcome_path, params: { esito: "OK", codTrans: payment.external_id, importo: 100, divisa: "EUR" }
+  end
+
+  it "refuses the request" do
+    req
+    expect(response).to have_http_status(:gone)
+  end
+
+  it "does not mark the payment as paid" do
+    expect { req }.not_to(change { payment.reload.status })
+  end
+
+  it "does not store anything" do
+    expect { req }.not_to(change { [Nexi::OrderOutcomeRequest.count, Log::ReservationEvent.count] })
+  end
+
+  it "does not send emails", :perform_enqueued_jobs do
+    expect { req }.not_to(change { ActionMailer::Base.deliveries.count })
+  end
+end
+
+# Nexi is not used anymore and the endpoint is disabled (see V1::NexiController#receive_order_outcome).
+# These examples describe the old behaviour: re-enable them if Nexi is ever brought back (with MAC verification).
+RSpec.xcontext "POST /v1/nexi/receive_order_outcome", type: :request do
   let!(:reservation) { create(:reservation) }
   let!(:payment) { create(:reservation_payment, reservation:, preorder_type: :html_nexi_payment) }
   let(:default_params) do
