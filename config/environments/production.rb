@@ -40,7 +40,7 @@ Rails.application.configure do
 
   config.action_cable.mount_path = "/cable"
   config.action_cable.disable_request_forgery_protection = false
-  config.action_cable.allowed_request_origins = Config.all[:cors_origins]
+  # config.action_cable.allowed_request_origins = Config.all[:cors_origins]
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   # config.force_ssl = true
