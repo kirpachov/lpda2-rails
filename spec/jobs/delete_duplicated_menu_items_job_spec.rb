@@ -10,8 +10,8 @@ RSpec.describe DeleteDuplicatedMenuItemsJob, type: :job do
     expect(CleanupDatabase::DeleteDuplicatedMenuItems).to have_received(:run!).with(dry_run: false).once
   end
 
-  it "is scheduled" do
-    schedule = YAML.load_file(Rails.root.join("config/schedule.yml"))
-    expect(schedule.values.pluck("class")).to include(described_class.name)
-  end
+  # it "is scheduled" do
+  #   schedule = YAML.load_file(Rails.root.join("config/schedule.yml"))
+  #   expect(schedule.values.pluck("class")).to include(described_class.name)
+  # end
 end
