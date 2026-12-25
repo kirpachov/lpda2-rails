@@ -262,6 +262,29 @@ RSpec.describe "POST /v1/admin/menu/categories/:id/copy" do
       expect(json[:message]).to be_present
     end
 
+    # The copy would be created inside the tree that is being copied, and would never end.
+    it "returns 422 and does not copy anything when parent_id is the copied category itself" do
+      expect { req(id: menu.id, params: { parent_id: menu.id }) }.not_to change(Menu::Category, :count)
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(json[:message]).to include("sub-categories")
+    end
+
+    it "returns 422 and does not copy anything when parent_id is a sub-category of the copied category" do
+      expect { req(id: menu.id, params: { parent_id: child.id }) }.not_to change(Menu::Category, :count)
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(json[:message]).to include("sub-categories")
+    end
+
+    it "can copy a category into itself when copy_children=none" do
+      expect do
+        req(id: menu.id, params: { parent_id: menu.id, copy_children: "none" })
+      end.to change(Menu::Category, :count).by(1)
+
+      expect(response).to have_http_status(:ok)
+      expect(new_menu.parent_id).to eq menu.id
+      expect(new_menu.children.count).to eq 0
+    end
+
     context "when the sub-category has sub-categories on two more levels" do
       before { add_child(add_child(child)) }
 
