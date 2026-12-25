@@ -59,7 +59,7 @@ module Menu
     # ##############################
     # after_initialize :assign_valid_index, if: -> { new_record? }
     before_validation :assign_defaults, on: :create
-    before_validation :assign_valid_index
+    before_validation :assign_valid_index, if: -> { new_record? || parent_id_changed? }
     before_validation :assign_default_visibility_if_necessary
     before_validation :assign_root
     before_destroy :check_if_has_children
