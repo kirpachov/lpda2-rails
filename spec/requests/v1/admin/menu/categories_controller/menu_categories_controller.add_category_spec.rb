@@ -37,11 +37,54 @@ RSpec.describe "POST /v1/admin/menu/categories/:id/add_category/:category_child_
     end)
   end
 
-  # KNOWN BUG, see the FIXME in V1::Admin::Menu::CategoriesController#add_category.
-  # This example is `pending`: it is expected to fail. Once the bug is fixed rspec reports it as a failure
-  # ("Expected pending ... to fail"): then just remove the `pending` line.
   it "sets root_id of every copied category to the menu" do
     req
     expect(copies.pluck(:root_id).uniq).to eq [menu.id]
+  end
+
+  it "can add a sub-category to its own parent: the copy ends next to the original" do
+    expect { req(id: other_menu.id, category_child_id: child.id) }.to change(Menu::Category, :count).by(2)
+    expect(response).to have_http_status(:ok)
+    expect(other_menu.children.count).to eq 2
+    expect(copies.pluck(:root_id).uniq).to eq [other_menu.id]
+  end
+
+  # The copy would be created inside the tree that is being copied: Menu::CopyCategory refuses it.
+  context "when :id is the added category itself, or one of its sub-categories" do
+    {
+      "the added category" => :other_menu,
+      "a sub-category of the added category" => :child,
+      "a sub-category on the last level" => :grandchild
+    }.each do |description, category|
+      it "returns 422 and does not copy anything when :id is #{description}" do
+        expect do
+          req(id: send(category).id, category_child_id: other_menu.id)
+        end.not_to(change { [Menu::Category.count, Menu::Visibility.count] })
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(json[:message]).to include("sub-categories")
+      end
+    end
+
+    it "returns 422 also when the category added to itself has no sub-categories" do
+      expect do
+        req(id: grandchild.id, category_child_id: grandchild.id)
+      end.not_to(change { [Menu::Category.count, Menu::Visibility.count] })
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+
+  context "when something of the added category cannot be copied" do
+    before do
+      grandchild.dishes << create(:menu_dish)
+      allow_any_instance_of(Menu::Dish).to receive(:valid?).and_return(false)
+    end
+
+    it "returns 422 and does not copy anything" do
+      expect { req }.not_to(change { [Menu::Category.count, Menu::Dish.count, Menu::DishesInCategory.count] })
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(json[:message]).to be_present
+    end
   end
 end

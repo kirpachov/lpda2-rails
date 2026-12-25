@@ -155,7 +155,7 @@ module V1
         end
 
         show
-      rescue ActiveRecord::RecordInvalid => e
+      rescue ActiveRecord::RecordInvalid, ActiveInteraction::InvalidInteractionError => e
         render_error(status: 422, message: e.message)
       rescue ActiveRecord::RecordNotFound
         render_error(status: 404,
