@@ -41,7 +41,7 @@ class DateTimeRequiresPayment < ActiveInteraction::Base
 
     TableTypeToPreorderReservationGroup.where(id: group.table_type_to_preorder_reservation_groups.includes(:table_type).filter do |table_join|
                                                     table = table_join.table_type
-                                                    # next false unless table.status.to_s == "active"
+                                                    next false unless table.status.to_s == "active"
 
                                                     available_seats_call = AvailableSeatsForReservationTurnAndPgroup.run(
                                                       pgroup: group,
