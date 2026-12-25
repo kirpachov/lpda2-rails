@@ -11,6 +11,11 @@ RSpec.describe ReservationTurn, type: :model do
   context "validations" do
     before { create(:reservation_turn) }
 
+    context "step should be a positive integer" do
+      it { is_expected.to allow_values(1, 15, 30, 60).for(:step) }
+      it { is_expected.not_to allow_values(0, -1, -30, 0.5, nil, "abc").for(:step) }
+    end
+
     context "starts_at should be present" do
       it { is_expected.to validate_presence_of(:starts_at) }
       it { is_expected.not_to allow_value(nil).for(:starts_at) }

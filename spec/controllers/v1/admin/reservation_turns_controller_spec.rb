@@ -184,6 +184,18 @@ RSpec.describe V1::Admin::ReservationTurnsController, type: :controller do
         end
       end
 
+      [0, -5, "abc", ""].each do |step_param|
+        context "when providing invalid step #{step_param.inspect}" do
+          let(:params) { { starts_at: "10:00", ends_at: "11:00", name: "Pranzo", weekday: 2, step: step_param } }
+
+          it do
+            expect { req }.not_to change(ReservationTurn, :count)
+            expect(response).to have_http_status(:unprocessable_entity)
+            expect(json.dig(:details, :step)).to be_present
+          end
+        end
+      end
+
       context 'providing { starts_at: "10:00", ends_at: "11:00", name: "Pranzo", weekday: 2 }' do
         subject { response }
 

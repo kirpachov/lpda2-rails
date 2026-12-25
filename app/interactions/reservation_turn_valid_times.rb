@@ -13,6 +13,9 @@ class ReservationTurnValidTimes < ActiveInteraction::Base
     ends_at = turn.ends_at
     times = []
 
+    # Turns saved before `step` was validated may still have a step that never reaches the end of the turn.
+    return times unless turn.step.to_i.positive?
+
     while starts_at <= ends_at
       times << Time.zone.parse("#{date} #{starts_at.strftime("%H:%M")}")
 
@@ -23,11 +26,7 @@ class ReservationTurnValidTimes < ActiveInteraction::Base
 
     times = delete_times_overlapping_with_weekly_holidays(times)
 
-    res = times.map { |time| time.strftime(format) }
-
-    # debugger
-
-    res
+    times.map { |time| time.strftime(format) }
   end
 
   private

@@ -22,6 +22,8 @@ class ReservationTurn < ApplicationRecord
   validates :starts_at, presence: true
   validates :ends_at, presence: true
   validates :name, presence: true
+  # A step of 0 (or less) would never reach the end of the turn when listing its valid times.
+  validates :step, numericality: { only_integer: true, greater_than: 0 }
 
   validate :starts_at_before_ends_at
   validate :starts_at_overlaps_other_turn

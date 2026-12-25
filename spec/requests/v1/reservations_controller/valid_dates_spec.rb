@@ -203,5 +203,38 @@ RSpec.context "GET /v1/reservations/valid_dates", type: :request do
         expect(json).to contain_exactly(4.days.from_now.to_date.to_s, 5.days.from_now.to_date.to_s)
       end
     end
+
+    [0, ""].each do |value|
+      context "when setting :reservation_max_days_in_advance to #{value.inspect}, there's no limit" do
+        before do
+          Setting[:reservation_max_days_in_advance] = value
+
+          travel_to Time.zone.now.beginning_of_day do
+            req(from_date: Time.zone.now.to_date.to_s, to_date: (Time.zone.now.to_date + 60.days).to_s)
+          end
+        end
+
+        it do
+          is_expected.to have_http_status(:ok)
+          expect(json).to eq((Time.zone.now.to_date..(Time.zone.now.to_date + 60.days)).map(&:to_s))
+        end
+      end
+    end
+
+    context "when asking for a huge range, will check only the first days" do
+      before do
+        Setting[:reservation_max_days_in_advance] = 0
+
+        travel_to Time.zone.now.beginning_of_day do
+          req(from_date: Time.zone.now.to_date.to_s, to_date: "9999-12-31")
+        end
+      end
+
+      it do
+        is_expected.to have_http_status(:ok)
+        expect(json.length).to eq(ValidDatesForReservation::MAX_DAYS + 1)
+        expect(json.first).to eq(Time.zone.now.to_date.to_s)
+      end
+    end
   end
 end

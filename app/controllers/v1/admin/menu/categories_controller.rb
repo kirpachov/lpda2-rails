@@ -150,8 +150,8 @@ module V1
       def add_category
         ::Menu::Category.transaction do
           category = ::Menu::Category.visible.find(params[:category_child_id])
-          category = category.copy!(current_user:)
-          category.update!(visibility: nil, parent: @item)
+          category = category.copy!(current_user:, parent_id: @item.id)
+          category.update!(visibility: nil)
         end
 
         show

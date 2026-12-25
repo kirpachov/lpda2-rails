@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 class ValidDatesForReservation < ActiveInteraction::Base
+  # The public form asks one month at a time.
+  MAX_DAYS = 366
+
   interface :params, methods: %i[[] each]
 
   def execute
@@ -10,9 +13,12 @@ class ValidDatesForReservation < ActiveInteraction::Base
     # If from_date is in the past, set it to today
     from_date = Time.zone.now.to_date if from_date < Time.zone.now.to_date
 
-    if Setting.where(key: :reservation_max_days_in_advance).first.present? && (to_date > Time.zone.now.to_date + Setting.where(key: :reservation_max_days_in_advance).first.value.to_i.days)
-      to_date = Time.zone.now.to_date + Setting.where(key: :reservation_max_days_in_advance).first.value.to_i.days
-    end
+    # Zero means "no limit", as in ReservationTurnValidTimes and PublicCreateReservation.
+    max_days = Setting[:reservation_max_days_in_advance].to_i
+    to_date = [to_date, Time.zone.now.to_date + max_days.days].min if max_days.positive?
+
+    # Anybody can call this with any range: never check more than MAX_DAYS days for each request.
+    to_date = [to_date, from_date + MAX_DAYS.days].min
 
     dates = []
 

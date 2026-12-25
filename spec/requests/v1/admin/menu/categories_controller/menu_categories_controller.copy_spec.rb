@@ -166,6 +166,13 @@ RSpec.describe "POST /v1/admin/menu/categories/:id/copy" do
       expect(new_menu.children.pluck(:root_id).uniq).to eq [new_menu.id]
     end
 
+    it "sets root of the copied grandchildren to the new menu, leaving the original tree as it was" do
+      expect { req }.not_to(change { Menu::Category.where(root_id: menu.id).order(:id).pluck(:id, :parent_id) })
+
+      new_child = new_menu.children.find_by(status: "active")
+      expect(new_child.children.pluck(:parent_id, :root_id)).to eq [[new_child.id, new_menu.id]]
+    end
+
     context "with copy_children=none" do
       let(:default_params) { { copy_children: "none" } }
 
@@ -247,6 +254,52 @@ RSpec.describe "POST /v1/admin/menu/categories/:id/copy" do
       req(id: child.id, params: { parent_id: "" })
       expect(response).to have_http_status(:ok)
       expect(new_menu.parent_id).to be_nil
+    end
+
+    it "returns 422 and does not copy anything when parent_id is not the id of a category" do
+      expect { req(id: child.id, params: { parent_id: 999_999_999 }) }.not_to change(Menu::Category, :count)
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(json[:message]).to be_present
+    end
+
+    context "when the sub-category has sub-categories on two more levels" do
+      before { add_child(add_child(child)) }
+
+      def copied_sub_categories(category = new_menu)
+        category.children.flat_map { |item| [item, *copied_sub_categories(item)] }
+      end
+
+      def json_req(params)
+        post "/v1/admin/menu/categories/#{child.id}/copy", headers: default_headers, params:, as: :json
+      end
+
+      it "sets root of the whole copy to the other menu" do
+        expect { req(id: child.id, params: { parent_id: other_menu.id }) }.to change(Menu::Category, :count).by(3)
+        expect(new_menu.root_id).to eq other_menu.id
+        expect(copied_sub_categories.map(&:root_id)).to eq [other_menu.id, other_menu.id]
+      end
+
+      it "sets root of the copied sub-categories to the copy, when it becomes a new root menu" do
+        expect { req(id: child.id, params: { parent_id: "" }) }.to change(Menu::Category, :count).by(3)
+        expect(new_menu.root_id).to be_nil
+        expect(copied_sub_categories.map(&:root_id)).to eq [new_menu.id, new_menu.id]
+      end
+
+      # The duplicate form of the frontend always sends parent_id in a JSON body: null when no parent is selected.
+      it "copies as a new root menu with {parent_id: null} in a JSON body" do
+        json_req(parent_id: nil)
+        expect(response).to have_http_status(:ok)
+        expect(new_menu.parent_id).to be_nil
+        expect(new_menu.visibility).to be_present
+        expect(copied_sub_categories.map(&:root_id)).to eq [new_menu.id, new_menu.id]
+      end
+
+      it "copies under the other menu with {parent_id: <number>} in a JSON body" do
+        json_req(parent_id: other_menu.id)
+        expect(response).to have_http_status(:ok)
+        expect(new_menu.parent_id).to eq other_menu.id
+        expect(copied_sub_categories.map(&:root_id)).to eq [other_menu.id, other_menu.id]
+      end
     end
   end
 

@@ -304,6 +304,24 @@ RSpec.context "GET /v1/reservations/datetime_requires_payment", type: :request d
     include_context "PAYMENT NOT REQUIRED GET /v1/reservations/datetime_requires_payment"
   end
 
+  context "when a table type is not active, it's not returned" do
+    let(:inactive_table_type) { create_table_type }
+
+    before do
+      group.add_table_type(table_type:, price: 20, people_per_turn: 5)
+      group.add_table_type(table_type: inactive_table_type, price: 30, people_per_turn: 5)
+      inactive_table_type.update!(status: :inactive)
+      req
+    end
+
+    include_context "SUCCESSFUL GET /v1/reservations/datetime_requires_payment", table_types: true
+
+    it do
+      expect(json.dig(:preorder_reservation_group,
+                      :table_type_to_preorder_reservation_groups).pluck(:table_type_id)).to eq([table_type.id])
+    end
+  end
+
   context "when are turns but no table type" do
     before do
       group.table_types.destroy_all

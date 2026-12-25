@@ -737,17 +737,17 @@ RSpec.context "GET /v2/reservations/valid_times", type: :request do
     end
 
     it do
-      expect(turn.dig("preorder_reservation_group", "table_type_to_preorder_reservation_groups").length).to eq(2)
+      expect(turn.dig("preorder_reservation_group", "table_type_to_preorder_reservation_groups").length).to eq(1)
     end
 
     it do
       expect(turn.dig("preorder_reservation_group",
-                      "table_type_to_preorder_reservation_groups").pluck(:price)).to contain_exactly(3, 4)
+                      "table_type_to_preorder_reservation_groups").pluck(:price)).to contain_exactly(4)
     end
 
     it do
       expect(turn.dig("preorder_reservation_group",
-                      "table_type_to_preorder_reservation_groups").pluck(:people_per_turn)).to contain_exactly(10, 12)
+                      "table_type_to_preorder_reservation_groups").pluck(:people_per_turn)).to contain_exactly(10)
     end
 
     it do
@@ -1072,18 +1072,18 @@ RSpec.context "GET /v2/reservations/valid_times", type: :request do
       end
 
       it "does not accept a list of dates" do
-        pending "BUG: raises ActiveInteraction::InvalidInteractionError (a 500 in production)"
+        [[today], { day: today }].each do |invalid_date|
+          req(date: invalid_date)
 
-        req(date: [today])
-        expect(response).to have_http_status(:bad_request)
+          expect(response).to have_http_status(:bad_request)
+          expect(json[:message]).to match(/date/i)
+        end
       end
 
-      it "does not mix the time in the date param with the times of the turn" do
-        pending "BUG: the time is not stripped from the date, so 15:00 is returned five times"
-
-        req(date: "#{today} 15:00")
-        times = json[:turns].to_a.flat_map { |turn| turn[:valid_times] }
-        expect(times).to eq(all_times).or(eq([]))
+      it "ignores the time, when the date has one" do
+        ["#{today} 15:00", "#{today}T00:00:00.000Z", "#{today}T23:59:59+01:00"].each do |date_with_time|
+          expect(times_for(date_with_time)).to eq(all_times)
+        end
       end
     end
 
@@ -1357,14 +1357,24 @@ RSpec.context "GET /v2/reservations/valid_times", type: :request do
           expect(group_for(today, people: 1)).to include("id" => group.id)
         end
 
-        ["abc", "2.5", "99999999999999"].each do |people|
-          it "does not crash when people is #{people.inspect}" do
-            pending "BUG: people is sent to the database as it is, which raises an error (a 500 in production)"
-
-            req(date: today, people:)
-            expect(response).to have_http_status(:ok).or(have_http_status(:bad_request))
-          end
+        it "accepts spaces around people" do
+          expect(group_for(today, people: " 5 ")).to include("id" => group.id)
+          expect(group_for(today, people: " 4 ")).to be_nil
         end
+      end
+
+      ["abc", "2.5", "-1", "5 people", "2147483648", "99999999999999", ["5"], { a: 5 }].each do |people|
+        it "returns 400 when people is #{people.inspect}" do
+          req(date: today, people:)
+
+          expect(response).to have_http_status(:bad_request)
+          expect(json[:message]).to match(/people/i)
+          expect(json).not_to include(:turns)
+        end
+      end
+
+      it "accepts the biggest number the database can compare" do
+        expect(times_for(today, people: "2147483647")).to eq(all_times)
       end
     end
 
@@ -1405,8 +1415,6 @@ RSpec.context "GET /v2/reservations/valid_times", type: :request do
         "expired" => { active_to: Time.zone.parse("2025-03-11 10:00") }
       }.each do |description, attributes|
         it "agrees with datetime_requires_payment when the group is #{description}" do
-          pending "BUG: active_from and active_to are ignored, so a payment is announced but it's not required"
-
           group.update!(attributes)
 
           get "/v1/reservations/datetime_requires_payment", params: { date: today, time: "12:00", people: 2 }
@@ -1476,6 +1484,16 @@ RSpec.context "GET /v2/reservations/valid_times", type: :request do
         expect(available_table_types(1)).to eq([table_type.id])
       end
 
+      it "does not return table types that are not active, as they can't be reserved" do
+        %w[inactive deleted].each do |status|
+          other_table_type.update!(status:)
+          expect(available_table_types).to eq([table_type.id])
+        end
+
+        other_table_type.update!(status: :active)
+        expect(available_table_types).to contain_exactly(table_type.id, other_table_type.id)
+      end
+
       it "reflects changes to people_per_turn" do
         reserve
         expect(available_table_types(5)).to eq([])
@@ -1497,6 +1515,24 @@ RSpec.context "GET /v2/reservations/valid_times", type: :request do
           wednesday_turn.update!(step:)
 
           expect(times_for(today)).to eq(expected)
+        end
+      end
+
+      it "can't have a step that is not a positive integer" do
+        [0, -30, 0.5, nil].each do |step|
+          expect(wednesday_turn.update(step:)).to be(false)
+        end
+
+        expect(times_for(today)).to eq(all_times)
+      end
+
+      # Turns saved before the validation existed: the request must end, without times.
+      [0, -30].each do |step|
+        it "returns no times, instead of looping forever, when a turn already has step #{step}" do
+          wednesday_turn.update_column(:step, step) # rubocop:disable Rails/SkipsModelValidations
+
+          Timeout.timeout(5) { expect(times_for(today)).to eq([]) }
+          expect(json[:turns].pluck(:id)).to eq([wednesday_turn.id])
         end
       end
 
